@@ -312,7 +312,7 @@ table { display: block; max-width: 100%; overflow-x: auto; border: 1px solid col
 th, td { border-color: color-mix(in srgb, var(--color-earth) 16%, var(--color-bg)); }
 th { background: color-mix(in srgb, var(--color-banana) 23%, var(--color-soft)); color: var(--color-earth); }
 tr:nth-child(even) td { background: color-mix(in srgb, var(--color-soft) 42%, white); }
-main > section:nth-of-type(4) > table { width: 100%; }
+main > section:nth-of-type(4) > table { width: fit-content; }
 
 input, select, textarea {
   max-width: 100%;
