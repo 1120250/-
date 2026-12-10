@@ -193,7 +193,11 @@ body {
   background-color: var(--color-bg);
   background-image:
     radial-gradient(ellipse at 8% 12%, color-mix(in srgb, var(--color-soft) 72%, transparent) 0 9rem, transparent 30rem),
-    radial-gradient(ellipse at 92% 38%, color-mix(in srgb, var(--color-banana) 18%, transparent) 0 8rem, transparent 28rem);
+    radial-gradient(ellipse at 92% 38%, color-mix(in srgb, var(--color-banana) 18%, transparent) 0 8rem, transparent 28rem),
+    url("../images/水彩香蕉田間的貓咪樂園.png");
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat;
   background-attachment: fixed;
   overflow-wrap: anywhere;
 }
@@ -308,6 +312,7 @@ table { display: block; max-width: 100%; overflow-x: auto; border: 1px solid col
 th, td { border-color: color-mix(in srgb, var(--color-earth) 16%, var(--color-bg)); }
 th { background: color-mix(in srgb, var(--color-banana) 23%, var(--color-soft)); color: var(--color-earth); }
 tr:nth-child(even) td { background: color-mix(in srgb, var(--color-soft) 42%, white); }
+main > section:nth-of-type(4) > table { width: fit-content; }
 
 input, select, textarea {
   max-width: 100%;
