@@ -68,7 +68,118 @@ index.html 首頁
 | 碳排係數 | `js/main.js` 裡的 `FACTORS` |
 | 承諾選項 | `hall3.html` 裡的 `<input name="pledge">` |
 
-**承諾牆說明**：目前資料只存在每個人自己的瀏覽器（別人看不到）。要讓全班共享，建立一份 Google 表單＋回應試算表，把表單的「嵌入 HTML」貼到 hall3.html 取代承諾牆即可。
+**承諾牆共用設定（Google 試算表 + Apps Script）**
+
+目前網站是靜態 GitHub Pages，承諾需透過 Apps Script 寫入同一份試算表，所有觀眾才會看到共用牆面：
+
+1. 建立 Google 試算表，選「擴充功能 → Apps Script」。
+2. 將下方程式貼入 `Code.gs` 並儲存。
+3. 選「部署 → 新增部署作業 → 網頁應用程式」，執行身分選「我」，存取權選「任何人」，部署後複製結尾為 `/exec` 的網址。
+4. 將網址填入 `js/main.js` 的 `PLEDGE_API_URL`，再發布網站。
+5. 承諾與暱稱會公開顯示；暱稱可留空匿名。試算表保留完整資料，牆面顯示最新 100 筆；管理者可在試算表刪除不當內容。
+
+```javascript
+var SHEET_NAME = '承諾牆';
+var ALLOWED_PLEDGES = [
+  '我會優先購買友善石虎標章的農產品',
+  '我會搭火車或騎單車到集集',
+  '開車經過淺山道路時，我會放慢速度、注意動物',
+  '我不會餵食或棄養流浪犬貓',
+  '我會把這個展覽分享給一位朋友'
+];
+
+function doGet(e) {
+  var callback = e && e.parameter ? e.parameter.callback : '';
+  var payload;
+  try {
+    payload = { ok: true, pledges: readPledges_() };
+  } catch (error) {
+    console.error(error);
+    payload = { ok: false, error: '讀取承諾牆失敗' };
+  }
+
+  var json = JSON.stringify(payload)
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
+    .replace(/</g, '\\u003c');
+  if (callback) {
+    if (!/^[A-Za-z_$][0-9A-Za-z_$]{0,80}$/.test(callback)) {
+      return ContentService.createTextOutput('Invalid callback');
+    }
+    return ContentService.createTextOutput(callback + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(json)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var params = e && e.parameter ? e.parameter : {};
+  var id = String(params.id || '').trim();
+  var name = String(params.name || '').trim().slice(0, 20) || '匿名的朋友';
+  var pledge = String(params.pledge || '');
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(id) || ALLOWED_PLEDGES.indexOf(pledge) === -1) {
+    return jsonOutput_({ ok: false, error: '承諾資料無效' });
+  }
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    try {
+      var sheet = getPledgeSheet_();
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        if (ids.some(function (row) { return String(row[0]) === id; })) {
+          return jsonOutput_({ ok: true });
+        }
+      }
+      sheet.appendRow([id, name, pledge, new Date()]);
+      return jsonOutput_({ ok: true });
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (error) {
+    console.error(error);
+    return jsonOutput_({ ok: false, error: '寫入承諾失敗' });
+  }
+}
+
+function readPledges_() {
+  var sheet = getPledgeSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  var firstRow = Math.max(2, lastRow - 99);
+  return sheet.getRange(firstRow, 1, lastRow - firstRow + 1, 4)
+    .getValues()
+    .reverse()
+    .map(function (row) {
+      return {
+        id: String(row[0]),
+        name: String(row[1]),
+        pledge: String(row[2])
+      };
+    });
+}
+
+function getPledgeSheet_() {
+  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  if (!spreadsheet) throw new Error('請從承諾牆試算表建立 Apps Script');
+
+  var sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  if (!sheet) sheet = spreadsheet.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['id', '暱稱', '承諾', '送出時間']);
+  }
+  return sheet;
+}
+
+function jsonOutput_(data) {
+  return ContentService.createTextOutput(JSON.stringify(data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+```
 
 ## 檔案說明
 
