@@ -326,7 +326,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 
 @media (hover: hover) and (pointer: fine) {
   body, a, button, [role="button"] {
-    cursor: url("../images/123-cursor.jpeg") 28 25, auto;
+    cursor: url("../images/leopard-cat-cursor.svg") 32 32, auto;
   }
   input, textarea { cursor: text; }
 }
