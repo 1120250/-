@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>山蕉園・3D 園區</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe3ea;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+canvas{display:block;touch-action:none}
+.ui{position:fixed;left:0;right:0;pointer-events:none;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.6);padding:12px 16px;box-sizing:border-box}
+#top{top:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}
+h1{margin:0;font-size:22px;letter-spacing:.25em;font-weight:600}
+p{margin:4px 0 0;font-size:13px;opacity:.95}
+#bar{bottom:0;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.pnl{display:flex;flex-direction:column;gap:6px}.g{display:flex;gap:6px;flex-wrap:wrap}
+button{pointer-events:auto;font:inherit;font-size:13px;color:#fff;background:rgba(20,40,25,.58);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 11px;backdrop-filter:blur(6px);cursor:pointer;touch-action:none;user-select:none}
+button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
+#pick{font-size:18px;padding:12px 18px;background:rgba(214,160,30,.85)}
+#fishb{font-size:18px;padding:12px 18px;background:rgba(40,110,170,.88)}
+#chat{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));width:min(88vw,380px);max-height:42vh;display:none;flex-direction:column;gap:6px;background:rgba(18,32,22,.86);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;color:#fff;box-sizing:border-box;z-index:5}
+#chh{display:flex;align-items:center;gap:6px;font-size:14px}#chh button{margin-left:auto;padding:3px 9px}
+#chl{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.55;min-height:60px}
+.m{padding:6px 9px;border-radius:10px;max-width:90%;white-space:pre-wrap}.m.npc{background:rgba(255,255,255,.16);align-self:flex-start}.m.me{background:rgba(224,176,46,.88);color:#2a2208;align-self:flex-end}
+#chq{display:flex;flex-wrap:wrap;gap:5px}#chq button{font-size:12px;padding:5px 8px}
+#jr{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:68vh;display:none;flex-direction:column;gap:8px;background:rgba(18,32,22,.94);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;color:#fff;box-sizing:border-box;z-index:6}
+#jrh{display:flex;gap:6px;align-items:center}#jrh b{margin-right:auto}#jbody{overflow-y:auto;font-size:13px;line-height:1.55}
+.jh{font-weight:600;margin-bottom:6px}.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dc{background:rgba(255,255,255,.1);border-radius:10px;padding:8px;font-size:12px}.dc.un{opacity:.55}.dt{font-weight:600;margin-bottom:3px}.dd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.ql{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+#jbtn{font-size:18px;padding:12px 16px}
+#shop,#wv,#ord,#gift{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:70vh;display:none;flex-direction:column;gap:8px;background:rgba(18,32,22,.95);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;color:#fff;box-sizing:border-box;z-index:7}
+#shh{display:flex;align-items:center}#shh b{margin-right:auto}#shb{overflow-y:auto;font-size:13px;line-height:1.55}
+.shr{display:flex;gap:8px;margin-bottom:8px}.shi{display:flex;justify-content:space-between;align-items:center;gap:8px}button:disabled{opacity:.4}
+.hd{display:flex;align-items:center}.hd b{margin-right:auto}.bd{overflow-y:auto;font-size:13px;line-height:1.55}
+#chi{display:flex;gap:6px}#chin{flex:1;font:inherit;font-size:13px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;padding:7px;min-width:0}
+#mm{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));border-radius:8px;pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:2px solid rgba(255,255,255,.8);border-radius:50%;pointer-events:none;box-shadow:0 0 4px rgba(0,0,0,.5)}
+#tip{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);color:#fff;font-size:14px;text-shadow:0 1px 5px rgba(0,0,0,.8);background:rgba(0,0,0,.35);padding:3px 10px;border-radius:8px;pointer-events:none;white-space:nowrap;display:none}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,35,20,.72);backdrop-filter:blur(5px);color:#fff;text-align:center;padding:24px;box-sizing:border-box}
+#ov div{max-width:380px}#ov h1{font-size:34px}#ov p{font-size:14px;line-height:1.7;margin:12px 0}
+#ov button{font-size:17px;padding:12px 28px;background:#e0b02e;color:#2a2208;border:0;text-shadow:none}
+</style></head><body>
+<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
+<div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
+<div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
+<div class="ui" id="bar">
+<div class="pnl">
+<div class="g" id="wxb"><button data-w="real" class="on">實測</button><button data-w="clear">晴</button><button data-w="cloudy">陰</button><button data-w="rain">雨</button><button data-w="fog">霧</button></div>
+<div class="g" id="tmb"><button data-t="auto" class="on">真實時間</button><button data-t="morning">晨</button><button data-t="noon">午</button><button data-t="dusk">昏</button><button data-t="night">夜</button></div>
+<div class="g"><button id="spd">生長 ×1</button><button id="snd">聲音 開</button><button id="qual">畫質 高</button></div>
+</div>
+<div class="g"><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button><button id="pick">採</button><button id="jbtn">冊</button><button id="fishb" style="display:none">釣</button></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// 台中實測天氣快照（建置時取得，非即時串流）
+const WX={w:'clear',temp:23.5,hi:30.4,lo:21.5,pop:0,asOf:'11/1'};
+const CN={clear:'晴',cloudy:'陰',rain:'雨',fog:'霧'};
+const R=(s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296)(7);
+const H0=(x,z)=>{const zz=Math.max(z,-120);return -zz*.09+Math.sin(x*.07+1)*Math.cos(z*.06)*2.2+Math.sin(z*.15)*.4+(Math.abs(x)>14?(Math.abs(x)-14)*.25:0)};
+const PX=17,PZ=34,PR=6,PL=H0(PX,PZ),WL=PL-.12;
+const H1=(x,z)=>{const b=H0(x,z),d=Math.hypot(x-PX,z-PZ);if(d>PR+5)return b;const s=Math.min(1,Math.max(0,(d-PR-1.5)/3.5)),w=1-s*s*(3-2*s),tg=d<PR?PL-.15-1.4*(1-(d/PR)**2):PL-.15+(d-PR)*.15;return b*(1-w)+tg*w};
+const KX=-17,WZ=33,WW=10,WD=8,WLV=H1(KX,WZ),HB=(x,z)=>{const b=H1(x,z),q=Math.max(Math.abs(x-KX)-WW/2,Math.abs(z-WZ)-WD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+WLV*w};
+const YX=14,YZ=-69,YW=15,YD=6.5,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,420);cam.rotation.order='YXZ';
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
+const cv=ren.domElement;scene.fog=new THREE.Fog(0xcfe6ef,25,150);const LOW=/Mobi|Android/i.test(navigator.userAgent)||innerWidth<700;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const hemi=new THREE.HemisphereLight(0xffffff,0x4a6a30,.7),sun=new THREE.DirectionalLight(0xffffff,1.1);scene.add(hemi,sun);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);scene.add(sun.target);sun.castShadow=!LOW;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:220});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;const sunDir=V3(20,70,20).normalize();let baseHemi=.7,flash=0;
+
+// 地形
+const tg=new THREE.PlaneGeometry(300,300,260,260);tg.rotateX(-Math.PI/2);
+const tp=tg.attributes.position,tc=[];
+for(let i=0;i<tp.count;i++){const x=tp.getX(i),z=tp.getZ(i);tp.setY(i,H(x,z));const n=.88+.24*Math.sin(x*.9)*Math.cos(z*.8)+R()*.08;Math.abs(x)<1.5?tc.push(.56*n,.43*n,.29*n):tc.push(.34*n,.57*n,.2*n)}
+tg.setAttribute('color',new THREE.Float32BufferAttribute(tc,3));tg.computeVertexNormals();
+const gtx=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#e2e2e2';x.fillRect(0,0,128,128);for(let i=0;i<1100;i++){x.fillStyle='rgba('+(i%2?'255,255,255':'50,50,50')+','+(.08+R()*.16)+')';x.fillRect(R()*128,R()*128,1+R()*3,1+R()*3)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(90,90);return t})();
+const tMat=new THREE.MeshLambertMaterial({vertexColors:true,map:gtx}),tMesh=new THREE.Mesh(tg,tMat);tMesh.receiveShadow=true;scene.add(tMesh);
+
+// 遠山、雲、星
+const rough=(g,r)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),k=1+Math.sin(p.getX(i)*.35+y*.2)*.12+Math.sin(p.getZ(i)*.5+y*.4)*.1;p.setXYZ(i,p.getX(i)*k,y,p.getZ(i)*k)}g.computeVertexNormals();return g};
+const mm=new THREE.MeshLambertMaterial({color:0x4f7a5c,flatShading:true});
+[[-90,-170,50,60],[-30,-190,70,80],[40,-180,60,70],[100,-160,45,55],[-150,-100,40,50],[160,-90,40,45]].forEach(([x,z,r,h])=>{const m=new THREE.Mesh(rough(new THREE.ConeGeometry(r,h,20,8),r),mm);m.position.set(x,h/2-5,z);m.rotation.y=R()*3;scene.add(m)});
+const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,fog:false}),clouds=[];
+for(let i=0;i<9;i++){const c=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(8+R()*6,10,8),cm);s.position.set(k*9-18,R()*4,R()*6);s.scale.y=.55;c.add(s)}c.position.set(R()*300-150,70+R()*25,-60-R()*120);scene.add(c);clouds.push(c)}
+const sa=[];for(let i=0;i<500;i++){const a=R()*6.283,e=R()*1.4+.1;sa.push(Math.cos(a)*Math.cos(e)*350,Math.sin(e)*350,Math.sin(a)*Math.cos(e)*350)}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:1.7,sizeAttenuation:false,color:0xffffff,fog:false,transparent:true}));scene.add(stars);
+
+// 合併幾何工具
+function merge(items){const P=[],Nn=[],C=[],U=[];items.forEach(([g,m,c])=>{g=g.clone().applyMatrix4(m).toNonIndexed();const p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i++){P.push(p[i]);Nn.push(n[i])}const u=g.attributes.uv,ca=g.attributes.color;for(let i=0;i<p.length/3;i++){U.push(u?u.array[i*2]:0,u?u.array[i*2+1]:0);if(c)C.push(c.r,c.g,c.b);else if(ca)C.push(ca.array[i*3],ca.array[i*3+1],ca.array[i*3+2])}});
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(C.length)o.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return o}
+const leafG=new THREE.PlaneGeometry(1,1,6,16),lp=leafG.attributes.position;
+for(let i=0;i<lp.count;i++){const nx=lp.getX(i),t=lp.getY(i)+.5,wd=1.5*Math.pow(Math.sin(Math.PI*(.08+.92*t)),.7);lp.setXYZ(i,nx*wd,2.4*t-3.2*t*t-Math.abs(nx*wd)*.3+Math.sin(t*9+nx*7)*.04,t*3.2)}
+leafG.computeVertexNormals();
+const crownG=(()=>{const it=[],cs=[0x4c9a2c,0x5aa832,0x6cae3a,0xa8a23a].map(c=>new THREE.Color(c));for(let i=0;i<9;i++){const s=.85+((i*37)%10)/28;it.push([leafG,new THREE.Matrix4().makeRotationY(i/9*6.283+(i%3)*.15).multiply(new THREE.Matrix4().makeScale(s,s,s)),cs[i===8?3:i%3]])}return merge(it)})();
+const LTEX=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#dfe8d0';x.fillRect(0,0,128,256);
+ const gd=x.createLinearGradient(0,0,0,256);gd.addColorStop(0,'rgba(255,255,230,.25)');gd.addColorStop(1,'rgba(40,60,20,.25)');x.fillStyle=gd;x.fillRect(0,0,128,256);
+ x.strokeStyle='rgba(90,120,70,.5)';x.lineWidth=1;for(let y=252;y>8;y-=6){x.beginPath();x.moveTo(64,y);x.lineTo(2,y-24);x.moveTo(64,y);x.lineTo(126,y-24);x.stroke()}
+ x.fillStyle='#f4f8e4';x.fillRect(62,0,4,256);
+ x.globalCompositeOperation='destination-out';x.lineCap='round';for(let k=0;k<12;k++){const y=30+R()*200,s=R()<.5,x0=s?1:127,x1=s?30+R()*30:98-R()*30;x.lineWidth=2+R()*3;x.beginPath();x.moveTo(x0,y);x.lineTo(x1,y+Math.abs(x1-x0)*.38);x.stroke()}
+ return new THREE.CanvasTexture(c)})();
+const TTEX=(()=>{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#cfe0a0';x.fillRect(0,0,64,128);for(let i=0;i<70;i++){x.fillStyle='rgba('+(R()<.5?'70,90,40':'255,255,220')+','+(.1+R()*.2)+')';x.fillRect(R()*64,0,1+R()*2,128)}for(let y=10;y<128;y+=26){x.fillStyle='rgba(60,80,30,.35)';x.fillRect(0,y,64,2)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t})();
+const crownM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:LTEX,alphaTest:.5});
+const clG=(()=>{const it=[],up=V3(0,1,0),fg=new THREE.CylinderGeometry(.04,.055,.42,6);for(let k=0;k<3;k++)for(let i=0;i<7;i++){const a=i/7*6.283+k*.4,ln=.3,b=V3(Math.cos(a)*.09,-k*.25,Math.sin(a)*.09),d=V3(Math.cos(a)*Math.sin(ln),-Math.cos(ln),Math.sin(a)*Math.sin(ln)),c=b.clone().addScaledVector(d,.21);it.push([fg,new THREE.Matrix4().compose(c,new THREE.Quaternion().setFromUnitVectors(up,d),V3(1,1,1))])}return merge(it)})();
+const trunkG=new THREE.CylinderGeometry(.15,.28,3,14,6),trunkM=new THREE.MeshLambertMaterial({color:0xa4bd5a,map:TTEX});
+const stalkG=new THREE.CylinderGeometry(.035,.035,1,5),stalkM=new THREE.MeshLambertMaterial({color:0x7a9a3a});
+const bagG=new THREE.CylinderGeometry(.14,.32,.75,10,1,true),bagMs=[0x2f6fd0,0x2f6fd0,0xe9eff2].map(c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,transparent:true,opacity:.9}));
+const budG=new THREE.SphereGeometry(1,8,8),budM=new THREE.MeshLambertMaterial({color:0x7a2a55});
+
+// 蕉株與蕉串（成熟度 m：0 開花 → 1 完熟）
+const gcol=new THREE.Color(0x5f9a35),mcol=new THREE.Color(0xb9c93c),ycol=new THREE.Color(0xf0cf3a);
+const fruitColor=(m,c)=>{if(m<.6)c.copy(gcol);else if(m<.85)c.copy(gcol).lerp(mcol,(m-.6)/.25);else c.copy(mcol).lerp(ycol,Math.min(1,(m-.85)/.15))};
+const stage=m=>m<.18?'開花期':m<.4?'幼果期':m<.7?'膨大期':m<.85?'即將成熟':'成熟・可採收';
+function finger(a,y0,L){const S=9,pos=[],col=[],idx=[],ca=Math.cos(a),sa=Math.sin(a);let x=.09,y=y0;
+ for(let i=0;i<=S;i++){const t=i/S,ph=.55+1.9*t,dx=Math.sin(ph),dy=-Math.cos(ph),r=.052*(.4+.6*Math.sin(Math.PI*(.1+.8*t)))*(i===S?.5:1),nx=-dy,ny=dx;
+  for(let k=0;k<5;k++){const th=k/5*6.283,cx=Math.cos(th)*r,cz=Math.sin(th)*r;pos.push((x+nx*cx)*ca-sa*cz,y+ny*cx,(x+nx*cx)*sa+ca*cz);const cc=i===S?.15:i===0?.9:1;col.push(cc,cc,cc)}
+  x+=dx*L/S;y+=dy*L/S}
+ for(let i=0;i<S;i++)for(let k=0;k<5;k++){const a1=i*5+k,b1=i*5+(k+1)%5,c1=(i+1)*5+k,d1=(i+1)*5+(k+1)%5;idx.push(a1,c1,b1,b1,c1,d1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const clG2=(()=>{const it=[],I=new THREE.Matrix4();for(let k=0;k<3;k++)for(let i=0;i<8;i++)it.push([finger(i/8*6.283+k*.4+R()*.15,-k*.25,.4-k*.03),I]);return merge(it)})();
+const plants=[],P=new THREE.Group();scene.add(P);
+function mkBunch(cr){const grp=new THREE.Group(),a=R()*6.28;grp.position.set(Math.sin(a)*.4,0,Math.cos(a)*.4);
+ const st=new THREE.Mesh(stalkG,stalkM);st.scale.y=1.05;st.position.y=-.52;
+ const bag=new THREE.Mesh(bagG,bagMs[Math.floor(R()*3)]);bag.position.y=-.72;
+ const mat=new THREE.MeshLambertMaterial({color:0x5f9a35,vertexColors:true}),cl=new THREE.Mesh(clG2,mat);cl.position.y=-1;
+ const bud=new THREE.Mesh(budG,budM);grp.add(st,bag,cl,bud);cr.add(grp);return{grp,bag,cl,bud,mat,m:R()*1.02,has:true,t:0}}
+function setBunch(p){const b=p.b;b.grp.visible=b.has;if(!b.has)return;const m=b.m,s=.3+.7*Math.min(1,Math.max(0,(m-.18)/.6));
+ b.cl.visible=m>.18;b.cl.scale.setScalar(s);fruitColor(m,b.mat.color);b.bag.visible=m>.2;b.bud.visible=m<.55;
+ b.bud.scale.set(.2,.34,.2).multiplyScalar(m<.35?1:Math.max(.01,1-(m-.35)/.2));b.bud.position.y=m>.18?-1.05-.7*s:-1.25}
+function plant(x,z){const g=new THREE.Group(),hg=2.6+R()*1.3;g.position.set(x,H(x,z),z);
+ const tr=new THREE.Mesh(trunkG,trunkM);tr.scale.y=hg/3;tr.position.y=hg/2;g.add(tr);
+ const cr=new THREE.Group();cr.position.y=hg;g.add(cr);const c=new THREE.Mesh(crownG,crownM);c.rotation.y=R()*6.28;c.scale.setScalar(.9+R()*.3);cr.add(c);
+ const p={g,cr,ph:R()*6.28,x,z,b:mkBunch(cr)};setBunch(p);P.add(g);plants.push(p)}
+for(let x=-21;x<=21;x+=3.6){if(Math.abs(x)<2.5)continue;for(let z=-64;z<=24;z+=4)plant(x+(R()-.5)*.8,z+(R()-.5)*.8)}
+
+// 山泉水
+const wc=document.createElement('canvas');wc.width=64;wc.height=128;{const x=wc.getContext('2d');x.fillStyle='#5fb4d8';x.fillRect(0,0,64,128);for(let i=0;i<26;i++){x.strokeStyle='rgba(255,255,255,'+(.25+R()*.4)+')';x.lineWidth=1+R()*2;const a=R()*64,b=R()*128;x.beginPath();x.moveTo(a,b);x.lineTo(a+(R()-.5)*8,b+10+R()*22);x.stroke()}}
+const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;const wt2=wt.clone();wt2.needsUpdate=true;
+const waterMat=new THREE.MeshBasicMaterial({map:wt,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
+const SX=z=>2+Math.sin(z*.12)*.5,NS=70,sp=[],su=[],si=[];
+for(let i=0;i<=NS;i++){const z=-67+i*1.5,x=SX(z),y=H(x,z)+.1;sp.push(x-.4,y,z,x+.4,y,z);su.push(0,i*.5,1,i*.5);if(i<NS){const a=i*2;si.push(a,a+1,a+2,a+1,a+3,a+2)}}
+const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sgm.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));sgm.setIndex(si);scene.add(new THREE.Mesh(sgm,waterMat));
+const stoneG=new THREE.DodecahedronGeometry(1,0),stoneM=new THREE.MeshLambertMaterial({color:0x8d8f8a,flatShading:true});
+for(let i=0;i<46;i++){const z=-66+R()*100,x=SX(z)+(R()<.5?-1:1)*(.45+R()*.2),s=.08+R()*.14,o=new THREE.Mesh(stoneG,stoneM);o.position.set(x,H(x,z)+s*.4,z);o.scale.set(1,.7,1).multiplyScalar(s);o.rotation.y=R()*3;scene.add(o)}
+for(let i=0;i<7;i++){const r=.5+R()*.9,x=2+(R()-.5)*3.6,z=-69.5-R()*1.2,o=new THREE.Mesh(stoneG,stoneM);o.position.set(x,H(x,z)+r*.5,z);o.scale.set(r,r*.8,r);o.rotation.set(R(),R()*3,0);scene.add(o)}
+const fall=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.5),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.9,side:THREE.DoubleSide}));fall.position.set(2,H(2,-67.8)+.75,-67.8);scene.add(fall);
+const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+function label(txt,w){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(20,50,30,.72)';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 34px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,34);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false}));s.scale.set(w,w/4,1);return s}
+function pipe(pts,r,col){const m=new THREE.MeshLambertMaterial({color:col}),g=new THREE.CylinderGeometry(r,r,1,6),up=V3(0,1,0);for(let i=0;i<pts.length-1;i++){const a=V3(pts[i][0],H(pts[i][0],pts[i][1])+r+.03,pts[i][1]),b=V3(pts[i+1][0],H(pts[i+1][0],pts[i+1][1])+r+.03,pts[i+1][1]),d=b.clone().sub(a),s=new THREE.Mesh(g,m);s.scale.y=d.length();s.position.copy(a).add(b).multiplyScalar(.5);s.quaternion.setFromUnitVectors(up,d.normalize());scene.add(s)}}
+const bp=[];for(let x=2.2;x<=5.6;x+=.8)bp.push([x,28]);pipe(bp,.07,0xc9c168);
+const hp=[];for(let z=27;z>=-62;z-=1.5)hp.push([6,z]);pipe(hp,.025,0x1d2a1d);
+const tank=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.3,14),new THREE.MeshLambertMaterial({color:0x3a78c8}));tank.position.set(6,H(6,28)+.65,28);scene.add(tank);
+const tl=label('引水蓄水',2.2);tl.position.set(6,H(6,28)+2.1,28);scene.add(tl);
+const sl=label('山泉水源',3.2);sl.position.set(2,H(2,-67)+3.4,-68);scene.add(sl);
+{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,256,128);g.strokeStyle='#6b4a2a';g.lineWidth=8;g.strokeRect(4,4,248,120);g.fillStyle='#2c4a2a';g.font='bold 40px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText('友善耕作',128,44);g.fillText('與石虎共存',128,90);
+ const bx=-2.6,bz=27,by=H(bx,bz),b=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));b.position.set(bx,by+1.6,bz);scene.add(b);
+ [-1.1,1.1].forEach(o=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.12,1.9,.12),new THREE.MeshLambertMaterial({color:0x6b4a2a}));p.position.set(bx+o,by+.95,bz-.05);scene.add(p)})}
+// 工寮
+{const hut=new THREE.Group(),hx=-9,hz=24;hut.position.set(hx,H(hx,hz),hz);
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(3.4,2.3,2.8),new THREE.MeshLambertMaterial({color:0xb98f62}));wall.position.y=1.15;
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(3.1,1.2,4),new THREE.MeshLambertMaterial({color:0x8a9aa3}));roof.rotation.y=Math.PI/4;roof.position.y=2.9;roof.scale.z=.85;
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.9,1.6,.05),new THREE.MeshLambertMaterial({color:0x5a3b22}));door.position.set(0,.8,1.41);hut.add(wall,roof,door);scene.add(hut)}
+
+// 圍籬邊界
+{const X0=-30,X1=30,Z0=-74,Z1=42,pm=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.3,.14),new THREE.MeshLambertMaterial({color:0x6b4a2a}),220),rm=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.07,.05),new THREE.MeshLambertMaterial({color:0x8a6a44}),520),o=new THREE.Object3D();let pn=0,rn=0;
+ const post=(x,z)=>{o.position.set(x,H(x,z)+.55,z);o.quaternion.identity();o.scale.set(1,1,1);o.updateMatrix();pm.setMatrixAt(pn++,o.matrix)};
+ const rail=(ax,az,bx,bz)=>[.45,.95].forEach(h=>{const a=V3(ax,H(ax,az)+h,az),b=V3(bx,H(bx,bz)+h,bz),d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V3(1,0,0),d.clone().normalize());o.scale.set(d.length(),1,1);o.updateMatrix();rm.setMatrixAt(rn++,o.matrix)});
+ const gate=(x,z)=>Math.abs(z-Z1)<.01&&Math.abs(x)<2;
+ const run=(ax,az,bx,bz)=>{const n=Math.round(Math.hypot(bx-ax,bz-az)/3);for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n;if(!gate(x,z))post(x,z);if(i<n){const x2=ax+(bx-ax)*(i+1)/n,z2=az+(bz-az)*(i+1)/n;if(!gate(x,z)&&!gate(x2,z2))rail(x,z,x2,z2)}}};
+ run(X0,Z0,X1,Z0);run(X0,Z1,X1,Z1);run(X0,Z0,X0,Z1);run(X1,Z0,X1,Z1);pm.count=pn;rm.count=rn;scene.add(pm,rm);
+ const gm=new THREE.MeshLambertMaterial({color:0x5a3b22});[-3,3].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.28,2.8,.28),gm);p.position.set(x,H(x,Z1)+1.4,Z1);scene.add(p)});
+ const lt=new THREE.Mesh(new THREE.BoxGeometry(6.5,.25,.25),gm);lt.position.set(0,H(0,Z1)+2.8,Z1);scene.add(lt);const gl=label('山蕉園',3.4);gl.position.set(0,H(0,Z1)+3.5,Z1);scene.add(gl)}
+// 園外樹林
+{const cm2=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,6,7),new THREE.MeshLambertMaterial({color:0x2f5a35,flatShading:true}),110),tm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.4,2.2,6),new THREE.MeshLambertMaterial({color:0x5b4030}),110),o=new THREE.Object3D();let n=0;
+ for(let k=0;k<500&&n<110;k++){const x=(R()-.5)*180,z=-140+R()*200;if(Math.abs(x)<34&&z>-80&&z<46)continue;const y=H(x,z),s=.8+R()*.8;o.position.set(x,y+1.1*s,z);o.scale.setScalar(s);o.updateMatrix();tm.setMatrixAt(n,o.matrix);o.position.set(x,y+5.2*s,z);o.updateMatrix();cm2.setMatrixAt(n,o.matrix);n++}
+ cm2.count=tm.count=n;scene.add(cm2,tm)}
+
+// 石虎
+function mkCat(){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),m=L(0xc7a56b),d=L(0x33241a),w=L(0xf4efe6),S=new THREE.SphereGeometry(1,12,10),legG=new THREE.CylinderGeometry(.035,.028,.3,6),earG=new THREE.ConeGeometry(.045,.08,6);
+ const add=(p,geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
+ add(g,S,m,0,.42,0,.17,.17,.4);add(g,S,w,0,.34,.02,.13,.1,.3);
+ for(let i=0;i<16;i++){const x=(R()-.5)*.26,z=(R()-.5)*.62,q=1-(x/.17)**2-(z/.4)**2;if(q>.1)add(g,S,d,x,.42+.17*Math.sqrt(q),z,.03,.012,.04)}
+ const legs=[];[[-.09,.25],[.09,.25],[-.09,-.25],[.09,-.25]].forEach(([x,z])=>{const p=new THREE.Group();p.position.set(x,.34,z);add(p,legG,m,0,-.15,0);add(p,S,w,0,-.3,.02,.04,.025,.06);g.add(p);legs.push(p)});
+ const head=new THREE.Group();head.position.set(0,.5,.36);g.add(head);
+ add(head,S,m,0,.04,.14,.115,.1,.12);add(head,S,w,0,-.015,.25,.05,.04,.04);add(head,S,d,0,0,.285,.015,.012,.012);
+ [-1,1].forEach(s=>{add(head,earG,m,s*.075,.15,.1);add(head,S,w,s*.075,.14,.065,.03,.03,.012);add(head,S,d,s*.05,.07,.24,.014,.014,.014);add(head,new THREE.BoxGeometry(.012,.008,.12),d,s*.035,.137,.12)});
+ const tail=new THREE.Group();tail.position.set(0,.47,-.38);g.add(tail);
+ add(tail,new THREE.CylinderGeometry(.035,.03,.5,6),m,0,.25,0);[.15,.3,.45].forEach(y=>add(tail,new THREE.CylinderGeometry(.038,.038,.05,6),d,0,y,0));add(tail,S,d,0,.52,0,.035,.035,.035);
+ const lb=label('石虎',1.5);lb.position.set(0,1.15,0);g.add(lb);g.scale.setScalar(.9);return{g,head,legs,tail}}
+const goal=c=>{if(R()<.5){const z=-60+R()*86,s=R()<.5?-1:1;c.tx=SX(z)+s*1.1;c.tz=z;c.face=-s*Math.PI/2;c.drink=1}else{c.tx=(R()-.5)*34;c.tz=-60+R()*86;c.drink=0}};
+const cats=[[3.4,21,'drink'],[-1,-8,'idle'],[.4,-24,'idle']].map(([x,z,m],i)=>{const o=mkCat();o.x=x;o.z=z;o.ry=m==='drink'?-Math.PI/2:Math.PI*.7*i;o.mode=m;o.t=8+i*3;o.face=-Math.PI/2;o.drink=m==='drink'?1:0;o.ph=0;o.ph0=i*2;o.hx=0;scene.add(o.g);return o});
+function updCat(c,dt,t){const dc=Math.hypot(c.x-px,c.z-pz);
+ if(dc<5&&c.mode!=='flee'){const a=Math.atan2(c.x-px,c.z-pz);c.tx=Math.max(-24,Math.min(24,c.x+Math.sin(a)*14));c.tz=Math.max(-62,Math.min(26,c.z+Math.cos(a)*14));c.drink=0;c.mode='flee'}
+ let mv=0,want=c.ry;
+ if(c.mode==='walk'||c.mode==='flee'){const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d<.4){c.mode=c.drink?'drink':'idle';c.t=4+R()*6}else{const v=(c.mode==='flee'?3:1.1)*dt;c.x+=dx/d*v;c.z+=dz/d*v;want=Math.atan2(dx,dz);mv=c.mode==='flee'?2:1}}
+ else{c.t-=dt;if(c.mode==='drink')want=c.face;if(c.t<=0){goal(c);c.mode='walk'}}
+ const df=((want-c.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;c.ry+=df*Math.min(1,dt*6);
+ for(const p of plants){const ex=c.x-p.x,ez=c.z-p.z,e=Math.hypot(ex,ez);if(e<.5&&e>0){c.x=p.x+ex/e*.5;c.z=p.z+ez/e*.5}}
+ c.ph+=dt*(mv?(mv>1?15:8):0);
+ c.legs.forEach((l,i)=>l.rotation.x=mv?Math.sin(c.ph+(i==1||i==2?Math.PI:0))*(mv>1?.8:.5):0);
+ const ht=c.mode==='drink'?.95:(mv?.1:Math.sin(t*.7+c.ph0)*.05+.05);c.hx+=(ht-c.hx)*Math.min(1,dt*5);c.head.rotation.x=c.hx;
+ c.tail.rotation.x=-1.2+Math.sin(t*2+c.ph0)*.12-(mv>1?.5:0);
+ c.g.position.set(c.x,H(c.x,c.z)+(mv?Math.abs(Math.sin(c.ph))*.02:0),c.z);c.g.rotation.y=c.ry}
+
+// 雨
+const RN=1600,rpA=new Float32Array(RN*6);for(let i=0;i<RN;i++){const x=(R()-.5)*30,y=R()*18-3,z=(R()-.5)*30;rpA.set([x,y,z,x-.15,y-.6,z],i*6)}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rpA,3));
+const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb4c4d4,transparent:true,opacity:.45,fog:false}));rain.frustumCulled=false;scene.add(rain);
+
+// 天候與時間
+const T={morning:{a:'#9cc6e6',b:'#f6e3c4',f:0xf0e2cb,s:0xffd9a8,si:.9,hi:.55,d:[-40,14,50],lum:.9,wl:.95},
+ noon:{a:'#4f9ee0',b:'#d8eefa',f:0xcfe6ef,s:0xffffff,si:1.1,hi:.75,d:[20,70,20],lum:1,wl:1},
+ dusk:{a:'#5a5a9c',b:'#f4a06a',f:0xe0a98a,s:0xff9a5a,si:.85,hi:.45,d:[50,10,-40],lum:.7,wl:.75},
+ night:{a:'#0a1230',b:'#1d2a4a',f:0x18233f,s:0x8fa8ff,si:.5,hi:.55,d:[-30,50,30],lum:.25,wl:.35}};
+const WP={clear:{g:0,fn:25,ff:150,k:1,wind:.5,rain:0},cloudy:{g:.55,fn:20,ff:120,k:.45,wind:1,rain:0},rain:{g:.8,fn:8,ff:70,k:.25,wind:2,rain:1},fog:{g:.7,fn:3,ff:42,k:.3,wind:.3,rain:0}};
+let tkMode='auto',wmode='real',wk=WX.w,tk='noon';
+const autoTime=()=>{const h=new Date().getHours();return h>=5&&h<8?'morning':h>=8&&h<16?'noon':h>=16&&h<19?'dusk':'night'};
+function applyEnv(){tk=tkMode==='auto'?autoTime():tkMode;wk=wmode==='real'?WX.w:wmode;const t=T[tk],w=WP[wk],gr=new THREE.Color(0x8a9298).multiplyScalar(t.lum),ca=new THREE.Color(t.a).lerp(gr,w.g),cb=new THREE.Color(t.b).lerp(gr,w.g),c=document.createElement('canvas');c.width=2;c.height=256;
+ const x=c.getContext('2d'),gd=x.createLinearGradient(0,0,0,256);gd.addColorStop(0,ca.getStyle());gd.addColorStop(.7,cb.getStyle());gd.addColorStop(1,cb.getStyle());x.fillStyle=gd;x.fillRect(0,0,2,256);scene.background=new THREE.CanvasTexture(c);
+ scene.fog.color.set(t.f).lerp(gr,w.g);scene.fog.near=w.fn;scene.fog.far=w.ff;sun.color.setHex(t.s);sun.intensity=t.si*w.k;baseHemi=t.hi*(1-.25*w.g);sunDir.set(...t.d).normalize();tMat.color.setScalar(1-.3*w.rain);
+ waterMat.color.setScalar(t.wl*(1-.3*w.g));cm.color.set(0xffffff).lerp(gr,w.g*.8).multiplyScalar(Math.max(.35,t.lum+.2));cm.opacity=.55+.35*w.g;
+ stars.visible=tk==='night';stars.material.opacity=1-w.g;rain.visible=w.rain>0;
+ document.querySelectorAll('#wxb button').forEach(b=>b.classList.toggle('on',b.dataset.w===wmode));document.querySelectorAll('#tmb button').forEach(b=>b.classList.toggle('on',b.dataset.t===tkMode));
+ document.getElementById('chip').textContent=wmode==='real'?`台中 ${WX.asOf} 實測：${CN[WX.w]} ${WX.temp}°C｜今日 ${WX.lo}–${WX.hi}°C｜降雨機率 ${WX.pop}%`:`手動天氣：${CN[wk]}`}
+document.querySelectorAll('#wxb button').forEach(b=>b.onclick=()=>{wmode=b.dataset.w;applyEnv()});
+document.querySelectorAll('#tmb button').forEach(b=>b.onclick=()=>{tkMode=b.dataset.t;applyEnv()});
+applyEnv();setInterval(applyEnv,60000);
+
+// 聲音（Web Audio 即時合成）
+let AC=null,A={},muted=false;
+function ns(type,f,q){const s=AC.createBufferSource();s.buffer=A.nb;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gn=AC.createGain();gn.gain.value=0;s.connect(fl);fl.connect(gn);gn.connect(A.m);s.start();return{gn,fl}}
+function tone(f0,f1,t,dur,vol,pan,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.2);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);
+ if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan||0;g.connect(p);p.connect(A.m)}else g.connect(A.m);o.start(t);o.stop(t+dur+.02)}
+function initAudio(){try{AC=new(window.AudioContext||window.webkitAudioContext)();A.m=AC.createGain();A.m.gain.value=.8;A.m.connect(AC.destination);
+ const nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;A.nb=nb;
+ A.water=ns('bandpass',1100,.6);A.fall=ns('bandpass',2600,.5);A.wind=ns('lowpass',450,.7);A.rain=ns('highpass',2500,.5);
+ const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.35;lg.gain.value=350;lf.connect(lg);lg.connect(A.water.fl.frequency);lf.start();
+ setInterval(()=>{if(!AC||muted)return;const t=AC.currentTime,w=WP[wk],night=tk==='night';
+  if(!night&&Math.random()<(tk==='noon'?.4:.7)*(1-.85*w.rain)*(1-.4*w.g)){const pan=Math.random()*2-1,base=1800+Math.random()*2400,n=2+Math.floor(Math.random()*5),sp=.09+Math.random()*.08,v=.02+Math.random()*.025;for(let i=0;i<n;i++){const f=base*(1+Math.sin(i*1.7)*.25);tone(f,f*(Math.random()<.5?1.35:.75),t+i*sp,sp*.8,v,pan)}}
+  if(night&&Math.random()<.8*(1-.8*w.rain)){const f=4200+Math.random()*600,pan=Math.random()*2-1;for(let i=0;i<5;i++)tone(f,f*1.02,t+i*.07,.05,.01,pan)}
+  if(night&&Math.random()<.05*(1-w.rain)){tone(420,380,t,.35,.05,-.3);tone(400,340,t+.55,.5,.05,-.3)}},450)}catch(e){AC=null}}
+function updAudio(){if(!AC)return;const tt=AC.currentTime,w=WP[wk],dz=pz<-67?-67-pz:pz>38?pz-38:0,ds=Math.hypot(px-SX(Math.max(-67,Math.min(38,pz))),dz),df=Math.hypot(px-2,pz+67.8);
+ A.water.gn.gain.setTargetAtTime(.2*(1+.6*w.rain)/(1+ds*ds*.15),tt,.2);A.fall.gn.gain.setTargetAtTime(.3/(1+df*df*.06),tt,.2);
+ A.wind.gn.gain.setTargetAtTime((.04+.1*w.wind*(.6+.4*Math.sin(tt*.4)))*(INS?.3:1),tt,.3);A.rain.gn.gain.setTargetAtTime(.14*w.rain*(INS?.25:1),tt,.3)}
+function pickSound(){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=AC.createGain();g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.2);tone(180,90,t,.2,.12,0,'triangle')}
+document.getElementById('snd').onclick=e=>{muted=!muted;if(A.m)A.m.gain.value=muted?0:.8;e.target.textContent=muted?'聲音 關':'聲音 開'};
+
+// ===== 精緻化：地被、蕉樹細節、農務道具 =====
+const _o=new THREE.Object3D(),_c=new THREE.Color(),FP=[];
+const inPath=(x,z)=>Math.abs(x)<1.8||Math.abs(x-SX(z))<.9||Math.hypot(x-PX,z-PZ)<PR+.4||(Math.abs(x-KX)<WW/2+1.2&&Math.abs(z-WZ)<WD/2+1.2)||(Math.abs(x-YX)<YW/2+1.2&&Math.abs(z-YZ)<YD/2+1.2);
+const tuftG=(()=>{const it=[],cg=new THREE.ConeGeometry(.045,.38,3);for(let i=0;i<3;i++){const a=i*2.1;it.push([cg,new THREE.Matrix4().compose(V3(Math.cos(a)*.05,.19,Math.sin(a)*.05),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(a)*.3,0,Math.cos(a)*.3)),V3(1,1,1))])}return merge(it)})();
+const GN=5000,grass=new THREE.InstancedMesh(tuftG,new THREE.MeshLambertMaterial({color:0xffffff}),GN);
+for(let i=0,n=0;n<GN&&i<20000;i++){const x=(R()-.5)*58,z=-72+R()*112;if(inPath(x,z))continue;_o.position.set(x,H(x,z),z);_o.rotation.y=R()*6.3;_o.scale.set(.8+R()*.8,.7+R()*1.1,.8+R()*.8);_o.updateMatrix();grass.setMatrixAt(n,_o.matrix);grass.setColorAt(n,_c.setHSL(.24+R()*.07,.5+R()*.2,.28+R()*.14));n++}
+scene.add(grass);
+const FN=320,flw=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,6,5),new THREE.MeshLambertMaterial({color:0xffffff}),FN),fcs=[0xffffff,0xf7d84a,0xf09ac0,0xb58be0];
+for(let i=0,n=0;n<FN&&i<4000;i++){const x=(R()-.5)*56,z=-70+R()*108;if(inPath(x,z))continue;_o.position.set(x,H(x,z)+.3,z);_o.rotation.set(0,0,0);_o.scale.set(1,1,1);_o.updateMatrix();flw.setMatrixAt(n,_o.matrix);flw.setColorAt(n,_c.setHex(fcs[Math.floor(R()*4)]));FP.push([x,z]);n++}
+scene.add(flw);
+// 蕉苗與竹竿支撐
+{const pn=140,pt=new THREE.InstancedMesh(trunkG,trunkM,pn),pc=new THREE.InstancedMesh(crownG,crownM,pn),pl=new THREE.InstancedMesh(new THREE.CylinderGeometry(.03,.03,3.2,5),new THREE.MeshLambertMaterial({color:0xc8b46a}),pn);let n=0,m=0;
+ for(const p of plants){if(n<pn&&R()<.6){const a=R()*6.28,x=p.x+Math.cos(a)*.55,z=p.z+Math.sin(a)*.55,s=.25+R()*.2;_o.position.set(x,H(x,z)+s*1.5,z);_o.rotation.set(0,0,0);_o.scale.set(s,s,s);_o.updateMatrix();pt.setMatrixAt(n,_o.matrix);_o.position.set(x,H(x,z)+s*3,z);_o.rotation.y=R()*6;_o.scale.setScalar(s*.9);_o.updateMatrix();pc.setMatrixAt(n,_o.matrix);n++}
+  if(m<pn&&R()<.5){const a=R()*6.28,x=p.x+Math.cos(a)*.4,z=p.z+Math.sin(a)*.4;_o.position.set(x,H(x,z)+1.5,z);_o.rotation.set(Math.sin(a)*.12,0,-Math.cos(a)*.12);_o.scale.set(1,1,1);_o.updateMatrix();pl.setMatrixAt(m++,_o.matrix)}}
+ pt.count=pc.count=n;pl.count=m;scene.add(pt,pc,pl)}
+// 工寮旁的農務道具
+{const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry||0;scene.add(o);return o},hx=-9,hz=24,wm=new THREE.MeshLambertMaterial({color:0xd7b57a}),bg=new THREE.BoxGeometry(.8,.5,.6);
+ [[0,0],[0,.5],[.9,0]].forEach(([dx,dy],i)=>add(bg,wm,hx+2.4+dx,H(hx+2.4,hz)+.25+dy,hz+.5,i*.2));
+ add(new THREE.BoxGeometry(.7,.35,1),new THREE.MeshLambertMaterial({color:0x3a78c8}),hx+3.9,H(hx+3.9,hz+1.5)+.5,hz+1.5,.5);
+ const cp=add(new THREE.SphereGeometry(.9,8,6),new THREE.MeshLambertMaterial({color:0x4a3524}),hx-2.6,H(hx-2.6,hz+1)+.1,hz+1);cp.scale.y=.45}
+// 互動：告示牌與設施
+let aimInfo=null,camHits=0,camCool=0;const INFO=[];
+function addInfo(n,x,z,dy,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({visible:false}));o.position.set(x,H(x,z)+dy,z);scene.add(o);INFO.push({o,n,m})}
+addInfo('友善耕作告示牌',-2.6,27,1.6,2.6,1.4,.4,'友善耕作：少用除草劑與滅鼠藥，讓小型獵物與石虎都能安全覓食，避免毒物累積在食物鏈裡。');
+addInfo('山泉水源',2,-68,.8,3,1.8,2,'山泉水從岩縫湧出，沿溪流往下，園區再以竹管與蓄水桶引水灌溉。');
+addInfo('引水蓄水桶',6,28,.8,1.3,1.8,1.3,'山泉水經竹管進桶，再由滴灌管沿蕉行送到植株根部，省水，也不容易沖刷坡地。');
+const NOTE=m=>m<.18?'蕉花下垂，之後會斷蕾並套袋':m<.4?'果指向上彎，已套袋防蟲鳥與擦傷':m<.7?'果實持續飽滿，還需要一些時間':'稜角漸圓、顏色開始轉黃，快好了';
+addInfo('工寮・成長日誌',-9,24,1.2,3.6,2.4,3,()=>{const c=[0,0,0,0,0];plants.forEach(p=>{if(p.b.has){const m=p.b.m;c[m<.18?0:m<.4?1:m<.7?2:m<.85?3:4]++}});return `成長日誌｜開花${c[0]}・幼果${c[1]}・膨大${c[2]}・將熟${c[3]}・可採${c[4]}｜已採${cnt}串，約${kg.toFixed(0)}公斤`});
+var led;{const g=new THREE.Group(),x=-2.4,z=-6;g.position.set(x,H(x,z),z);const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.2,6),new THREE.MeshLambertMaterial({color:0x5a3b22}));post.position.y=.6;const bx=new THREE.Mesh(new THREE.BoxGeometry(.22,.16,.12),new THREE.MeshLambertMaterial({color:0x2c3a2a}));bx.position.y=1.2;
+ led=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),new THREE.MeshBasicMaterial({color:0xff2222}));led.position.set(.11,1.24,.03);g.add(post,bx,led);scene.add(g);
+ addInfo('石虎自動相機',x,z,1.2,.5,.5,.5,()=>{qEv('camview');return `友善監測用的自動相機，累計偵測到石虎 ${camHits} 次。`})}
+// 生態：蝴蝶、螢火蟲、白鷺
+const BF=[],wingG=new THREE.PlaneGeometry(.12,.1);wingG.translate(.06,0,0);wingG.rotateX(-Math.PI/2);
+for(let i=0;i<12;i++){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color:[0xf7d84a,0xffffff,0xf09a3a,0x7ab8f0][i%4],side:THREE.DoubleSide}),a=new THREE.Mesh(wingG,mt),b=new THREE.Mesh(wingG,mt);b.scale.x=-1;g.add(a,b);const f=FP[Math.floor(R()*FP.length)];g.position.set(f[0],H(f[0],f[1])+.8,f[1]);scene.add(g);BF.push({g,a,b,tx:f[0],tz:f[1],ph:R()*6,t:R()*5})}
+const FF=[0,1].map(k=>{const n=45,a=new Float32Array(n*3),base=[];for(let i=0;i<n;i++){const x=(R()-.5)*50,z=-60+R()*95;base.push([x,H(x,z)+.6+R()*2,z,R()*6])}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xd8ff6a,size:5,sizeAttenuation:false,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));p.frustumCulled=false;scene.add(p);return{p,g,a,base,k}});
+function mkEgret(){const g=new THREE.Group(),w=new THREE.MeshLambertMaterial({color:0xf8f8f4,side:THREE.DoubleSide}),y=new THREE.MeshLambertMaterial({color:0xe0b030}),d=new THREE.MeshLambertMaterial({color:0x222222}),S=new THREE.SphereGeometry(1,8,6);
+ const body=new THREE.Mesh(S,w);body.scale.set(.13,.12,.3);body.position.y=.7;
+ const neck=new THREE.Group();neck.position.set(0,.75,.22);const nk=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.4,5),w);nk.position.set(0,.18,.05);nk.rotation.x=.3;const hd=new THREE.Mesh(S,w);hd.scale.setScalar(.05);hd.position.set(0,.4,.12);const bk=new THREE.Mesh(new THREE.ConeGeometry(.02,.2,4),y);bk.rotation.x=Math.PI/2;bk.position.set(0,.4,.25);neck.add(nk,hd,bk);
+ const lg=new THREE.CylinderGeometry(.012,.012,.6,4);[-.05,.05].forEach(x=>{const l=new THREE.Mesh(lg,d);l.position.set(x,.3,0);g.add(l)});
+ const wg=new THREE.PlaneGeometry(.7,.35);wg.translate(.35,0,0);wg.rotateX(-Math.PI/2);const wa=new THREE.Mesh(wg,w),wb=new THREE.Mesh(wg,w);wb.scale.x=-1;wa.position.set(0,.75,0);wb.position.set(0,.75,0);wa.visible=wb.visible=false;
+ g.add(body,neck,wa,wb);const lb=label('白鷺',1.2);lb.position.set(0,1.5,0);g.add(lb);return{g,neck,wa,wb}}
+const EG=[0,1].map(i=>{const e=mkEgret();e.mode='stand';e.z=-30+i*35;e.side=i?1:-1;e.t=0;scene.add(e.g);return e});
+function thunder(){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=A.nb;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+2.8);s.connect(f);f.connect(g);g.connect(A.m);s.start(t);s.stop(t+3)}
+// 小地圖
+const mmc=document.getElementById('mm'),mx=mmc.getContext('2d');let mmT=0;
+function drawMap(){const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(20,40,25,.55)';mx.fillRect(0,0,W,Hh);mx.strokeStyle='#e8d9b0';mx.lineWidth=1;mx.strokeRect(1,1,W-2,Hh-2);
+ mx.strokeStyle='#6ac6e8';mx.beginPath();for(let z=-67;z<=38;z+=3){z===-67?mx.moveTo(X(SX(z)),Z(z)):mx.lineTo(X(SX(z)),Z(z))}mx.stroke();
+ plants.forEach(p=>{const b=p.b,r=b.has&&b.m>=.85;mx.fillStyle=!b.has?'#355':r?'#f0d020':'#5aa03a';mx.fillRect(X(p.x)-1,Z(p.z)-1,r?3:2,r?3:2)});
+ mx.fillStyle='#ff8a2a';cats.forEach(c=>{mx.beginPath();mx.arc(X(c.x),Z(c.z),2.5,0,6.3);mx.fill()});
+ mx.save();mx.translate(X(px),Z(pz));mx.rotate(-yaw);mx.fillStyle='#fff';mx.beginPath();mx.moveTo(0,-5);mx.lineTo(3.5,4);mx.lineTo(-3.5,4);mx.closePath();mx.fill();mx.restore()}
+function updEco(dt,t,w){
+ aimInfo=null;if(!aim&&document.getElementById('ov').style.display==='none'){rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects(INFO.map(i=>i.o),false);if(h.length)aimInfo=INFO.find(i=>i.o===h[0].object)}
+ camCool-=dt;cats.forEach(c=>{if(camCool<=0&&Math.hypot(c.x+2.4,c.z+6)<(PK.cam?7:4)){camHits++;qEv('cam');camCool=25;if(Math.hypot(px+2.4,pz+6)<14)say('自動相機觸發：拍到石虎！',2500)}});led.visible=Math.sin(t*3)>.2;
+ const day=(tk==='morning'||tk==='noon')&&w.rain===0&&wk!=='fog';
+ BF.forEach(b=>{b.g.visible=day;if(!day)return;b.t-=dt;if(b.t<=0){const f=FP[Math.floor(Math.random()*FP.length)];b.tx=f[0]+(Math.random()-.5)*2;b.tz=f[1]+(Math.random()-.5)*2;b.t=3+Math.random()*5}
+  const x=b.g.position.x,z=b.g.position.z,dx=b.tx-x,dz=b.tz-z,d=Math.hypot(dx,dz)+.001,v=Math.min(d,1.1)*dt;b.g.position.x+=dx/d*v;b.g.position.z+=dz/d*v;b.g.position.y=H(x,z)+.9+Math.sin(t*2+b.ph)*.3;b.g.rotation.y=Math.atan2(dx,dz);const f=Math.sin(t*22+b.ph)*.9;b.a.rotation.z=f;b.b.rotation.z=-f});
+ const dark=tk==='night'&&w.rain===0&&wk!=='fog';
+ FF.forEach(o=>{o.p.visible=dark;if(!dark)return;o.base.forEach((b,i)=>{o.a[i*3]=b[0]+Math.sin(t*.5+b[3])*1.2;o.a[i*3+1]=b[1]+Math.sin(t*.7+b[3]*2)*.4;o.a[i*3+2]=b[2]+Math.cos(t*.4+b[3])*1.2});o.g.attributes.position.needsUpdate=true;o.p.material.opacity=.3+.7*Math.max(0,Math.sin(t*2.2+o.k*3))});
+ const nt=tk==='night'||w.rain>0;
+ EG.forEach(e=>{if(e.mode==='stand'){e.g.visible=!nt;const x=SX(e.z)+e.side*.6;e.g.position.set(x,H(x,e.z)+.1,e.z);e.g.rotation.y=e.side>0?-Math.PI/2:Math.PI/2;e.neck.rotation.x=Math.max(0,Math.sin(t*.8+e.z))*.9;
+   if(!nt&&Math.hypot(x-px,e.z-pz)<6){e.mode='fly';e.t=0;e.dir=e.z>pz?1:-1;e.g.rotation.y=e.dir>0?0:Math.PI;e.wa.visible=e.wb.visible=true;e.fy=H(x,e.z)+.1;e.fx=x;e.neck.rotation.x=0}}
+  else if(e.mode==='fly'){e.t+=dt;e.z+=e.dir*6*dt;e.fy+=2*dt;e.g.position.set(e.fx,e.fy,e.z);const f=Math.sin(t*14)*.8;e.wa.rotation.z=f;e.wb.rotation.z=-f;if(e.t>7||Math.abs(e.z)>70){e.mode='away';e.t=15+Math.random()*15;e.g.visible=false}}
+  else{e.t-=dt;if(e.t<=0){let z;do{z=-55+Math.random()*85}while(Math.abs(z-pz)<18);e.z=z;e.mode='stand';e.wa.visible=e.wb.visible=false;e.g.visible=true}}});
+ if(w.rain>0&&Math.random()<dt*.04){flash=1;setTimeout(thunder,400+Math.random()*1500)}
+ mmT-=dt;if(mmT<=0){mmT=.3;drawMap()}}
+// ===== 池塘與釣魚 =====
+const DK=WL+.35,onDock=(x,z)=>x>PX-PR-1.3&&x<PX-PR+3.4&&Math.abs(z-PZ)<.9,_v=V3(0,0,0);
+const pond=new THREE.Mesh(new THREE.CircleGeometry(PR+.3,56).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2f7a80,transparent:true,opacity:.74,shininess:110,specular:0xbbccdd,depthWrite:false}));pond.position.set(PX,WL,PZ);scene.add(pond);
+{const wm=new THREE.MeshLambertMaterial({color:0x8a6a44}),pk=new THREE.Mesh(new THREE.BoxGeometry(4.7,.12,1.8),wm);pk.position.set(PX-PR+.85,DK-.06,PZ);scene.add(pk);
+ for(let i=0;i<5;i++){const ps=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2,6),wm);ps.position.set(PX-PR-1.3+i*1.1,DK-1,PZ+(i%2?.8:-.8));scene.add(ps)}
+ for(let i=0;i<34;i++){const a=R()*6.283,d=PR+.1+R()*.7,x=PX+Math.cos(a)*d,z=PZ+Math.sin(a)*d;if(onDock(x,z))continue;const s=.15+R()*.25,o=new THREE.Mesh(stoneG,stoneM);o.position.set(x,H(x,z)+s*.3,z);o.scale.set(s,s*.7,s);o.rotation.y=R()*3;scene.add(o)}
+ const rg2=new THREE.CylinderGeometry(.012,.015,1,4),rm=new THREE.MeshLambertMaterial({color:0x5c8a3a}),cg=new THREE.CylinderGeometry(.04,.04,.25,6),cmt=new THREE.MeshLambertMaterial({color:0x5a3b22});
+ for(let i=0;i<50;i++){const a=R()*6.283,d=PR-.4+R()*1.2,x=PX+Math.cos(a)*d,z=PZ+Math.sin(a)*d;if(onDock(x,z))continue;const h=1+R()*.9,y=H(x,z),o=new THREE.Mesh(rg2,rm);o.scale.y=h;o.position.set(x,y+h/2,z);o.rotation.set((R()-.5)*.2,0,(R()-.5)*.2);scene.add(o);if(R()<.4){const c=new THREE.Mesh(cg,cmt);c.position.set(x,y+h,z);scene.add(c)}}
+ const lg=new THREE.CircleGeometry(.28,10).rotateX(-Math.PI/2),lm=new THREE.MeshLambertMaterial({color:0x3f8a3a,side:THREE.DoubleSide});
+ for(let i=0;i<16;i++){const a=R()*6.283,d=R()*(PR-1),o=new THREE.Mesh(lg,lm);o.position.set(PX+Math.cos(a)*d,WL+.02,PZ+Math.sin(a)*d);o.scale.setScalar(.6+R()*.8);scene.add(o);if(R()<.3){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),new THREE.MeshLambertMaterial({color:0xf2a0c4}));f.position.set(o.position.x,WL+.07,o.position.z);scene.add(f)}}
+ const pts=[];for(let i=0;i<=14;i++)pts.push([1.5+i*.8,38+Math.sin(i*.5)*.3]);const p=[],u=[],ix=[];pts.forEach((q,i)=>{const y=H(q[0],q[1])+.1;p.push(q[0],y,q[1]-.35,q[0],y,q[1]+.35);u.push(0,i*.5,1,i*.5);if(i<pts.length-1){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}});
+ const cgm=new THREE.BufferGeometry();cgm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));cgm.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));cgm.setIndex(ix);scene.add(new THREE.Mesh(cgm,waterMat));
+ const pl=label('池塘・按 F 釣魚',3.2);pl.position.set(PX-PR-1.2,DK+1.6,PZ-1.1);scene.add(pl)}
+const SPC=[{n:'吳郭魚',c:0x8d96a0,w:[.4,1.2],s:.28},{n:'鯉魚',c:0xb08a45,w:[1,4],s:.42},{n:'錦鯉',c:0xf0803a,w:[.8,3],s:.36,k:1}];
+function mkFish(sp){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:sp.c}),S=new THREE.SphereGeometry(1,8,6),b=new THREE.Mesh(S,m);b.scale.set(sp.s*.14,sp.s*.2,sp.s*.5);g.add(b);
+ const tl=new THREE.Group();tl.position.z=-sp.s*.45;const tc=new THREE.Mesh(new THREE.ConeGeometry(sp.s*.14,sp.s*.3,4),m);tc.rotation.x=Math.PI/2;tc.position.z=-sp.s*.1;tc.scale.x=.4;tl.add(tc);g.add(tl);
+ const df=new THREE.Mesh(new THREE.ConeGeometry(sp.s*.06,sp.s*.2,3),m);df.position.y=sp.s*.2;df.rotation.x=-.3;g.add(df);
+ if(sp.k){const wm=new THREE.MeshLambertMaterial({color:0xffffff});[.18,-.1].forEach(z=>{const o=new THREE.Mesh(S,wm);o.scale.set(sp.s*.1,sp.s*.07,sp.s*.14);o.position.set(0,sp.s*.17,z*sp.s*2);g.add(o)})}
+ g.scale.setScalar(1.6);return{g,tl}}
+const FISH=[];for(let i=0;i<9;i++){const r=R(),sp=r<.5?SPC[0]:r<.8?SPC[1]:SPC[2],f=mkFish(sp),a=R()*6.28,d=R()*(PR-1.8);f.sp=sp;f.x=PX+Math.cos(a)*d;f.z=PZ+Math.sin(a)*d;f.tx=PX;f.tz=PZ;f.ph=R()*6;f.y=WL-.3-R()*.4;f.ry=R()*6;f.kg=sp.w[0]+R()*(sp.w[1]-sp.w[0]);f.on=true;f.hook=false;f.t=0;scene.add(f.g);FISH.push(f)}
+const RIP=[],rgeo=new THREE.RingGeometry(.1,.14,28).rotateX(-Math.PI/2);for(let i=0;i<8;i++){const m=new THREE.Mesh(rgeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;scene.add(m);RIP.push({m,t:9})}
+let ripI=0;const ripple=(x,z)=>{const r=RIP[ripI++%8];r.t=0;r.m.position.set(x,WL+.03,z);r.m.visible=true};
+scene.add(cam);const rod=new THREE.Group(),rtip=new THREE.Object3D();
+{const g=new THREE.CylinderGeometry(.012,.02,1.5,6);g.translate(0,.75,0);rod.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x2b2218})));const rl=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.05,8).rotateZ(Math.PI/2),new THREE.MeshLambertMaterial({color:0x999999}));rl.position.set(.04,.25,0);rod.add(rl)}
+rtip.position.y=1.5;rod.add(rtip);rod.position.set(.24,-.32,-.3);rod.rotation.set(-1.2,0,-.15);rod.visible=false;cam.add(rod);
+const lineG=new THREE.BufferGeometry();lineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const line=new THREE.Line(lineG,new THREE.LineBasicMaterial({color:0xeeeeee,transparent:true,opacity:.7}));line.frustumCulled=false;line.visible=false;scene.add(line);
+const bob=new THREE.Group();{const a=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshLambertMaterial({color:0xe03030})),b=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshLambertMaterial({color:0xffffff}));b.position.y=.045;bob.add(a,b)}bob.visible=false;scene.add(bob);
+let fs='none',ft=0,fwait=0,fbite=0,fx=0,fz=0,cur=null,fHint=0;const fFrom=V3(0,0,0),FL={n:0,by:{},best:null,odd:{}};
+function setStat(){stat.textContent=`已採 ${cnt} 串・約 ${kg.toFixed(0)} 公斤`+(FL.n?`｜釣獲 ${FL.n} 尾`:'')+(QS.coins?`｜蕉幣 ${QS.coins}`:'')+(QS.stem?`｜假莖 ${QS.stem}`:'')+(ORD.length?`｜訂單 ${ORD.length}`:'')}
+const nearPond=()=>Math.hypot(px-PX,pz-PZ)<PR+5,plop=()=>{if(AC&&!muted)tone(520,160,AC.currentTime,.14,.12,0)};
+addInfo('池塘・魚獲紀錄',PX-PR-1.2,PZ-1.1,1.2,1,1.2,1,()=>`池塘魚獲｜吳郭魚${FL.by['吳郭魚']||0}・鯉魚${FL.by['鯉魚']||0}・錦鯉${FL.by['錦鯉']||0}・鎧魚${FL.by['鰻魚']||0}｜其他：小烏龜${FL.odd.turtle||0}、小河蝦${FL.odd.prawn||0}、脫鉤${FL.odd.escape||0}｜共${FL.n}尾，最大：${FL.best?FL.best.n+' '+FL.best.kg.toFixed(1)+' 公斤':'尚無'}`);
+function fishAct(){if(document.getElementById('ov').style.display!=='none')return;if(!nearPond())return say('到池塘邊或棧橋才能釣魚');
+ if(fs==='none'){fs='ready';rod.visible=true;return say('已拿起釣竿。面向水面，再按 F／釣 拋竿',3000)}
+ if(fs==='ready'){let ok=false;for(const d of [7,6,5,4,3]){const x=px-Math.sin(yaw)*d,z=pz-Math.cos(yaw)*d;if(Math.hypot(x-PX,z-PZ)<PR-.6){fx=x;fz=z;ok=true;break}}
+  if(!ok)return say('請面向水面再拋竿');cam.updateMatrixWorld(true);rtip.getWorldPosition(fFrom);fs='cast';ft=0;bob.visible=line.visible=true;return}
+ if(fs==='wait'||fs==='cast'){fs='ready';bob.visible=line.visible=false;return say('收竿')}
+ if(fs==='bite'){cur.hook=true;fs='reel';ft=0;pickSound();const r=Math.random();cur.kind=r<.1?'escape':r<.19?'junk':r<.25?'turtle':r<.3?'prawn':(tk==='night'&&r<.4)?'eel':'fish';cur.g.visible=cur.kind==='fish'}}
+const fishb=document.getElementById('fishb');fishb.onclick=()=>fishAct();
+function updFish(dt,t,w){
+ const near=nearPond();fishb.style.display=near?'':'none';if(near&&!fHint&&fs==='none'){fHint=1;say('池塘邊可按 F（或右下「釣」）拿起釣竿',3500)}
+ if(!near&&fs!=='none'){fs='none';cur&&(cur.hook=false);rod.visible=bob.visible=line.visible=false}
+ FISH.forEach(f=>{if(!f.on){f.t-=dt;if(f.t<=0){f.on=true;f.g.visible=true;const a=Math.random()*6.28,d=Math.random()*(PR-2);f.x=PX+Math.cos(a)*d;f.z=PZ+Math.sin(a)*d}return}
+  if(f.hook)return;const dx=f.tx-f.x,dz=f.tz-f.z,d=Math.hypot(dx,dz);if(d<.4){const a=Math.random()*6.28,r=Math.random()*(PR-1.4);f.tx=PX+Math.cos(a)*r;f.tz=PZ+Math.sin(a)*r}else{const v=(.5+f.sp.s)*dt;f.x+=dx/d*v;f.z+=dz/d*v;const want=Math.atan2(dx,dz),df=((want-f.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;f.ry+=df*Math.min(1,dt*3)}
+  f.g.position.set(f.x,f.y+Math.sin(t+f.ph)*.04,f.z);f.g.rotation.set(0,f.ry,0);f.tl.rotation.y=Math.sin(t*5+f.ph)*.5;if(Math.random()<dt*.01)ripple(f.x,f.z)});
+ if(w.rain>0&&Math.random()<.5)ripple(PX+(Math.random()-.5)*PR*1.6,PZ+(Math.random()-.5)*PR*1.6);
+ RIP.forEach(r=>{if(!r.m.visible)return;r.t+=dt;r.m.scale.setScalar(1+r.t*6);r.m.material.opacity=Math.max(0,.7*(1-r.t/1.3));if(r.t>1.3)r.m.visible=false});
+ if(fs==='cast'){ft+=dt/.7;const u=Math.min(1,ft);bob.position.set(fFrom.x+(fx-fFrom.x)*u,fFrom.y+(WL-fFrom.y)*u+Math.sin(Math.PI*u)*1.5,fFrom.z+(fz-fFrom.z)*u);
+  if(u>=1){fs='wait';ripple(fx,fz);plop();if(Math.random()<.4)say(['一隻蜻蜓停在浮標上，輕輕晃著','蕉叢沙沙作響，好像有石虎在探頭','白鷺在遠處盯著你的浮標'][Math.floor(Math.random()*3)],2500);let best=9;FISH.forEach(f=>{if(f.on){const d=Math.hypot(f.x-fx,f.z-fz);if(d<best)best=d}});fwait=(2+Math.random()*5)*(best<2?.5:1)*(w.rain>0?.7:1)*(PK.rod?.8:1)}}
+ else if(fs==='wait'){bob.position.set(fx,WL+.03+Math.sin(t*2)*.01,fz);fwait-=dt;if(fwait<=0){let tg=null,best=3;FISH.forEach(f=>{if(f.on&&!f.hook){const d=Math.hypot(f.x-fx,f.z-fz);if(d<best){best=d;tg=f}}});if(!tg)tg=FISH.find(f=>f.on);
+  if(tg){cur=tg;fs='bite';fbite=1.4;ripple(fx,fz);plop();say('有魚上鉤！快按 F／釣',1400)}else fwait=3}}
+ else if(fs==='bite'){fbite-=dt;bob.position.set(fx,WL-.1+Math.sin(t*30)*.02,fz);if(Math.random()<dt*6)ripple(fx+(Math.random()-.5)*.3,fz+(Math.random()-.5)*.3);if(fbite<=0){fs='wait';fwait=2+Math.random()*4;cur=null;say('魚跑了…')}}
+ else if(fs==='reel'){ft+=dt/.9;const u=Math.min(1,ft),tx=px-Math.sin(yaw)*1.3,ty=py-.5,tz=pz-Math.cos(yaw)*1.3;cur.g.position.set(fx+(tx-fx)*u,WL+(ty-WL)*u+Math.sin(Math.PI*u)*1.2,fz+(tz-fz)*u);cur.g.rotation.set(Math.sin(t*20)*.4,cur.ry,Math.PI*u*.3);bob.position.copy(cur.g.position);
+  if(u>=1&&cur.kind!=='fish'){const f=cur;f.hook=false;f.g.visible=true;f.x=fx;f.z=fz;cur=null;fs='ready';bob.visible=line.visible=false;oddCatch(f.kind)}else if(u>=1){const f=cur,n=f.sp.n,k=f.kg;FL.n++;FL.by[n]=(FL.by[n]||0)+1;if(!FL.best||k>FL.best.kg)FL.best={n,kg:k};dexAdd(n,k);qEv('fish');f.hook=false;f.on=false;f.g.visible=false;f.t=15+Math.random()*15;f.kg=f.sp.w[0]+Math.random()*(f.sp.w[1]-f.sp.w[0]);cur=null;fs='ready';bob.visible=line.visible=false;setStat();say(`釣到${n}！${k.toFixed(1)} 公斤`,3000)}}
+ if(rod.visible){rod.rotation.x=-1.2+(fs==='bite'?Math.sin(t*25)*.05:0);if(line.visible){cam.updateMatrixWorld(true);rtip.getWorldPosition(_v);const a=lineG.attributes.position.array;a[0]=_v.x;a[1]=_v.y;a[2]=_v.z;a[3]=bob.position.x;a[4]=bob.position.y;a[5]=bob.position.z;lineG.attributes.position.needsUpdate=true}}}
+// ===== NPC 與對話、釣魚奇遇 =====
+const gid=id=>document.getElementById(id),angd=(a,b)=>((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+function oddCatch(k){const T={escape:['脫鉤！魚在最後一刻甩開了鉤子，濺起一片水花'],junk:['釣到一隻舊拖鞋…','釣到一團水草','釣到一片香蕉葉，大概是風吹下來的','釣到一截枯樹枝'],turtle:['釣到一隻小烏龜！輕輕放回池裡，牠慢慢游走了'],prawn:['釣到一隻小河蝦！有點小，放回去吧'],eel:['釣到一條鰻魚！滑溜溜的，差點抓不住']}[k];
+ if(k==='eel'){const kg2=.3+Math.random()*.9;FL.n++;FL.by['鰻魚']=(FL.by['鰻魚']||0)+1;if(!FL.best||kg2>FL.best.kg)FL.best={n:'鰻魚',kg:kg2};dexAdd('鰻魚',kg2);qEv('fish')}else if(k!=='junk'){FL.odd[k]=(FL.odd[k]||0)+1;if(k==='turtle'||k==='prawn')dexAdd(k==='turtle'?'小烏龜':'小河蝦',0)}
+ qEv('odd',k);say(T[Math.floor(Math.random()*T.length)],3800);ripple(fx,fz);plop();setStat()}
+function mkNPC(c){const g=new THREE.Group(),L=k=>new THREE.MeshLambertMaterial({color:k}),sk=L(0xe0b48c),S=new THREE.SphereGeometry(1,12,10),add=(p,geo,mat,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);p.add(o);return o};
+ [-.09,.09].forEach(x=>add(g,new THREE.CylinderGeometry(.075,.07,.8,8),L(c.pants),x,.4,0));add(g,new THREE.CylinderGeometry(.2,.17,.62,10),L(c.shirt),0,1.1,0);
+ const arm=s=>{const a=new THREE.Group();a.position.set(s*.27,1.38,0);add(a,new THREE.CylinderGeometry(.05,.045,.58,6),L(c.shirt),0,-.28,0);add(a,S,sk,0,-.6,0,.055,.055,.055);g.add(a);return a},la=arm(-1),ra=arm(1);
+ const head=new THREE.Group();head.position.set(0,1.58,0);g.add(head);add(head,S,sk,0,0,0,.13,.15,.13);[-.05,.05].forEach(x=>add(head,S,L(0x222222),x,.02,.115,.015,.015,.015));
+ if(c.hat==='cone')add(head,new THREE.ConeGeometry(.38,.2,16),L(0xd9b95a),0,.17,0);else if(c.hat==='cap'){add(head,S,L(0x2f6f4a),0,.07,0,.14,.1,.14);add(head,new THREE.BoxGeometry(.2,.02,.16),L(0x2f6f4a),0,.07,.14)}else{add(head,new THREE.CylinderGeometry(.13,.14,.14,10),L(0x7a8a6a),0,.15,0);add(head,new THREE.CylinderGeometry(.26,.26,.02,14),L(0x7a8a6a),0,.09,0)}
+ if(c.beard)add(head,S,L(0xeeeeee),0,-.1,.07,.09,.1,.07);
+ const lb=label(c.name,1.6);lb.position.set(0,2.2,0);g.add(lb);g.position.set(c.x,H(c.x,c.z),c.z);g.rotation.y=c.ry;g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);c.g=g;c.head=head;c.la=la;c.ra=ra;return c}
+const NPCS=[
+ {name:'阿財伯',role:'蕉農',x:-4.3,z:30,ry:0,shirt:0x3f6fb5,pants:0x4a4a3a,hat:'cone',persona:'你種了一輩子山蕉，個性豪爽愛開玩笑，說話帶點台灣口語。',greet:'歡迎來到我的山蕉園！想聽什麼？點下面的問題，或直接問我都行。',topics:[
+  {q:'山蕉的故事',a:'香蕉在台灣種了很多年，早年曾是重要的外銷水果，日本是主要市場，所以有人稱台灣是「香蕉王國」。後來外銷沒落，蕉農轉向內銷，也一直在改良品種和管理。山蕉就是種在山坡地的香蕉，坡地排水好，但要顧水土保持，也要防颱風。這是我簡單的說法，細節建議再查農業單位的資料。'},
+  {q:'為什麼要套袋？',a:'套袋就是給果實穿外套，可以減少蟲咬、風吹擦傷和鳥啄，外皮才會乾淨漂亮。園裡掛著的藍色、白色袋子就是這樣來的。'},
+  {q:'一株香蕉結幾次果？',a:'只結一次喔！香蕉其實是大型草本，不是真正的樹。採收後母株會砍掉，旁邊長出的蕉苗（吸芽）就接棒，所以蕉園裡總是有一代一代的新芽。'},
+  {q:'怎麼知道可以採了？',a:'看果實飽不飽滿、稜角圓不圓、顏色有沒有開始變。其實真正的蕉農多半在還青的時候就採，運到催熟室才轉黃；你們玩家等到轉黃再採，算是特別待遇。'},
+  {q:'颱風來怎麼辦？',a:'蕉樹高、葉子大，最怕強風。我們會立竹竿、拉繩子支撐，也會把快熟的蕉串先採下來。風災後最心痛，不過蕉苗又會再長出來。'}]},
+ {name:'小雨',role:'生態導覽員',x:-1.5,z:-3.5,ry:Math.PI*.5,shirt:0x2f8f5a,pants:0x3a3a4a,hat:'cap',persona:'你是園區的生態導覽員，年輕、親切、熱愛石虎與友善耕作。',greet:'嗨！我是小雨，負責帶大家認識園區的動物。想知道什麼呢？',topics:[
+  {q:'石虎是誰？',a:'石虎是台灣唯一還在野外活動的原生貓科動物，大小像家貓，耳後有白斑、臉上有縱紋。牠是保育類野生動物，主要的威脅包括路殺、棲地破碎，還有吃到中毒的老鼠。'},
+  {q:'友善耕作怎麼幫石虎？',a:'少用毒鼠藥和除草劑，石虎吃到中毒的老鼠就不會二次中毒；保留一些草生和灌叢，也給牠移動和躲藏的空間。入口的告示牌就是這個意思。'},
+  {q:'自動相機在做什麼？',a:'它平常安靜待著，感應到動物經過就拍照。有了照片，就能知道園區有哪些動物、什麼時間出沒，不用打擾牠們。你可以去點點看相機，看累計幾次。'},
+  {q:'園裡還有哪些動物？',a:'白天有蝴蝶，溪邊有白鷺低頭找食物，晚上有螢火蟲和蟲鳴，池塘邊也許聽得到蛙聲。這些都是園區環境健康的小指標。'},
+  {q:'遇到石虎該怎麼做？',a:'保持距離、安靜觀察，不要追、不要餵。牠們怕生，你靠太近就會走避，遊戲裡也是這樣設定的。'}]},
+ {name:'阿水伯',role:'池塘管理員',x:PX-PR-2.2,z:PZ+2.4,ry:Math.PI*.5,shirt:0x8a6a44,pants:0x3a4a5a,hat:'bucket',beard:1,persona:'你是看顧池塘多年的老人家，慢條斯理、愛講釣魚經。',greet:'來啦，要釣魚嗎？坐下來慢慢聊。',topics:[
+  {q:'怎麼釣魚？',a:'走到池塘邊，按 F 或「釣」拿起釣竿，面向水面再按一次拋竿。浮標點動、下沉的時候再拉，太慢魚就跑了。拉上來的不一定是魚，可能是水草、小烏龜，也可能跑掉。'},
+  {q:'池塘是做什麼的？',a:'池塘可以蓄水，把山泉水和雨水存起來，乾旱時給蕉園用；水邊的蘆葦、荷葉也讓蛙、蜻蜓和魚有地方棲身。'},
+  {q:'釣到的魚能放生嗎？',a:'別隨便放生！有些魚像吳郭魚是外來種，丟到野外會影響原生魚類。要放就放回原本的池塘，不要帶到別處。'},
+  {q:'什麼時候容易釣到大魚？',a:'一般說來清晨和傍晚魚比較活躍，下雨前後也常有收穫。夜裡偶爾會有鰻魚，但不保證喔，哈哈。'},
+  {q:'池裡有稀有的魚嗎？',a:'傳說有幾尾大錦鯉，我釣了這麼多年也沒幾次見到……你運氣好說不定能遇到。'}]}
+].map(mkNPC);
+NPCS.forEach(n=>{addInfo(n.name+'（'+n.role+'）',n.x,n.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=n});
+{const dm0=drawMap;drawMap=function(){dm0();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='rgba(58,143,176,.7)';mx.beginPath();mx.arc(X(PX),Z(PZ),PR/60*W,0,6.3);mx.fill();mx.fillStyle='#8ee0ff';NPCS.forEach(n=>mx.fillRect(X(n.x)-2,Z(n.z)-2,4,4))}}
+let chatOpen=false,chatNpc=null,chatHist=[];
+function addMsg(who,txt){const d=document.createElement('div');d.className='m '+who;d.textContent=txt;gid('chl').appendChild(d);gid('chl').scrollTop=1e5;return d}
+function closeChat(){chatOpen=false;gid('chat').style.display='none'}
+function openChat(n){chatOpen=true;chatNpc=n;chatHist=[];gid('chn').textContent=n.name;gid('chs').textContent='・'+n.role+'　'+heart(n);gid('chl').innerHTML='';addMsg('npc',greetFor(n));const q=gid('chq');q.innerHTML='';
+ n.topics.forEach(tp=>{const b=document.createElement('button');b.textContent=tp.q;b.onclick=()=>{const ans=typeof tp.a==='function'?tp.a(n):tp.a;addMsg('me',tp.q);addMsg('npc',ans);chatHist.push({role:'user',content:tp.q},{role:'assistant',content:ans})};q.appendChild(b)});const qb=document.createElement('button');qb.textContent=qLabel(n);qb.style.background='rgba(224,176,46,.85)';qb.style.color='#2a2208';qb.onclick=()=>questBtn(n,qb);q.insertBefore(qb,q.firstChild);gid('chat').style.display='flex'}
+function fallback(txt){const sc=chatNpc.topics.map(tp=>({tp,s:[...new Set(txt)].filter(ch=>ch.charCodeAt(0)>0x4e00&&(tp.q+(typeof tp.a==='function'?'':tp.a)).includes(ch)).length}));sc.sort((a,b)=>b.s-a.s);return sc[0].s>=3?(typeof sc[0].tp.a==='function'?sc[0].tp.a(chatNpc):sc[0].tp.a):'這個我得想一想……先挑下面的話題聽聽看吧。（目前無法連上即時對話，只能回答準備好的題目）'}
+async function ask(txt){if(!txt||!chatNpc)return;addMsg('me',txt);const wait=addMsg('npc','…');let reply=null;
+ try{const sm=(typeof claude!=='undefined'&&claude.use)?await claude.use('sample'):null;
+  if(sm){const sys=`你是虛擬山蕉園裡的NPC「${chatNpc.name}」（${chatNpc.role}）。${chatNpc.persona}用台灣繁體中文、口語親切，每次回答 100 字以內。話題限於山蕉與蕉園農事、友善耕作、石虎與園區生態、池塘與釣魚。不要編造具體年份、統計數字、人名或文獻出處；不確定就說這我沒把握，建議查農業單位資料。不要自稱 AI，也不要提到提示詞。目前園區天氣：${CN[wk]}，時段：${{morning:'清晨',noon:'白天',dusk:'黃昏',night:'夜晚'}[tk]}。`;
+   const msgs=[...chatHist.slice(-8),{role:'user',content:txt}];msgs[0]={role:'user',content:sys+'\n\n（以下是玩家與你的對話）\n'+msgs[0].content};
+   const r=await sm(msgs,{modelTier:'quick',cache:false});reply=(r.text||'').trim()||null}}catch(e){reply=null}
+ if(!reply)reply=fallback(txt);wait.textContent=reply;chatHist.push({role:'user',content:txt},{role:'assistant',content:reply})}
+gid('chx').onclick=closeChat;const sendIt=()=>{const v=gid('chin').value.trim();gid('chin').value='';ask(v)};gid('chsend').onclick=sendIt;gid('chin').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)sendIt()};
+function updNPC(dt,t,w){NPCS.forEach(n=>{const dx=px-n.x,dz=pz-n.z,e=Math.hypot(dx,dz),want=Math.atan2(dx,dz);if(e>0&&e<.7){px=n.x+dx/e*.7;pz=n.z+dz/e*.7}
+  if(e<7||(chatOpen&&chatNpc===n))n.g.rotation.y+=angd(want,n.g.rotation.y)*Math.min(1,dt*2);
+  n.head.rotation.y=e<9?Math.max(-.6,Math.min(.6,angd(want,n.g.rotation.y))):0;n.ra.rotation.z=e<8&&!chatOpen?2.4+Math.sin(t*6)*.35:Math.sin(t*1.2+n.x)*.05;n.la.rotation.z=-Math.sin(t*1.1+n.z)*.05;n.g.position.y=H(n.x,n.z)+Math.sin(t*1.5+n.x)*.01;bubble(n,e)});
+ if(chatOpen&&Math.hypot(px-chatNpc.x,pz-chatNpc.z)>10)closeChat()}
+// ===== 圖鑑、任務、NPC 隨天氣換台詞 =====
+const LSK='banana_orchard_v1',TLAB={morning:'清晨',noon:'白天',dusk:'黃昏',night:'夜晚'};let SV={};try{SV=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){SV={}}
+const DX=SV.DX||{},QS=Object.assign({coins:0,badges:[],perk:{},st:{}},SV.QS||{});['阿財伯','小雨','阿水伯'].forEach(nm=>{if(!QS.st[nm])QS.st[nm]={i:0,p:0,s:'idle'}});QS.bag=QS.bag||{};QS.stock=QS.stock||0;QS.stockKg=QS.stockKg||0;QS.sold=QS.sold||0;const PK=QS.perk;
+function saveG(){try{localStorage.setItem(LSK,JSON.stringify({DX,QS}))}catch(e){}}
+const DEXL=[{id:'吳郭魚',c:'#8d96a0',tip:'外來魚種，適應力強，亂放生會影響原生魚類。'},{id:'鯉魚',c:'#b08a45',tip:'常見的池塘大型魚，雜食，會在池底翻找食物。'},{id:'錦鯉',c:'#f0803a',tip:'由鯉魚培育出的觀賞品種，顏色鮮艷，是池裡的稀客。'},{id:'鰻魚',c:'#4a4f3a',tip:'多半在夜裡活動，白天喜歡躲在洞穴和水草間。'},{id:'小烏龜',c:'#5a7a3a',tip:'喜歡在池邊曬太陽，釣到請輕輕放回。'},{id:'小河蝦',c:'#d99a7a',tip:'通常棲息在水質較乾淨的水域。'}];
+function dexAdd(id,kg){let nw=false;if(!DX[id]){DX[id]={n:0,best:0,when:TLAB[tk]+'・'+CN[wk]};nw=true}const d=DX[id];d.n++;d.best=Math.max(d.best,kg);if(nw)setTimeout(()=>say(`📖 新發現！「${id}」已收入圖鑑（${Object.keys(DX).length}/${DEXL.length}）`,4500),1800);qEv('dexn');saveG();if(gid('jr').style.display==='flex')renderJr()}
+const QDEF={'阿財伯':[{d:'採收 3 串成熟的香蕉',t:'harvest',n:3,c:30},{d:'再採收 6 串成熟的香蕉',t:'harvest',n:6,c:50,perk:'basket',pt:'採收籃（每串多收約兩成）'},{d:'採收 10 串成熟的香蕉',t:'harvest',n:10,c:80,badge:'蕉農達人'}],
+ '小雨':[{d:'去點一下入口附近的自動相機看看',t:'camview',n:1,c:20},{d:'讓自動相機再拍到石虎 2 次',t:'cam',n:2,c:40,perk:'cam',pt:'相機升級（偵測範圍變大）'},{d:'圖鑑收集滿 3 種水中生物',t:'dexn',n:3,c:60,badge:'生態小幫手'}],
+ '阿水伯':[{d:'在池塘釣到 2 條魚',t:'fish',n:2,c:30},{d:'釣到 2 件不是魚的東西（雜物、烏龜或河蝦）',t:'odd',n:2,c:40,perk:'rod',pt:'好釣竿（魚比較快上鉤）'},{d:'圖鑑收集滿 4 種水中生物',t:'dexn',n:4,c:100,badge:'池塘達人'}]};
+function qEv(t,arg){let ch=false;NPCS.forEach(n=>{const s=QS.st[n.name],q=QDEF[n.name][s.i];if(!q||s.s!=='active')return;
+  if(q.t==='dexn')s.p=Object.keys(DX).length;else if(q.t==='colorn')s.p=new Set((QS.wovens||[]).map(x=>x.c)).size;else if(q.t!==t)return;else if(t==='odd'){if(!['junk','turtle','prawn'].includes(arg))return;s.p++}else s.p++;
+  ch=true;if(s.p>=q.n){s.p=q.n;s.s='ready';say(`任務完成：${q.d}！回去找${n.name}領獎勵`,4500)}});if(ch)saveG()}
+function qLabel(n){const s=QS.st[n.name],q=QDEF[n.name][s.i];return !q?'📜 任務已全部完成':s.s==='idle'?'📜 接任務':s.s==='active'?`📜 任務進度 ${s.p}/${q.n}`:'🎁 領取獎勵'}
+function questBtn(n,b){const s=QS.st[n.name],q=QDEF[n.name][s.i];
+ if(!q){addMsg('npc','你已經幫我完成所有任務了，真的謝謝你！');return}
+ if(s.s==='idle'){s.s='active';s.p=q.t==='dexn'?Object.keys(DX).length:0;addMsg('me','有什麼任務嗎？');addMsg('npc',`幫我一個忙：${q.d}。完成後來找我，給你 ${q.c} 蕉幣${q.badge?'和「'+q.badge+'」徽章':''}${q.pt?'，還有'+q.pt:''}。`);if(s.p>=q.n)s.s='ready'}
+ else if(s.s==='active'){addMsg('me','任務進度？');addMsg('npc',`${q.d}：目前 ${s.p}/${q.n}。加油！`)}
+ else{addMsg('me','我完成了！');QS.coins+=q.c;if(q.badge)QS.badges.push(q.badge);if(q.perk)QS.perk[q.perk]=1;addMsg('npc',`太棒了！給你 ${q.c} 蕉幣${q.badge?'，還有「'+q.badge+'」徽章':''}${q.pt?'，'+q.pt+'已啟用':''}。`);s.i++;s.s='idle';s.p=0;setStat()}
+ saveG();b.textContent=qLabel(n)}
+const AMB={'阿財伯':{morning:'早安！今天也來採蕉嗎？',noon:'中午太陽大，多喝水！',dusk:'黃昏了，快收工囉～',night:'這麼晚還逛蕉園啊？',rain:'下雨天，路滑要小心！',fog:'霧好濃，慢慢走喔',cloudy:'陰陰的，剛好好工作'},
+ '小雨':{morning:'早上容易看到蝴蝶',noon:'白天多注意溪邊白鷺',dusk:'黃昏了，慢慢走、輕聲些',night:'夜裡聽聽蟲鳴蛙聲吧',rain:'下雨天，動物也在躲雨',fog:'起霧了，小心腳下',cloudy:'陰天，也有不少動物'},
+ '阿水伯':{morning:'清晨魚兒比較活躍',noon:'大太陽，魚躲到深處',dusk:'傍晚也是釣魚好時機',night:'夜裡說不定有鰻魚',rain:'雨天魚口常常不錯',fog:'霧天釣魚，很安靜',cloudy:'陰天，魚兒不怕光'}};
+const curKey=()=>wk==='rain'||wk==='fog'?wk:(wk==='cloudy'&&tk!=='night')?'cloudy':tk;
+const greetFor=n=>AMB[n.name][curKey()]+'\n'+n.greet;
+function bubble(n,e){const key=curKey(),show=e<12&&!chatOpen;if(n.bs)n.bs.visible=show;if(!show)return;
+ if(n.bk!==key){n.bk=key;if(n.bs){n.g.remove(n.bs);n.bs.material.map.dispose()}const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,0,512,96);g.fillStyle='#2a3a2a';g.font='bold 30px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(AMB[n.name][key],256,50);
+  n.bs=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false}));n.bs.scale.set(3.4,.64,1);n.bs.position.set(0,2.65,0);n.g.add(n.bs)}}
+const ADV={'阿財伯':{clear:'好天氣最適合採蕉！看看哪串轉黃了。',cloudy:'陰天不曬，採蕉比較輕鬆。',rain:'雨天路滑，採蕉要小心，也順便看看排水好不好。',fog:'霧大看不遠，慢慢走，注意腳下。'},
+ '小雨':{clear:'晴天可以找蝴蝶，溪邊也可能遇到白鷺。',cloudy:'陰天不曬，也許能看到石虎的蹤跡。',rain:'雨天先躲雨，聽聽雨聲和蛙聲也不錯。',fog:'霧中能見度低，放慢腳步安靜觀察。'},
+ '阿水伯':{clear:'晴天去池邊釣魚，注意別曬太久。',cloudy:'陰天釣魚舒服，找個棧橋坐坐。',rain:'小雨天魚口常常不錯，但打雷時一定要離開池邊。',fog:'霧天池面很靜，浮標動靜看得清楚。'}},TSUF={morning:'',noon:'',dusk:' 天快黑了，記得收工。',night:' 而且天黑了，視線不好，要小心。'};
+NPCS.forEach(n=>n.topics.unshift({q:'今天天氣適合做什麼？',a:()=>ADV[n.name][wk]+TSUF[tk]}));
+let jrTab='dex';
+function toggleJr(){const p=gid('jr');if(p.style.display==='flex')p.style.display='none';else{p.style.display='flex';renderJr()}}
+function renderJr(){const b=gid('jbody');b.innerHTML='';document.querySelectorAll('#jrh [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===jrTab));
+ if(jrTab==='dex'){const got=DEXL.filter(e=>DX[e.id]).length,h=document.createElement('div');h.className='jh';h.textContent=`水中生物圖鑑　${got}/${DEXL.length}`;b.appendChild(h);const g=document.createElement('div');g.className='dg';
+  DEXL.forEach(e=>{const d=DX[e.id],c=document.createElement('div');c.className='dc'+(d?'':' un');const t=document.createElement('div');t.className='dt';const dot=document.createElement('span');dot.className='dd';dot.style.background=d?e.c:'#444';t.append(dot,d?e.id:'？？？');c.appendChild(t);const x=document.createElement('div');x.style.whiteSpace='pre-wrap';x.textContent=d?`${e.tip}\n釣到 ${d.n} 次${d.best>0?'・最重 '+d.best.toFixed(1)+' 公斤':''}\n首次：${d.when}`:'還沒遇到，去池塘試試運氣';c.appendChild(x);g.appendChild(c)});b.appendChild(g)}
+ else{const hd=document.createElement('div');hd.className='jh';hd.textContent=`蕉幣 ${QS.coins}｜徽章：${QS.badges.join('、')||'尚無'}`;b.appendChild(hd);const pk=Object.keys(PK).map(k=>({basket:'採收籃',rod:'好釣竿',cam:'相機升級',disc:'老客人優惠'}[k])).join('、'),p2=document.createElement('div');p2.textContent='已解鎖：'+(pk||'尚無');p2.style.marginBottom='6px';b.appendChild(p2);
+  NPCS.forEach(n=>{const s=QS.st[n.name],q=QDEF[n.name][s.i],d=document.createElement('div');d.className='ql';d.textContent=`${n.name}（${n.role}）：`+(q?`${q.d}｜${s.s==='idle'?'尚未接任務':s.s==='ready'?'可領獎勵':s.p+'/'+q.n}`:'全部完成 ✓');b.appendChild(d)})}}
+gid('jbtn').onclick=toggleJr;gid('jrx').onclick=toggleJr;document.querySelectorAll('#jrh [data-tab]').forEach(b=>b.onclick=()=>{jrTab=b.dataset.tab;renderJr()});
+// ===== 香蕉工坊 =====
+let INS=false,boostT=0,nk=0,nbub=0;
+const ML=c=>new THREE.MeshLambertMaterial({color:c}),mCream=ML(0xeadfc4),mWood=ML(0x9a7248),mDark=ML(0x5a3b22),mRoof=ML(0x8a3b2a),mMetal=ML(0xa4adb2),mCrate=ML(0xc99a58),fruitM=ML(0xe3c43a);
+const WC=[],WK=[],PALLET=[],HH=3.2,T3=.2;
+const wb=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(KX+x,WLV+y,WZ+z);o.castShadow=true;scene.add(o);if(col)WC.push([KX+x-w/2,KX+x+w/2,WZ+z-d/2,WZ+z+d/2]);return o};
+const flT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#b88a52';g.fillRect(0,0,128,128);for(let i=0;i<8;i++){g.fillStyle='rgba(70,45,20,.22)';g.fillRect(0,i*16,128,2);g.fillStyle='rgba(255,230,180,.07)';g.fillRect(0,i*16+3,128,10)}for(let i=0;i<30;i++){g.fillStyle='rgba(60,35,15,.12)';g.fillRect(Math.random()*128,Math.random()*128,2+Math.random()*10,1)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,4);return t})();
+{const f=new THREE.Mesh(new THREE.BoxGeometry(WW-.2,.03,WD-.2),new THREE.MeshLambertMaterial({map:flT}));f.position.set(KX,WLV,WZ);scene.add(f)}
+wb(WW+.2,HH,T3,mCream,0,HH/2,-WD/2,1);wb(T3,HH,WD,mCream,-WW/2,HH/2,0,1);wb(T3,HH,WD,mCream,WW/2,HH/2,0,1);
+const fw=WW/2-.9;wb(fw,HH,T3,mCream,-(.9+fw/2),HH/2,WD/2,1);wb(fw,HH,T3,mCream,.9+fw/2,HH/2,WD/2,1);wb(1.8,.8,T3,mCream,0,HH-.4,WD/2);
+wb(.1,2.4,.3,mDark,-.95,1.2,WD/2);wb(.1,2.4,.3,mDark,.95,1.2,WD/2);
+{const dg=new THREE.Group();dg.position.set(KX+.9,WLV+1.1,WZ+WD/2);dg.rotation.y=-1.35;const d=new THREE.Mesh(new THREE.BoxGeometry(.9,2.2,.06),mDark);d.position.x=-.45;dg.add(d);scene.add(dg)}
+{const rise=1.5,ang=Math.atan2(rise,WD/2),L=Math.hypot(WD/2,rise)+.55;[1,-1].forEach(sg=>{const o=new THREE.Mesh(new THREE.BoxGeometry(WW+1,.14,L),mRoof);o.position.set(KX,WLV+HH+rise/2+.07,WZ+sg*(WD/4+.05));o.rotation.x=sg*ang;o.castShadow=true;scene.add(o)});
+ const gs=new THREE.Shape();gs.moveTo(-WD/2,0);gs.lineTo(WD/2,0);gs.lineTo(0,rise);const gg=new THREE.ShapeGeometry(gs);[-1,1].forEach(sg=>{const o=new THREE.Mesh(gg,new THREE.MeshLambertMaterial({color:0xeadfc4,side:THREE.DoubleSide}));o.rotation.y=Math.PI/2;o.position.set(KX+sg*(WW/2),WLV+HH,WZ);scene.add(o)});
+ [-3,0,3].forEach(x=>wb(.18,.2,WD,mDark,x,HH+.1,0));wb(.5,1.6,.5,ML(0x7a4a3a),3.2,4.6,-1.2)}
+const paneM=new THREE.MeshBasicMaterial({color:0x9cc8ee,side:THREE.DoubleSide});
+function win(x,z,ry){const g=new THREE.Group();g.position.set(KX+x,WLV+1.7,WZ+z);g.rotation.y=ry;[[1.3,.08,0,.5],[1.3,.08,0,-.5],[.08,1,.65,0],[.08,1,-.65,0],[.05,1,0,0],[1.3,.05,0,0]].forEach(([w,h,px2,py2])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,.28),mDark);b.position.set(px2,py2,0);g.add(b)});
+ [.1,-.1].forEach((zz,i)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.95),paneM);p.position.z=zz;if(i)p.rotation.y=Math.PI;g.add(p)});scene.add(g)}
+win(-3,-WD/2,0);win(3,-WD/2,0);win(-3.4,WD/2,0);win(3.4,WD/2,0);win(-WW/2,-2,Math.PI/2);win(-WW/2,1.5,Math.PI/2);win(WW/2,-2.2,Math.PI/2);
+const lampA=new THREE.PointLight(0xffe0b0,.8,14),lampB=new THREE.PointLight(0xffe0b0,.8,14);lampA.position.set(KX-2.5,WLV+2.9,WZ);lampB.position.set(KX+2.5,WLV+2.9,WZ);scene.add(lampA,lampB);
+[-2.5,2.5].forEach(x=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xfff0c0}));b.position.set(KX+x,WLV+2.85,WZ);scene.add(b)});
+const fan=new THREE.Group();fan.position.set(KX,WLV+3.05,WZ+1.2);[0,1,2,3].forEach(i=>{const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.02,.16),mDark);b.position.set(Math.cos(i*Math.PI/2)*.6,0,Math.sin(i*Math.PI/2)*.6);b.rotation.y=-i*Math.PI/2;fan.add(b)});scene.add(fan);
+// 家具與設備
+function crate(x,y,z,fill){const g=new THREE.Group();g.position.set(KX+x,WLV+y,WZ+z);const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.34,.5),mCrate);b.position.y=.17;g.add(b);if(fill)for(let i=0;i<2;i++){const c=new THREE.Mesh(clG,fruitM);c.scale.setScalar(.34);c.rotation.z=Math.PI/2;c.position.set(-.15+i*.4,.36,0);g.add(c)}g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);return g}
+wb(3,.9,1,mWood,-3,.45,-1.2,1);[-3.8,-3.2].forEach(x=>wb(.5,.3,.4,mCrate,x,1.05,-1.2));wb(.45,.12,.4,mMetal,-2.2,.96,-1.2);
+crate(-4.2,0,-3.2,1);crate(-4.2,.34,-3.2,1);crate(-3.4,0,-3.2,1);WC.push([KX-4.6,KX-3,WZ-3.5,WZ-2.9]);
+wb(1.1,.6,.7,ML(0x3a78c8),-1.6,.3,-3.2,1);wb(1,.02,.6,ML(0x7fd0f0),-1.6,.6,-3.2);
+for(let k=0;k<9;k++){const c=crate(-4.4+(k%3)*.75,Math.floor(k/3)*.34,2.5,1);c.visible=false;PALLET.push(c)}WC.push([KX-4.8,KX-2.5,WZ+2.2,WZ+2.8]);
+wb(1.7,.85,.8,mWood,1.4,.425,-2.2,1);for(let i=0;i<7;i++)wb(.18,.03,.18,ML(0xe6c25a),.9+i*.18,.88,-2.2+Math.sin(i)*.15);
+wb(1,.8,.8,mMetal,3.6,.4,-3,1);wb(.6,.15,.04,ML(0xff7a2a),3.6,.35,-2.58);
+const pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.3,.45,14),ML(0x6a6f74));pot.position.set(KX+3.6,WLV+1.02,WZ-3);pot.castShadow=true;scene.add(pot);
+const potC=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.02,14),ML(0xb9743a));potC.position.set(KX+3.6,WLV+1.22,WZ-3);scene.add(potC);
+const spoon=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.7,5),mDark);spoon.position.set(KX+3.6,WLV+1.4,WZ-3);scene.add(spoon);
+for(let i=0;i<3;i++)wb(.05,1.8,.6,mDark,i%2?-.1:-1.1,.9,-3.4);[.5,1,1.5].forEach(y=>{wb(1,.04,.6,mWood,-.6,y,-3.4);wb(.9,.02,.5,ML(0xe6c25a),-.6,y+.03,-3.4)});WC.push([KX-1.2,KX,WZ-3.8,WZ-3]);
+wb(2.9,1,.8,mWood,2.6,.5,1.3,1);wb(.3,.25,.3,mDark,3.4,1.12,1.3);[1.6,2,2.4].forEach((x,i)=>{const j=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,8),ML([0xb9743a,0xd9a441,0xb9743a][i]));j.position.set(KX+x,WLV+1.08,WZ+1.3);scene.add(j)});
+wb(.1,2.2,3.4,mDark,4.9,1.1,1.6);[.5,1.1,1.7].forEach(y=>wb(.5,.05,3.4,mWood,4.65,y,1.6));WC.push([KX+4.4,KX+5,WZ-.1,WZ+3.3]);
+{const inst=(g,n)=>new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0xffffff}),n),jars=inst(new THREE.CylinderGeometry(.07,.07,.16,8),12),bxs=inst(new THREE.BoxGeometry(.26,.12,.22),12),bags=inst(new THREE.BoxGeometry(.16,.22,.06),9),o=new THREE.Object3D(),C=new THREE.Color();let a=0,b=0,c=0;
+ [.5,1.1,1.7].forEach((y,li)=>{for(let k=0;k<11;k++){const z=.1+k*.3,ty=(k+li)%3;o.position.set(KX+4.65,WLV+y+(ty===0?.105:ty===1?.08:.14),WZ+z);o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();
+   if(ty===0&&a<12){jars.setMatrixAt(a,o.matrix);jars.setColorAt(a++,C.setHex([0xb9743a,0xd9a441,0x8a4a2a][k%3]))}else if(ty===1&&b<12){bxs.setMatrixAt(b,o.matrix);bxs.setColorAt(b++,C.setHex([0xf4efe0,0xe0b02e][k%2]))}else if(c<9){bags.setMatrixAt(c,o.matrix);bags.setColorAt(c++,C.setHex([0xd9a441,0xe8c07a,0x7a4a2a][k%3]))}}});
+ jars.count=a;bxs.count=b;bags.count=c;scene.add(jars,bxs,bags)}
+{const c=document.createElement('canvas');c.width=512;c.height=200;const g=c.getContext('2d');g.fillStyle='#5a3b22';g.fillRect(0,0,512,200);g.strokeStyle='#e0b02e';g.lineWidth=6;g.strokeRect(6,6,500,188);g.fillStyle='#ffe9a8';g.font='bold 40px '+FONT;g.textAlign='center';g.fillText('今日商品',256,52);g.font='bold 28px '+FONT;g.fillText('蕉乾 8　蛋糕 15　果醬 12',256,105);g.fillText('牛奶 8　禮盒 25　（蕉幣）',256,150);
+ const bd=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.86),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));bd.position.set(KX+1.2,WLV+2.5,WZ-WD/2+.12);scene.add(bd)}
+const sgn=label('香蕉工坊',3.6);sgn.position.set(KX,WLV+2.8,WZ+WD/2+.25);scene.add(sgn);
+crate(2.6,0,WD/2+.9,1);crate(3.4,0,WD/2+.9,1);crate(3,.34,WD/2+.9,1);WC.push([KX+2.2,KX+3.8,WZ+WD/2+.6,WZ+WD/2+1.2]);
+const smokeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const mkSm=(col)=>[0,1,2].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:col,transparent:true,depthWrite:false}));scene.add(s);return s}),SM=mkSm(0xb0b0b0),ST=mkSm(0xffffff);
+const carry=new THREE.Mesh(clG,fruitM);carry.scale.setScalar(.3);carry.rotation.z=Math.PI/2;scene.add(carry);
+// 工作人員
+function worker(x,z,ry,shirt,hat){const w=mkNPC({name:'',x:KX+x,z:WZ+z,ry,shirt,pants:0x3a3a4a,hat});const sp=w.g.children.find(o=>o.isSprite);if(sp)sp.visible=false;const ap=new THREE.Mesh(new THREE.BoxGeometry(.3,.5,.02),new THREE.MeshLambertMaterial({color:0xffffff}));ap.position.set(0,1.05,.19);w.g.add(ap);WK.push(w);return w}
+const wA=worker(-3,-2,0,0x3f8f6a,'cap'),wB=worker(3.6,-2,Math.PI,0xc0504a,'bucket'),wC=worker(1.4,-1.35,Math.PI,0x4a6fb5,'cap');
+[wB,wC].forEach(w=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.2,10),new THREE.MeshLambertMaterial({color:0xffffff}));h.position.y=.24;w.head.add(h)});
+const seenW=new Set(),wInfo=(id,n,w,txt)=>addInfo(n,w.x,w.z,1,.9,2,.9,()=>{if(!seenW.has(id)){seenW.add(id);qEv('work')}return txt});
+wInfo('A','小莉（包裝員）',wA,'小莉在包裝香蕉：採下的蕉串先分梳成小把、洗掉切口流出的汁液，挑掉有瑕疵的，再秔重裝進紙箱。包得好，路上才不容易壓傷。');
+wInfo('B','阿芬（熬果醬）',wB,'阿芬在熬香蕉果醬：香蕉加糖和一點檬檬汁，用小火慢慢熬，要一直拌，才不會燒焦。熟透的香蕉特別適合拿來做果醬和蛋糕。');
+wInfo('C','阿昌（蕉乾師傅）',wC,'阿昌在做蕉乾：去皮、切片，再送到架上烘乾。烘得越久，嘴勁越足。賣相比較不好的香蕉，味道一樣好，拿來加工就不浪費。');
+// 老闆娘與商店
+QDEF['蕉香姐']=[{d:'賣給工坊 3 串香蕉',t:'sell',n:3,c:30},{d:'在工坊買任一項商品',t:'buy',n:1,c:20,perk:'disc',pt:'老客人優惠（買東西 9 折）'},{d:'向工坊的三位師傅各請教一次',t:'work',n:3,c:60,badge:'工坊小幫手'}];
+if(!QS.st['蕉香姐'])QS.st['蕉香姐']={i:0,p:0,s:'idle'};
+AMB['蕉香姐']={morning:'早安，新鮮蕉乾剛出爐',noon:'中午了，進來歇歇腳',dusk:'快打烊了，要買要快',night:'工坊還亮著燈喔',rain:'下雨天，進來躲雨吧',fog:'霧大，小心路滑',cloudy:'陰天，剛好烘蕉乾'};
+ADV['蕉香姐']={clear:'天氣好，適合把新鮮香蕉送來工坊。',cloudy:'陰天也不錯，進來看看師傅們怎麼做。',rain:'雨天先進來躲雨，順便逛逛。',fog:'霧大不好走路，進來暖暖身子。'};
+const ITEMS=[{id:'蕉乾',p:8,d:'去皮切片、烘乾而成，嘴起來有嘴勁。'},{id:'香蕉蛋糕',p:15,d:'用熟透的香蕉做的蛋糕，鬆軟香甜。'},{id:'香蕉果醬',p:12,d:'香蕉加糖慢火熬煮，抹吐司最對味。'},{id:'香蕉牛奶',p:8,d:'冰涼好喝。喝下去，一分鐘內走路變快！'},{id:'香蕉禮盒',p:25,d:'精選蕉串包裝成的禮盒，適合送人。'}];
+const price=it=>Math.ceil(it.p*(PK.disc?.9:1));
+function sellBananas(all){const n=all?QS.stock:Math.min(1,QS.stock);if(!n){say('目前沒有可賣的香蕉，先去採收吧',2500);return}const kgS=QS.stockKg/QS.stock*n,coins=Math.round(kgS*.6);QS.stock-=n;QS.stockKg=Math.max(0,QS.stockKg-kgS);QS.sold+=n;QS.coins+=coins;for(let i=0;i<n;i++)qEv('sell');say(`賣出 ${n} 串香蕉，換得 ${coins} 蕉幣`,3000);saveG();setStat();renderShop()}
+function buy(it){const p=price(it);if(QS.coins<p)return;QS.coins-=p;QS.bag[it.id]=(QS.bag[it.id]||0)+1;if(it.id==='香蕉牛奶'){boostT=60;say('咕囁咕囁……一分鐘內走路變快了！',3000)}else say(`買了一份${it.id}`,2500);qEv('buy');saveG();setStat();renderShop()}
+function renderShop(){const b=gid('shb');b.innerHTML='';const h=document.createElement('div');h.className='jh';h.textContent=`蕉幣 ${QS.coins}｜待售香蕉 ${QS.stock} 串（約 ${QS.stockKg.toFixed(0)} 公斤）`;b.appendChild(h);
+ const r=document.createElement('div');r.className='shr';[['賣出 1 串',()=>sellBananas(false)],['全部賣出',()=>sellBananas(true)]].forEach(([t,f])=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;r.appendChild(x)});b.appendChild(r);
+ ITEMS.forEach(it=>{const row=document.createElement('div');row.className='ql shi';const l=document.createElement('div');l.style.whiteSpace='pre-wrap';l.textContent=`${it.id}　${price(it)} 蕉幣\n${it.d}（持有 ${QS.bag[it.id]||0}）`;const bt=document.createElement('button');bt.textContent='買';bt.disabled=QS.coins<price(it);bt.onclick=()=>buy(it);row.append(l,bt);b.appendChild(row)})}
+function openShop(){gid('shop').style.display='flex';renderShop()}
+function closeShop(){gid('shop').style.display='none'}gid('shx').onclick=closeShop;
+const keeper=mkNPC({name:'蕉香姐',role:'工坊老闆娘',x:KX+2.6,z:WZ+.1,ry:0,shirt:0xd9a441,pants:0x4a3a3a,hat:'cap',persona:'你是香蕉工坊的老闆娘，熱情、愛聊天，熟悉香蕉包裝和蕉乾、果醬、蛋糕的做法。',greet:'歡迎光臨香蕉工坊！想賣香蕉、買點心，還是想瞭解我們怎麼做？',topics:[
+ {q:'我想買／賣東西',a:()=>{openShop();return '來，看看今天有什麼。賣香蕉換蕉幣，再拿蕉幣買點心。'}},
+ {q:'工坊在做什麼？',a:'這裡把園裡的香蕉分梳、洗淨、秔重裝箱，也做蕉乾、果醬和蛋糕。想看的話可以到處走走，點點每位師傅，他們會告訴你自己在做什麼。'},
+ {q:'香蕉怎麼包裝？',a:'採下來的蕉串要先分梳成小把，洗掉切口流出的汁液，挑掉有瑕疵的，再秔重、裝進紙箱。包得好，路上才不容易壓傷。'},
+ {q:'為什麼要做加工品？',a:'賣相不夠漂亮的香蕉，味道一樣好，拿來做蕉乾、果醬和蛋糕，比較不浪費。這是我的簡單說法。'}]});
+keeper.topics.unshift({q:'今天天氣適合做什麼？',a:()=>ADV[keeper.name][wk]+TSUF[tk]});NPCS.push(keeper);
+addInfo(keeper.name+'（'+keeper.role+'）',keeper.x,keeper.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=keeper;
+addInfo('櫃檯・買賣',KX+2.6,WZ+1.4,.5,2.9,1,1,()=>{openShop();return '歡迎光臨！'});
+{const dm1=drawMap;drawMap=function(){dm1();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='#c9a36b';mx.fillRect(X(KX-WW/2),Z(WZ-WD/2),WW/60*W,WD/116*Hh)}}
+function wallPush(){const r=.4;for(const [x0,x1,z0,z1] of WC){const cx=Math.max(x0,Math.min(px,x1)),cz=Math.max(z0,Math.min(pz,z1)),dx=px-cx,dz=pz-cz,d=Math.hypot(dx,dz);if(d<r){if(d>1e-4){px=cx+dx/d*r;pz=cz+dz/d*r}else{const l=px-x0,rr=x1-px,t2=pz-z0,bb=z1-pz,m=Math.min(l,rr,t2,bb);if(m===l)px=x0-r;else if(m===rr)px=x1+r;else if(m===t2)pz=z0-r;else pz=z1+r}}}
+ for(const k of WK){const dx=px-k.x,dz=pz-k.z,d=Math.hypot(dx,dz);if(d<.6&&d>0){px=k.x+dx/d*.6;pz=k.z+dz/d*.6}}}
+function bubbleS(){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.2)}
+function updShop(dt,t,w){wallPush();const was=INS;INS=Math.abs(px-KX)<WW/2-.2&&Math.abs(pz-WZ)<WD/2-.2;if(INS&&!was)say('歡迎光臨香蕉工坊！',2500);rain.visible=w.rain>0&&!INS;
+ if(boostT>0)boostT-=dt;paneM.color.setHex(tk==='night'?0xffdca0:tk==='dusk'?0xf4b078:0x9cc8ee);lampA.intensity=lampB.intensity=(tk==='night'||w.g>.5)?1:.7;fan.rotation.y+=dt*5;
+ wA.la.rotation.x=-1+Math.sin(t*3)*.35;wA.ra.rotation.x=-1+Math.sin(t*3+Math.PI)*.35;wA.head.rotation.x=.15+Math.sin(t*3)*.05;
+ wB.ra.rotation.set(-1.1+Math.sin(t*4)*.2,0,Math.cos(t*4)*.3);wB.la.rotation.x=-.8;wC.ra.rotation.x=-.9-Math.abs(Math.sin(t*6))*.5;wC.la.rotation.x=-1;
+ const ph=(t%1.6)/1.6,u=ph/.7;carry.visible=ph<.7;carry.position.set(KX-4.2+1.2*u,WLV+.8+.3*u+Math.sin(Math.PI*u)*.4,WZ-3.2+2*u);
+ spoon.position.set(KX+3.6+Math.cos(t*4)*.15,WLV+1.4,WZ-3+Math.sin(t*4)*.15);
+ ST.forEach((s,i)=>{const q=(t*.45+i/3)%1;s.position.set(KX+3.6,WLV+1.4+q*1.2,WZ-3);s.scale.setScalar(.3+q*.6);s.material.opacity=.5*(1-q)});
+ SM.forEach((s,i)=>{const q=(t*.2+i/3)%1;s.position.set(KX+3.2+q*1.5,WLV+5.6+q*3,WZ-1.2);s.scale.setScalar(.7+q*1.8);s.material.opacity=.5*(1-q)});
+ PALLET.forEach((c,k)=>c.visible=k<Math.min(9,QS.sold));
+ if(AC&&!muted&&INS){if(t>nk){nk=t+.45+Math.random()*.15;tone(240,130,AC.currentTime,.05,.07,.3,'triangle')}if(t>nbub){nbub=t+.9+Math.random()*.6;bubbleS()}}}
+// ===== 蕉織工坊（香蕉假莖纖維織布）=====
+QS.stem=QS.stem||0;QS.wovens=QS.wovens||[];QS.craft=QS.craft||{s:-1,p:0,color:'',loom:'',dry:0};
+const yb=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);if(col)WC.push([YX+x-w/2,YX+x+w/2,YZ+z-d/2,YZ+z+d/2]);return o};
+const yc=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);return o};
+const cTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#aaa79c';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){const v=140+Math.random()*50|0;g.fillStyle=`rgb(${v},${v},${v-8})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=1.5;g.strokeRect(1,1,126,126);g.beginPath();g.moveTo(64,0);g.lineTo(64,128);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(YW/3,YD/3);return t})();
+{const f=new THREE.Mesh(new THREE.BoxGeometry(YW,.06,YD),new THREE.MeshLambertMaterial({map:cTex}));f.position.set(YX,YLV,YZ);scene.add(f)}
+yb(YW,2.6,.3,ML(0xb7b3a6),0,1.3,-YD/2,1);
+{const r=new THREE.Mesh(new THREE.BoxGeometry(YW+.8,.1,3.9),ML(0x7d8f86));r.position.set(YX,YLV+2.75,YZ-1.5);r.rotation.x=.08;r.castShadow=true;scene.add(r)}
+for(let i=0;i<6;i++)yb(.14,2.7,.14,mWood,-7+i*2.8,1.35,.35,1);
+const lampY=new THREE.PointLight(0xffe0b0,.6,16);lampY.position.set(YX,YLV+2.5,YZ);scene.add(lampY);
+const SEQ=[
+ {k:'cut',at:'B',n:3,l:'裁切假莖',i:'把假莖裁成方便處理的長度；資料記載常裁成約 150–200 公分。'},
+ {k:'peel',at:'B',n:3,l:'剝取外層葉鞘',i:'剝下可用的外層葉鞘，避開中間的白色髓心。'},
+ {k:'scrape',at:'C',n:4,l:'刮除表層',i:'趁葉鞘還濕潤，用小刀刮除澱粉與黏質。'},
+ {k:'dry1',at:'D',s:12,l:'日曬纖維',i:'攤開日曬，讓纖維逐步乾燥。'},
+ {k:'wash',at:'E',n:2,l:'清洗纖維',i:'依材料狀況清洗，去除殘留的雜質。'},
+ {k:'dry2',at:'D',s:10,l:'再次晾乾',i:'清洗後再次晾乾；視纖維狀況，可重複處理。'},
+ {k:'split',at:'F',n:4,l:'分開纖維',i:'乾燥後的纖維膜可進一步分成細絲；資料記載一片纖維可分成約二十條細絲。'},
+ {k:'knot',at:'F',n:3,l:'平結接線',i:'把細絲末端以平結接合、延長纖維，接好後就成為可連續使用的線材。'},
+ {k:'trim',at:'F',n:1,l:'修整線頭',i:'修去接線後多餘的纖維毛邊。'},
+ {k:'dye',at:'G',pick:1,l:'植物染色',i:'以植物染液浸染纖維，必要時用醋水協助定色；染材與處理方式不同，色彩也會有差異。'},
+ {k:'dry3',at:'D',s:10,l:'染後晾曬',i:'染色後再晾乾，觀察纖維的色澤與狀態。'},
+ {k:'warp',at:'H',n:3,l:'整經',i:'以架具排列經線，設定織布所需的長度與幅寬。'},
+ {k:'weave',at:'I',l:'織布',i:'經線整理完成後裝上織具編織。'}];
+const STN={A:'① 假莖堆',B:'② 裁切剝取台',C:'③ 刮除表層',D:'④ 日曬架',E:'⑤ 清洗槽',F:'⑥ 分纖接線',G:'⑦ 染色區',H:'⑧ 整經架',I:'⑨ 織機'};
+const SP={A:[-6.7,-1.7],B:[-5,.9],C:[-3.2,-1.9],D:[3.6,1],E:[-.6,1.7],F:[1.3,-1.7],G:[6.3,-2.1],H:[1.5,2.4],I:[5.5,2.4]};
+const CL={'蘇木（紅橙）':'#c8501e','藍':'#27407a','綠':'#6b8f3a','黃褐':'#b88a2a'};
+const ysp=l=>[YX+SP[l][0],YZ+SP[l][1]];
+const sunR=()=>{const w=WP[wk],b=tk==='night'?0:wk==='clear'?1:wk==='cloudy'?.45:wk==='fog'?.25:0;return Math.max(.2,b*(tk==='dusk'||tk==='morning'?.7:1))};
+// 場景：各工序
+{const lm=new THREE.CylinderGeometry(.13,.15,1.9,10).rotateZ(Math.PI/2),pk=ML(0xc47a8a),gr=ML(0x9fb86a);for(let i=0;i<9;i++){const r=i%3,l=Math.floor(i/3),o=yc(lm,i%4===0?gr:pk,-6.7+(Math.random()-.5)*.3,.15+l*.26,-2.2+r*.3+(l%2)*.15);o.rotation.y=(Math.random()-.5)*.2}}
+yb(2.2,.85,.9,mWood,-5,.43,.9,1);{const sg=new THREE.CylinderGeometry(.06,.06,1.4,8).rotateZ(Math.PI/2);for(let i=0;i<4;i++)yc(sg,ML(i%2?0xe8cfc0:0xd9a0ab),-5+(i-1.5)*.05,.95+i*.04,.7+i*.14)}
+yb(1.6,.8,.7,mWood,-3.2,.4,-1.9,1);{const pl=yb(1.3,.05,.5,ML(0xc9a36b),-3.2,.88,-1.9);pl.rotation.z=.1;yc(new THREE.CylinderGeometry(.06,.06,1.1,8).rotateZ(Math.PI/2),ML(0xe8cfc0),-3.2,.95,-1.9);yb(.25,.02,.05,mMetal,-3,.95,-1.75)}
+yb(1.5,.85,.7,mMetal,-.6,.43,1.7,1);yb(1.2,.02,.5,ML(0x7fd0f0),-.6,.86,1.7);[-1.7,-1.25].forEach(x=>yc(new THREE.CylinderGeometry(.3,.3,.8,12),ML(0x2a5aa8),x,.4,2.6));
+yc(new THREE.CylinderGeometry(.18,.18,.42,10),ML(0xd24a4a),1.3,.21,-1.7);yc(new THREE.CylinderGeometry(.28,.22,.24,12),ML(0xf08aa8),1.9,.12,-1.8);yc(new THREE.SphereGeometry(.22,8,6),ML(0xc99a5a),1.9,.28,-1.8).scale.y=.4;
+const mS1=ML(0xf0e0d0),mS2=ML(0xe8b8c0);
+{const pg=new THREE.CylinderGeometry(.04,.04,1.9,6);[-1,1].forEach(s=>yc(pg,mWood,3.6+s*1.1,.95,1));yc(new THREE.CylinderGeometry(.03,.03,2.3,6).rotateZ(Math.PI/2),mWood,3.6,1.85,1);const sg=new THREE.BoxGeometry(.05,1.1,.012);for(let i=0;i<13;i++)yc(sg,i%3?mS1:mS2,3.6-.96+i*.16,1.25,1)}
+{const cols=[0x27407a,0x6b8f3a,0xb8b02a,0xc8501e,0x7a3a2a,0x27407a,0x8a9a3a],sg=new THREE.BoxGeometry(.07,1,.02);[-1,1].forEach(s=>yc(new THREE.CylinderGeometry(.04,.04,1.8,6),mWood,5.9+s,.9,-.2));yc(new THREE.CylinderGeometry(.03,.03,2.1,6).rotateZ(Math.PI/2),mWood,5.9,1.75,-.2);cols.forEach((c,i)=>yc(sg,ML(c),5.9-.8+i*.27,1.2,-.2))}
+yb(1.8,.6,.8,mWood,6.3,.3,-2.1,1);[[5.7,0xc8501e],[6.3,0x27407a],[6.9,0xb88a2a]].forEach(([x,c])=>{yc(new THREE.CylinderGeometry(.28,.24,.35,12),ML(0x6a6f74),x,.78,-2.1);yc(new THREE.CylinderGeometry(.24,.24,.02,12),ML(c),x,.96,-2.1)});
+yb(1.6,.1,.4,mWood,1.5,.05,2.4);[-.6,0,.6].forEach(x=>yc(new THREE.CylinderGeometry(.035,.035,1.5,6),mWood,1.5+x,.85,2.4));for(let i=0;i<9;i++)yb(1.2,.012,.012,ML(0xf0e0d0),1.5,.35+i*.11,2.4);
+const mat1=yb(2,.02,1.5,ML(0xc9a86a),4.3,.025,2.5);[2.05,2.95].forEach(z=>yc(new THREE.CylinderGeometry(.03,.03,1.1,6).rotateZ(Math.PI/2),mWood,4.3,.1,z+.0));
+yb(1.2,.7,.7,mWood,6.8,.35,2.4,1);[6.35,7.25].forEach(x=>yb(.06,.7,.06,mWood,x,1.05,2.4));yb(.95,.06,.06,mWood,6.8,1.4,2.4);
+const TXT=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return{c,g:c.getContext('2d'),t:new THREE.CanvasTexture(c)}};
+const TX1=TXT(128,96),TX2=TXT(128,96);
+function drawTx(o,rows,total,col,loom){const g=o.g,W=o.c.width,Hh=o.c.height;g.fillStyle='#e8dcc0';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=1;for(let x=0;x<W;x+=4){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hh);g.stroke()}
+ const rh=Hh/total;for(let r=0;r<rows;r++){const y=Hh-(r+1)*rh;g.fillStyle=(loom==='table'&&r%5<2)?'#efe3c4':(col||'#c9b48a');g.fillRect(0,y,W,rh+.5);g.fillStyle='rgba(0,0,0,.12)';for(let x=(r%2)*2;x<W;x+=4)g.fillRect(x,y,2,rh)}
+ if(loom==='table'&&rows>=total){g.strokeStyle='#efe3c4';g.lineWidth=2;for(let k=0;k<4;k++){const y=Hh*(.2+k*.2);g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,y+((x/8)%2?-5:5));g.stroke()}}o.t.needsUpdate=true}
+drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');
+{const a=new THREE.Mesh(new THREE.PlaneGeometry(1,.8),new THREE.MeshLambertMaterial({map:TX1.t,side:THREE.DoubleSide}));a.position.set(YX+4.3,YLV+.12,YZ+2.5);a.rotation.x=-Math.PI/2+.05;scene.add(a);
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(.75,.6),new THREE.MeshLambertMaterial({map:TX2.t,side:THREE.DoubleSide}));b.position.set(YX+6.8,YLV+1.08,YZ+2.36);scene.add(b)}
+// 展示牆與展售
+const WS=[0,1,2,3,4,5].map(i=>{const o=TXT(96,128),m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshLambertMaterial({map:o.t,side:THREE.DoubleSide}));m.position.set(YX-6.5+i*2.3,YLV+1.6,YZ-YD/2+.18);m.visible=false;scene.add(m);yb(.5,.05,.05,mDark,-6.5+i*2.3,2.1,-YD/2+.17);return{o,m}});
+function refreshWall(){WS.forEach((s,i)=>{const w=QS.wovens[i];s.m.visible=!!w;if(w){drawTx(s.o,12,12,CL[w.c],w.l);s.m.scale.set(w.l==='table'?.75:1,w.l==='table'?1.2:1,1)}})}refreshWall();
+yb(1,.9,.7,mWood,7,.45,.6,1);
+// 解說牌、儀式桌
+{const c=document.createElement('canvas');c.width=512;c.height=300;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,300);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,290);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 54px '+FONT;g.fillText('蕉織工坊',256,80);g.font='28px '+FONT;['用香蕉假莖的外層葉鞘取纖維','經刮除、晾曬、分絲接線','染色、整經，再織成布'].forEach((l,i)=>g.fillText(l,256,140+i*42));g.font='20px '+FONT;g.fillText('點我看工序資料來源說明',256,282);
+ const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.05),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));bd.position.set(YX-7.3,YLV+1.5,YZ+3.1);scene.add(bd);[-.8,.8].forEach(o=>yb(.1,1.9,.1,mWood,-7.3+o,.95,3.05));
+ addInfo('蕉織工坊・資料說明',YX-7.3,YZ+3.1,1.3,2,1.3,.4,()=>'本工坊的工序參考你提供的圖文截圖（其中影片標題寫著「噶瑪蘭族【LalaBan新社香蕉絲工坊】傳統與文創」）。遊戲內是簡化的版本，實際做法請以原始資料與工坊為準。')}
+yb(.9,.65,.6,mWood,-7.4,.33,-.4,1);yb(.7,.01,.45,ML(0xa84a3a),-7.4,.66,-.4);[-.15,.15].forEach(x=>yc(new THREE.SphereGeometry(.09,8,6),ML(0xe3c43a),-7.4+x,.76,-.4));
+addInfo('採收前的儀式（Paspaw）',YX-7.4,YZ-.4,.7,1.2,1.4,1,()=>'資料裡記載，採收前會舉行儀式，祈求採收平安、順利，稱為 Paspaw。這裡只是簡單介紹，儀式的實際內容與意義，請以原始資料與當地說法為準。');
+// 互動：各站
+function nextText(){const C=QS.craft;return C.s>=0&&SEQ[C.s]?`\n下一步：${SEQ[C.s].l}（${STN[SEQ[C.s].at]}）`:''}
+function advance(){const C=QS.craft;C.s++;C.p=0;C.dry=0;if(C.s>=SEQ.length)finish();saveG()}
+function finish(){const C=QS.craft,tb=C.loom==='table',nm=tb?'蕉絲桌旗':'蕉絲織巾';QS.bag[nm]=(QS.bag[nm]||0)+1;QS.wovens.push({c:C.color,l:C.loom});if(QS.wovens.length>6)QS.wovens.shift();C.s=-1;C.p=0;C.dry=0;C.color='';C.loom='';sfx('done');say(`🧵 完成了一件${nm}！已放進行囊，也掛上了展示牆`,5000);refreshWall();drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');qEv('craft');if(tb)qEv('craftT');qEv('colorn');setStat();saveG()}
+function craftAct(at,arg){const C=QS.craft;
+ if(C.s<0){if(at!=='A')return '要從 ① 假莖堆開始：先取一支假莖。';if(!QS.stem)return '還沒有假莖。採收香蕉後，母株的假莖會留給蕉織使用。';QS.stem--;C.s=0;C.p=0;C.dry=0;sfx('thud');setStat();saveG();return '取了一支假莖！'+nextText()}
+ const st=SEQ[C.s];
+ if(st.k==='weave'&&at==='I'){if(!C.loom){C.loom=arg;C.p=0;drawTx(arg==='table'?TX2:TX1,0,1,CL[C.color],arg);saveG();return (arg==='table'?'選了桌上織機：可調整幅寬，也讓不同織法更容易操作。':'選了地機：傳統地機以身體張力協助拉緊經線。')+'再點一下開始織。'}if(arg!==C.loom)return '這件作品正在用'+(C.loom==='table'?'桌上織機':'地機')+'織。'}
+ else if(at!==st.at)return `現在是「${st.l}」，請到 ${STN[st.at]}。`;
+ if(st.pick){openColor();return '選一種染色。'}
+ if(st.s){if(!C.dry){C.dry=1;sfx('cloth');return st.i+'（已攤開；日曬較快，陰乾較慢）'}return `${st.l}：${Math.round(C.p*100)}%　${sunR()>.5?'陽光充足':'陰乾中，會慢一些'}`}
+ const N=st.k==='weave'?(C.loom==='table'?12:10):st.n;C.p++;sfx(st.k);
+ if(st.k==='weave')drawTx(C.loom==='table'?TX2:TX1,C.p,N,CL[C.color],C.loom);
+ if(C.p>=N){const info=st.i;advance();return info+nextText()}return `${st.l} ${C.p}/${N}`}
+[['A',1.9,1.4],['B',2.4,1.1],['C',1.8,1.0],['D',2.4,1.0],['E',1.8,1.0],['F',1.6,1.0],['G',2.0,1.0],['H',1.8,1.0]].forEach(([k,w,d])=>{const p=ysp(k);addInfo(STN[k],p[0],p[1],.9,w+.6,1.8,d+.8,()=>craftAct(k))});
+addInfo('⑨ 織機・地機',YX+4.3,YZ+2.5,.6,1.8,1.2,1.6,()=>craftAct('I','ground'));addInfo('⑨ 織機・桌上織機',YX+6.8,YZ+2.4,.9,1.5,1.6,1.1,()=>craftAct('I','table'));
+addInfo('展售櫃台・蕉絲作品',YX+7,YZ+.6,.5,1.2,1.2,1,()=>{const P={'蕉絲織巾':60,'蕉絲桌旗':90};let n=0,c=0;for(const k in P){const q=QS.bag[k]||0;n+=q;c+=q*P[k];QS.bag[k]=0}if(!n)return '行囊裡還沒有蕉絲作品。完成織布後再來展售吧。';QS.coins+=c;setStat();saveG();return `賣出 ${n} 件蕉絲作品，得到 ${c} 蕉幣（遊戲價格）。`});
+// 染色面板
+const wv=document.createElement('div');wv.id='wv';document.body.appendChild(wv);
+function closeWv(){wv.style.display='none'}
+function openColor(){wv.innerHTML='';const h=document.createElement('div');h.className='jh';h.textContent='選擇染色（染材與處理不同，色彩也會有差異）';wv.appendChild(h);
+ Object.keys(CL).forEach(nm=>{const b=document.createElement('button');b.textContent=nm;b.style.borderLeft='14px solid '+CL[nm];b.style.marginBottom='6px';b.onclick=()=>{const C=QS.craft;C.color=nm;sfx('cloth');closeWv();advance();say(`染成「${nm}」。`+nextText(),4500)};wv.appendChild(b)});
+ const x=document.createElement('button');x.textContent='取消';x.onclick=closeWv;wv.appendChild(x);wv.style.display='flex'}
+function sfx(k){if(!AC||muted)return;const t=AC.currentTime;if(k==='scrape'||k==='wash'||k==='cut'||k==='peel'){const s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type=k==='wash'?'bandpass':'highpass';f.frequency.value=k==='wash'?700:k==='scrape'?2600:1500;const g=AC.createGain();g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.3)}
+ if(k==='thud'||k==='cut')tone(140,70,t,.15,.12,0,'triangle');if(k==='knot'||k==='split')tone(500,720,t,.06,.08);if(k==='warp'||k==='weave'||k==='trim'||k==='cloth'){tone(230,180,t,.05,.08,0,'triangle');tone(260,200,t+.07,.05,.06,0,'triangle')}if(k==='done')[523,659,784].forEach((f,i)=>tone(f,f,t+i*.12,.2,.07))}
+// 人物
+const teacher=mkNPC({name:'蕉織師傅',role:'蕉織講解員',x:YX-2,z:YZ-.2,ry:0,shirt:0x2f6f9a,pants:0x3a3a4a,hat:'cone',persona:'你是園區蕉織工坊的講解員，親切、有耐心，只根據以下資料講解香蕉假莖纖維織布的工序，不要編造年代、族群歷史、數字或出處；資料沒寫到就說資料沒寫到。資料：'+SEQ.map(s=>s.l+'：'+s.i).join('；')+'。地機以身體張力協助拉緊經線；桌上織機可調整幅寬，也讓不同織法更容易操作，過去多以平織為主，近年的桌上織機與棉線帶來更多紋理與色彩組合。採收前會舉行儀式（Paspaw），祈求平安順利。',greet:'歡迎來到蕉織工坊！從假莖取纖維，到染色、織成布，要走好幾個步驟。想從哪裡開始聊？',topics:[
+ {q:'怎麼開始做？',a:'先採收香蕉，母株的假莖就會留給蕉織用。到 ① 假莖堆取一支假莖，之後照著黃色箭頭一站一站做，最後在 ⑨ 織機織成布。'},
+ {q:'蕉織有哪些工序？',a:'大致是：取假莖、裁切、剝取外層葉鞘，趁濕刮除澱粉與黏質，日曬、清洗、再晾乾，分絲、接線，植物染色，整經，最後織布。細節以你提供的圖文資料為準。'},
+ {q:'假莖是什麼？',a:'香蕉植株是由一層一層的葉鞘包覆形成的假莖。要取纖維，用的是外層葉鞘，並避開中間的白色髓心。'},
+ {q:'為什麼要趁濕刮除？',a:'資料裡寫著：趁葉鞘仍濕潤，用小刀刮除澱粉與黏質。刮除之後，就能看見葉鞘中的纖維網絡。'},
+ {q:'地機和桌上織機有什麼不同？',a:'地機是以身體的張力協助拉緊經線；桌上織機可以調整幅寬，也讓不同織法更容易操作。過去多以平織為主，近年的桌上織機和棉線帶來更多紋理與色彩。'},
+ {q:'植物染是怎麼回事？',a:'用像蘇木這樣的植物做染液浸染纖維，再晾乾，觀察色澤與狀態；必要時用醋水協助定色。染材與處理方式不同，色彩也會不一樣。'},
+ {q:'採收前有什麼儀式？',a:'資料裡提到，採收前會舉行儀式，祈求採收平安、順利，稱為 Paspaw。我只能簡單轉述資料，詳細請以原始資料與當地說法為準。'}]});
+teacher.topics.unshift({q:'今天天氣適合做什麼？',a:()=>ADV[teacher.name][wk]+TSUF[tk]});
+QDEF['蕉織師傅']=[{d:'完成 1 件蕉絲作品',t:'craft',n:1,c:60},{d:'用桌上織機完成 1 件作品',t:'craftT',n:1,c:80,badge:'蕉織學徒'},{d:'做出 3 種不同顏色的作品',t:'colorn',n:3,c:120,badge:'植物染達人'}];
+if(!QS.st['蕉織師傅'])QS.st['蕉織師傅']={i:0,p:0,s:'idle'};
+AMB['蕉織師傅']={morning:'早安，陽光正好晾纖維',noon:'日頭大，纖維乾得快',dusk:'黃昏了，收一收纖維吧',night:'夜裡不晾曬，來聊聊',rain:'下雨天，纖維要陰乾',fog:'霧氣重，纖維乾得慢',cloudy:'陰天，晾曬要多等等'};
+ADV['蕉織師傅']={clear:'好天氣，最適合把纖維攤出去日曬。',cloudy:'陰天也能晾，只是比較慢。',rain:'下雨天纖維不能淋雨，放在棚下陰乾，會比較慢。',fog:'霧氣重，纖維乾得慢，先做刮除或接線吧。'};
+NPCS.push(teacher);addInfo(teacher.name+'（'+teacher.role+'）',teacher.x,teacher.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=teacher;
+const wW=mkNPC({name:'',x:YX-.6,z:YZ+.9,ry:0,shirt:0x6a8f5a,pants:0x3a3a4a,hat:'bucket'});{const s=wW.g.children.find(o=>o.isSprite);if(s)s.visible=false}WK.push(wW);
+for(let i=0;i<9;i++){const l=label(STN[Object.keys(STN)[i]],1.7),k=Object.keys(STN)[i],p=i<8?ysp(k):[YX+5.5,YZ+2.4];l.position.set(p[0],YLV+2.4,p[1]);scene.add(l)}
+const marker=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xffd23a}));marker.visible=false;scene.add(marker);
+const wst=document.createElement('p');wst.id='wstat';gid('top').appendChild(wst);let wT=0;
+{const dm3=drawMap;drawMap=function(){dm3();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='#b7b3a6';mx.fillRect(X(YX-YW/2),Z(YZ-YD/2),YW/60*W,YD/116*Hh)}}
+function updWeave(dt,t,w){const C=QS.craft,st=C.s>=0?SEQ[C.s]:null,near=Math.hypot(px-YX,pz-YZ)<30;
+ if(st&&st.s&&C.dry){C.p=Math.min(1,C.p+dt*sunR()/st.s);if(C.p>=1){advance();sfx('done');const n=SEQ[C.s];say(`☀ ${st.l}完成！`+(n?`下一步：${n.l}（${STN[n.at]}）`:''),4000)}}
+ wW.la.rotation.x=-1+Math.sin(t*5)*.3;wW.ra.rotation.x=-1+Math.sin(t*5+1.5)*.3;
+ lampY.intensity=(tk==='night'||w.g>.5)?.9:.4;
+ wT+=dt;if(wT>.4){wT=0;const hx=C.color&&st&&['dry3','warp','weave'].includes(st.k)?CL[C.color]:null;mS1.color.set(hx||0xf0e0d0);mS2.color.set(hx||0xe8b8c0);
+  const cur=C.s>=0?SEQ[C.s]:null;let tx='';if(cur){const N=cur.k==='weave'?(C.loom==='table'?12:10):cur.n;tx=`蕉織：${cur.l}`+(cur.s?(C.dry?`（${Math.round(C.p*100)}%）`:'（先去攤開）'):N?`（${C.p}/${N}）`:'')+' → '+STN[cur.at]}else if(near&&QS.stem)tx=`蕉織：到 ① 假莖堆取假莖（假莖 ${QS.stem}）`;wst.textContent=tx;
+  const tgt=cur?cur.at:'A',show=!!cur||(near&&QS.stem>0);marker.visible=show;if(show){const p=tgt==='I'?[YX+5.5,YZ+2.4]:ysp(tgt);marker.position.set(p[0],YLV+2+Math.sin(t*3)*.1,p[1])}}
+ if(marker.visible)marker.position.y=YLV+2+Math.sin(t*3)*.1}
+// ===== 送禮好感、訂單、貨車、工坊細節 =====
+QS.aff=QS.aff||{};QS.affLv=QS.affLv||{};QS.ordDone=QS.ordDone||0;
+const FAV={'阿財伯':'香蕉牛奶','小雨':'香蕉蛋糕','阿水伯':'蕉乾','蕉香姐':'香蕉果醬','蕉織師傅':'蕉乾'},LV=[3,6,10];
+const STORY={'阿財伯':'我年輕的時候，有一年颱風來，整片蕉園倒了一半。隔年我把倒下的蕉樹一株一株扶起來，旁邊的蕉苗長得特別好。所以我常說，蕉樹倒了不可怕，別放棄就好。',
+ '小雨':'我第一次在相機裡看到石虎的時候，開心得整晚睡不著。牠就那樣安靜地走過鏡頭，好像在說：這裡很安全。從那之後，我就決定留下來當導覽員。',
+ '阿水伯':'這池塘是我年輕時和鄰居一起挖的。那時候只想存點水給蕉樹，沒想到後來引來這麼多蜻蜓和青蛙。有時候做對一件事，意外的收穫比預期還多。',
+ '蕉香姐':'工坊剛開的時候，只有我一個人，一個鍋子一個爐灶。第一批蕉乾烤焦了，我還是全部吃光，一邊吃一邊改配方。現在想起來，那股焦味還挺懷念的。',
+ '蕉織師傅':'我剛開始學接線的時候，接得歪歪扭扭，線一拉就斷。我只記得一件事：慢慢來，每一個結，都要讓自己的手記住。'};
+const lvl=nm=>{const a=QS.aff[nm]||0;return LV.filter(x=>a>=x).length};
+const heart=n=>{const l=lvl(n.name);return '♥'.repeat(l)+'♡'.repeat(3-l)};
+function addStory(n){if(n&&STORY[n.name]&&!n.topics.some(t=>t.q==='你的私房故事'))n.topics.push({q:'你的私房故事',a:STORY[n.name]})}
+function addAff(nm,v){const o=lvl(nm);QS.aff[nm]=(QS.aff[nm]||0)+v;const nl=lvl(nm);if(nl>o){const rw=[15,30,50][nl-1];QS.coins+=rw;QS.affLv[nm]=nl;if(nl>=2)addStory(NPCS.find(x=>x.name===nm));if(nl===3)QS.badges.push(nm+'的摯友');say(`💛 與${nm}的好感提升！獲得 ${rw} 蕉幣${nl===2?'，解鎖私房故事':''}${nl===3?'，並獲得「摯友」徽章':''}`,4500);setStat()}saveG()}
+NPCS.forEach(n=>{if(lvl(n.name)>=2)addStory(n)});
+function openGift(n){gid('gift').style.display='flex';renderGift(n)}
+function renderGift(n){const b=gid('gb');b.innerHTML='';gid('gtt').textContent='送禮給'+n.name+'　'+heart(n);const has=ITEMS.filter(i=>QS.bag[i.id]>0);
+ const tip=document.createElement('div');tip.style.marginBottom='6px';tip.textContent=`好感 ${QS.aff[n.name]||0}（升級門檻 3 / 6 / 10）`;b.appendChild(tip);
+ if(!has.length){const e=document.createElement('div');e.textContent='行囊裡沒有點心。去香蕉工坊買一些吧！';b.appendChild(e);return}
+ has.forEach(it=>{const row=document.createElement('div');row.className='ql shi';const l=document.createElement('div');l.textContent=`${it.id} ×${QS.bag[it.id]}`;const bt=document.createElement('button');bt.textContent='送出';bt.onclick=()=>give(n,it.id);row.append(l,bt);b.appendChild(row)})}
+function give(n,id){if(!(QS.bag[id]>0))return;QS.bag[id]--;const love=FAV[n.name]===id,txt=love?`哇，是我最愛的${id}！太開心了，謝謝你！`:`收到${id}了，謝謝你，真貼心～`;
+ if(chatOpen&&chatNpc===n)addMsg('npc',txt);else say(n.name+'：'+txt,3500);addAff(n.name,love?3:1);qEv('gift'+n.name);saveG();renderGift(n)}
+gid('gx').onclick=()=>gid('gift').style.display='none';
+{const _oc=openChat;openChat=function(n){_oc(n);const q=gid('chq'),gb=document.createElement('button');gb.textContent='🎁 送禮';gb.onclick=()=>openGift(n);q.insertBefore(gb,q.children[1]||null)}}
+['阿財伯','小雨','阿水伯','蕉香姐','蕉織師傅'].forEach(nm=>QDEF[nm].push({d:`送一份點心給${nm}（最愛${FAV[nm]}）`,t:'gift'+nm,n:1,c:40}));
+// 訂單
+const ORD=[];let ordId=0,ordNext=25,ordTick=0,truckOrder=false;
+const CUST=[['陳阿姨','要請朋友來家裡吃飯'],['林先生','想帶點伴手禮回台北'],['小民','學校園遊會要用'],['民宿老闆','早餐要加水果'],['導遊小張','遊覽車等著出發']];
+function mkOrder(truck){const c=CUST[Math.floor(Math.random()*CUST.length)];let need,reward,T;
+ if(truck){const n=4+Math.floor(Math.random()*3);need={'新鮮香蕉':n,'香蕉禮盒':1};reward=n*16+60;T=420}
+ else if(Math.random()<.4){const n=2+Math.floor(Math.random()*2);need={'新鮮香蕉':n};reward=n*14;T=240}
+ else{const it=ITEMS[Math.floor(Math.random()*ITEMS.length)],n=1+Math.floor(Math.random()*2);need={[it.id]:n};reward=Math.round(it.p*n*1.5)+5;T=210}
+ return{id:++ordId,who:c[0],say:c[1],need,reward,t:T,truck:!!truck}}
+const have=k=>k==='新鮮香蕉'?QS.stock:(QS.bag[k]||0),canDo=o=>Object.entries(o.need).every(([k,n])=>have(k)>=n);
+function deliver(o){if(!canDo(o))return;for(const [k,n] of Object.entries(o.need)){if(k==='新鮮香蕉'){const kgS=QS.stockKg/Math.max(1,QS.stock)*n;QS.stock-=n;QS.stockKg=Math.max(0,QS.stockKg-kgS);QS.sold+=n}else QS.bag[k]-=n}
+ QS.coins+=o.reward;QS.ordDone++;const i=ORD.indexOf(o);if(i>=0)ORD.splice(i,1);addAff('蕉香姐',o.truck?3:1);qEv('order');
+ if(o.truck){truckOrder=false;TS.deliv=true;if(TS.m==='wait'){TS.m='load';TS.t=0;TCR.forEach(c=>c.visible=false)}}
+ say(`✅ 訂單完成！${o.who} 付了 ${o.reward} 蕉幣`,4000);saveG();setStat();renderOrd()}
+function renderOrd(){const b=gid('ordb');b.innerHTML='';const h=document.createElement('div');h.className='jh';h.textContent=`已完成 ${QS.ordDone} 張｜蕉幣 ${QS.coins}｜待售香蕉 ${QS.stock} 串（新鮮香蕉＝你採收後的庫存）`;b.appendChild(h);
+ if(!ORD.length){const e=document.createElement('div');e.textContent='目前沒有訂單，客人會陸續來下單。';b.appendChild(e);return}
+ ORD.forEach(o=>{const row=document.createElement('div');row.className='ql shi';const l=document.createElement('div');l.style.whiteSpace='pre-wrap';const need=Object.entries(o.need).map(([k,n])=>`${k}×${n}（有 ${have(k)}）`).join('、');
+  l.textContent=`${o.truck?'🚚 ':''}${o.who}：${o.say}\n需要：${need}\n剩餘 ${Math.floor(o.t/60)}:${String(Math.floor(o.t%60)).padStart(2,'0')}｜報酬 ${o.reward} 蕉幣`;
+  const bt=document.createElement('button');bt.textContent='交貨';bt.disabled=!canDo(o);bt.onclick=()=>deliver(o);row.append(l,bt);b.appendChild(row)})}
+function openOrders(){gid('ord').style.display='flex';renderOrd()}
+gid('ordx').onclick=()=>gid('ord').style.display='none';
+QDEF['蕉香姐'].push({d:'完成 2 張訂單',t:'order',n:2,c:50});
+{const k2=NPCS.find(n=>n.name==='蕉香姐');k2.topics.unshift({q:'有什麼訂單？',a:()=>{openOrders();return '看看訂單板吧，客人們都在等呢。'}})}
+// 貨車
+function bLogo(g,cx,cy,s){g.fillStyle='#f0cf3a';g.strokeStyle='#8a6a10';g.lineWidth=3*s;g.beginPath();g.moveTo(cx-40*s,cy);g.quadraticCurveTo(cx,cy+45*s,cx+45*s,cy-30*s);g.quadraticCurveTo(cx+10*s,cy+5*s,cx-40*s,cy);g.fill();g.stroke()}
+const TRK=new THREE.Group(),TW2=[],TCR=[],PATH_IN=[[0,62],[0,40],[KX+2,40]],PATH_OUT=[[KX+2,40],[0,40],[0,62]],TS={m:'away',x:0,z:70,ry:Math.PI,idx:1,path:null,t:0,deliv:false};
+{const Mx=(w,h,d,c,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),ML(c));o.position.set(x,y,z);o.castShadow=true;TRK.add(o);return o};
+ Mx(2.2,.18,4.2,0x3a3a3a,0,.62,-.5);Mx(2.1,1.7,1.5,0xe0b02e,0,1.6,1.95);Mx(1.7,.6,.05,0x9fd0f0,0,1.95,2.72);Mx(1.9,.2,.9,0xe0b02e,0,.82,2.3);
+ Mx(2.2,.08,3.4,0x8a6a44,0,.75,-.7);Mx(.08,1.9,3.4,0xf4f1ea,-1.1,1.7,-.7);Mx(.08,1.9,3.4,0xf4f1ea,1.1,1.7,-.7);Mx(2.2,.08,3.4,0xf4f1ea,0,2.68,-.7);Mx(2.2,1.9,.08,0xf4f1ea,0,1.7,.96);
+ [[-1.05,1.9],[1.05,1.9],[-1.05,-1.4],[1.05,-1.4]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,12).rotateZ(Math.PI/2),ML(0x222222));w.position.set(x,.4,z);TRK.add(w);TW2.push(w)});
+ [-.7,.7].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.3,.15,.05),new THREE.MeshBasicMaterial({color:0xfff2c0}));l.position.set(x,.95,2.72);TRK.add(l)});
+ const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,256,128);bLogo(g,92,66,1.2);g.fillStyle='#2c4a2a';g.font='bold 34px '+FONT;g.textAlign='center';g.fillText('香蕉工坊',180,78);
+ const tx=new THREE.CanvasTexture(c);[-1,1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3),new THREE.MeshLambertMaterial({map:tx}));p.position.set(s*1.15,1.7,-.7);p.rotation.y=s*Math.PI/2;TRK.add(p)});
+ for(let i=0;i<6;i++){const cr=new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.5),ML(0xc99a58));cr.position.set(i%2?.5:-.5,.97,.4-Math.floor(i/2)*.9);cr.visible=false;TRK.add(cr);TCR.push(cr)}}
+TRK.visible=false;scene.add(TRK);
+function honk(){if(AC&&!muted){const t=AC.currentTime;tone(420,410,t,.25,.08,0,'square');tone(530,520,t+.3,.25,.08,0,'square')}}
+function truckGo(path,m){TS.path=path;TS.idx=1;TS.m=m;TS.x=path[0][0];TS.z=path[0][1];TS.ry=Math.atan2(path[1][0]-path[0][0],path[1][1]-path[0][1]);TS.deliv=false;TCR.forEach(c=>c.visible=false)}
+let nTr=0;
+function updTruck(dt,t){TRK.visible=TS.m!=='away';if(TS.m==='away')return;let mv=0;
+ if(TS.m==='in'||TS.m==='out'){const p=TS.path[TS.idx],dx=p[0]-TS.x,dz=p[1]-TS.z,d=Math.hypot(dx,dz);
+  if(d<.25){TS.idx++;if(TS.idx>=TS.path.length){if(TS.m==='in'){TS.m='wait';TS.t=0;honk();if(TS.deliv){TS.m='load';TCR.forEach(c=>c.visible=false)}}else{TS.m='away';TRK.visible=false;return}}}
+  else{const sp2=(TS.m==='in'&&TS.idx===TS.path.length-1)?Math.max(1.2,Math.min(4.5,d)):4.5;TS.x+=dx/d*sp2*dt;TS.z+=dz/d*sp2*dt;TS.ry+=angd(Math.atan2(dx,dz),TS.ry)*Math.min(1,dt*3);mv=sp2}}
+ else if(TS.m==='load'){TS.t+=dt;const k=Math.min(6,Math.floor(TS.t/.5));TCR.forEach((c,i)=>c.visible=i<k);if(TS.t>3.5){TS.m='turn';TS.t=0;honk()}}
+ else if(TS.m==='turn'){TS.t+=dt;TS.ry+=angd(Math.PI/2,TS.ry)*Math.min(1,dt*2.5);if(Math.abs(angd(Math.PI/2,TS.ry))<.1||TS.t>3){TS.m='out';TS.path=PATH_OUT;TS.idx=1}}
+ TRK.position.set(TS.x,H(TS.x,TS.z),TS.z);TRK.rotation.y=TS.ry;TW2.forEach(w=>w.rotation.x+=mv*dt/.4);
+ if(mv&&AC&&!muted&&t>nTr){nTr=t+.12;const d2=(px-TS.x)**2+(pz-TS.z)**2;tone(70+Math.random()*10,60,AC.currentTime,.14,.05/(1+d2/200),0,'sawtooth')}}
+function truckPush(){if(TS.m==='away')return;const s=Math.sin(TS.ry),c=Math.cos(TS.ry);[[1.6,1.3],[-.6,1.3],[-2,1.2]].forEach(([o,r])=>{const x=TS.x+s*o,z=TS.z+c*o,dx=px-x,dz=pz-z,d=Math.hypot(dx,dz);if(d<r&&d>0){px=x+dx/d*r;pz=z+dz/d*r}})}
+{const dm2=drawMap;drawMap=function(){dm2();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;if(TS.m!=='away'){mx.fillStyle='#ffd23a';mx.fillRect(X(TS.x)-2,Z(TS.z)-1.5,4,3)}}}
+// 訂單板（工坊門外）
+{const c=document.createElement('canvas');c.width=256;c.height=192;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,256,192);g.strokeStyle='#6b4a2a';g.lineWidth=8;g.strokeRect(4,4,248,184);g.fillStyle='#2c4a2a';g.font='bold 46px '+FONT;g.textAlign='center';g.fillText('訂單板',128,85);g.font='28px '+FONT;g.fillText('點我看訂單',128,138);
+ const bx=KX-2.6,bz=WZ+WD/2+1.7,by=H(bx,bz),b=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.85),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));b.position.set(bx,by+1.3,bz);scene.add(b);
+ [-.4,.4].forEach(o=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.5,5),mDark);l.position.set(bx+o,by+.75,bz);scene.add(l)});addInfo('訂單板',bx,bz,1.1,1.2,1.6,.4,()=>{openOrders();return '訂單板：看看客人需要什麼。'})}
+// 工坊細節（屋外）
+wb(4.2,.14,1.4,mWood,0,.07,WD/2+.8);wb(2.2,.08,.5,mWood,0,.04,WD/2+1.65);
+[-3.4,3.4].forEach(x=>{wb(1.3,.22,.3,mWood,x,1.05,WD/2+.2);for(let i=0;i<6;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),ML([0xf09ac0,0xf7d84a,0xffffff][i%3]));f.position.set(KX+x-.5+i*.2,WLV+1.22,WZ+WD/2+.2);scene.add(f)}wb(.45,1,.05,ML(0x4a8f6a),x-.95,1.7,WD/2+.12);wb(.45,1,.05,ML(0x4a8f6a),x+.95,1.7,WD/2+.12)});
+{const cs=[0xe0b02e,0xffffff,0xc0504a],tg=new THREE.ConeGeometry(.12,.3,3);[[-4.6,-1.3],[1.3,4.6]].forEach(([a,b2])=>{for(let i=0;i<8;i++){const x=a+(b2-a)*i/7,o=new THREE.Mesh(tg,ML(cs[i%3]));o.position.set(KX+x,WLV+2.3-Math.sin(Math.PI*i/7)*.12,WZ+WD/2+.12);o.rotation.x=Math.PI;scene.add(o)}})}
+const smokeT2=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const lant=[];[-1.4,1.4].forEach(x=>{wb(.18,.3,.18,mDark,x,1.9,WD/2+.15);const b=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.12),new THREE.MeshBasicMaterial({color:0xffd890}));b.position.set(KX+x,WLV+1.9,WZ+WD/2+.25);scene.add(b);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeT2,color:0xffd890,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(1.3,1.3,1);s.position.copy(b.position);s.visible=false;scene.add(s);lant.push(s)});
+function mkPot(x,y,z,s){const g=new THREE.Group();g.position.set(KX+x,WLV+y,WZ+z);const p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.15,.28,10),ML(0xb0603a));p.position.y=.14;const st=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.5,5),ML(0x7a9a3a));st.position.y=.5;const c=new THREE.Mesh(crownG,crownM);c.position.y=.75;c.scale.setScalar(.2*s);g.add(p,st,c);scene.add(g)}
+mkPot(-2,.14,WD/2+1.2,1);mkPot(2,.14,WD/2+1.2,1);mkPot(-4.4,0,.5,1.2);mkPot(4,0,3.5,1.2);mkPot(-1.4,0,3.4,1);
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.3,.7,12),ML(0x7a5a3a));b.position.set(KX+4.3,WLV+.35,WZ+WD/2+.9);b.castShadow=true;scene.add(b);const c=new THREE.Mesh(clG,fruitM);c.scale.setScalar(.4);c.rotation.z=Math.PI/2;c.position.set(KX+4.3,WLV+.78,WZ+WD/2+.9);scene.add(c);WC.push([KX+3.95,KX+4.65,WZ+WD/2+.55,WZ+WD/2+1.25])}
+{const pts=[],idx=[];let n=0;const add=(x,z)=>{pts.push(x,H(x,z-1)+.04,z-1,x,H(x,z+1)+.04,z+1);const i=n*2;if(n>0)idx.push(i-2,i-1,i,i-1,i+1,i);n++};
+ for(let x=3;x>=-22;x-=1.5)add(x,40);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x9a958a,side:THREE.DoubleSide})))}
+// 工坊細節（屋內）
+wb(WW-.6,.9,.04,ML(0x8a6a44),0,.45,-WD/2+.12);wb(.04,.9,WD-.6,ML(0x8a6a44),-WW/2+.12,.45,0);
+{const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.fillStyle='#c0504a';g.fillRect(0,0,128,256);for(let i=0;i<8;i++){g.fillStyle=i%2?'#f4efe0':'#e0b02e';g.fillRect(0,i*32+10,128,10)}const r=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));r.rotation.x=-Math.PI/2;r.position.set(KX,WLV+.03,WZ+WD/2-1.4);scene.add(r)}
+const CK=document.createElement('canvas');CK.width=CK.height=128;const ck=new THREE.Mesh(new THREE.CircleGeometry(.36,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(CK)}));ck.position.set(KX-1.5,WLV+2.55,WZ-WD/2+.12);scene.add(ck);
+function drawClock(){const g=CK.getContext('2d'),d=new Date(),h=d.getHours()%12+d.getMinutes()/60,m=d.getMinutes()+d.getSeconds()/60;g.fillStyle='#f4efe0';g.beginPath();g.arc(64,64,62,0,6.3);g.fill();g.strokeStyle='#5a3b22';g.lineWidth=6;g.stroke();g.fillStyle='#5a3b22';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.fillRect(64+Math.sin(a)*50-2,64-Math.cos(a)*50-2,4,4)}
+ const hand=(a,l,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.sin(a)*l,64-Math.cos(a)*l);g.stroke()};hand(h*Math.PI/6,32,6);hand(m*Math.PI/30,46,4);ck.material.map.needsUpdate=true}drawClock();
+{const sm=ML(0xe8dcc0);[[4.3,-2],[4.3,-1.4]].forEach(([x,z])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),sm);s.position.set(KX+x,WLV+.25,WZ+z);s.scale.set(.3,.25,.22);scene.add(s)});
+ const st=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.03,12),ML(0xf4efe0));st.position.set(KX+3.1,WLV+1.03,WZ+1.3);scene.add(st);[[0xf4a6c0],[0xe8c07a]].forEach(([c],i)=>{const k=new THREE.Mesh(new THREE.CylinderGeometry(.16-i*.05,.16-i*.05,.1,12),ML(c));k.position.set(KX+3.1,WLV+1.1+i*.1,WZ+1.3);scene.add(k)});
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(.24,10,6,0,6.28,0,1.57),new THREE.MeshPhongMaterial({color:0xcfe8ff,transparent:true,opacity:.35,shininess:90}));dome.position.set(KX+3.1,WLV+1.05,WZ+1.3);scene.add(dome);
+ [-2.5,2.5].forEach(x=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.35,.25,10,1,true),new THREE.MeshLambertMaterial({color:0x2f6f4a,side:THREE.DoubleSide}));c.position.set(KX+x,WLV+3,WZ);scene.add(c)});
+ wb(1.2,.04,.04,mDark,3.6,1.9,-WD/2+.15);for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.35,6),ML(0x9aa3a8));l.position.set(KX+3.1+i*.3,WLV+1.7,WZ-WD/2+.15);scene.add(l)}}
+// 每幀
+let ckT=0;
+function updOrders(dt,t,w){
+ if(gid('ov').style.display==='none'){ordNext-=dt;if(ordNext<=0){ordNext=30+Math.random()*30;if(ORD.length<3){const tr=!truckOrder&&TS.m==='away'&&Math.random()<.3;if(tr)truckOrder=true;const o=mkOrder(tr);ORD.push(o);if(tr)truckGo(PATH_IN,'in');say(`📋 ${tr?'貨車大單':'新訂單'}：${o.who}（${o.say}）`,4500);setStat();if(gid('ord').style.display==='flex')renderOrd()}}
+  for(let i=ORD.length-1;i>=0;i--){const o=ORD[i];o.t-=dt;if(o.t<=0){ORD.splice(i,1);say(`⌛ 訂單逾期：${o.who}`,3500);if(o.truck){truckOrder=false;if(TS.m==='wait'){TS.m='turn';TS.t=0;honk()}}setStat()}}
+  if(gid('ord').style.display==='flex'){ordTick+=dt;if(ordTick>1){ordTick=0;renderOrd()}}}
+ updTruck(dt,t);truckPush();lant.forEach(s=>s.visible=(tk==='dusk'||tk==='night'));ckT+=dt;if(ckT>1){ckT=0;drawClock()}}
+// 畫質切換
+let LQ=LOW;const qb=document.getElementById('qual');
+const setQ=()=>{sun.castShadow=!LQ;ren.setPixelRatio(LQ?1:Math.min(devicePixelRatio,2));size();grass.count=Math.floor(GN*(LQ?.35:1));qb.textContent='畫質 '+(LQ?'低':'高')};qb.onclick=()=>{LQ=!LQ;setQ()};setQ();
+scene.traverse(o=>{if(o.isMesh&&o!==tMesh&&o!==grass&&o!==flw&&!o.material.transparent&&o.material.visible!==false)o.castShadow=true});
+// 操作
+let yaw=0,pitch=-.05,px=0,pz=34,py=H(0,34)+1.7,drag=null,kg=0,cnt=0,rate=1;const keys={};
+const tip=document.getElementById('tip'),stat=document.getElementById('stat');let tipMsg='',tipUntil=0,aim=null,down=null;
+const say=(m,d)=>{tipMsg=m;tipUntil=performance.now()+(d||1800)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY,performance.now()];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{drag=null;if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6&&performance.now()-down[2]<350)harvest();down=null});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=()=>keys[k]=1;b.onpointerup=b.onpointerleave=()=>keys[k]=0});
+document.getElementById('pick').onclick=()=>harvest();
+document.getElementById('spd').onclick=e=>{rate=rate===1?12:1;e.target.textContent='生長 ×'+rate;e.target.classList.toggle('on',rate>1)};
+document.getElementById('go').onclick=()=>{initAudio();document.getElementById('ov').style.display='none';setStat()};
+const rc=new THREE.Raycaster();rc.far=4.5;
+function harvest(){if(document.getElementById('ov').style.display!=='none'||chatOpen)return;if(!aim){if(aimInfo)return aimInfo.npc?openChat(aimInfo.npc):say(typeof aimInfo.m==='function'?aimInfo.m():aimInfo.m,5000);return say('靠近蕉串、對準後再採')}const b=aim.b;
+ if(b.m<.85)return say(stage(b.m)+'：'+NOTE(b.m)+'（'+Math.round(b.m*100)+'%）',3500);
+ b.has=false;b.t=0;b.grp.visible=false;{const w1=(15+Math.random()*7)*(PK.basket?1.2:1);kg+=w1;QS.stock=(QS.stock||0)+1;QS.stockKg=(QS.stockKg||0)+w1;QS.stem=(QS.stem||0)+1;saveG()}cnt++;qEv('harvest');setStat();say('採下一串香蕉！蕉株將由新芽接棒');pickSound();aim=null}
+function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+let last=performance.now(),acc=0;
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.1),t=now/1000;last=now;const w=WP[wk];sun.target.position.set(px,py,pz);sun.position.copy(sun.target.position).addScaledVector(sunDir,90);flash=Math.max(0,flash-dt*3);hemi.intensity=baseHemi+flash*2.2;
+ const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0),v=(keys.ShiftLeft||keys.ShiftRight?9:4.5)*(boostT>0?1.3:1)*dt;
+ if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
+ px+=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*v;pz+=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*v;
+ px=Math.max(-29,Math.min(29,px));pz=Math.max(-72,Math.min(41,pz));{const dd=Math.hypot(px-PX,pz-PZ);if(dd>.01&&dd<PR-.1&&!onDock(px,pz)){px=PX+(px-PX)/dd*(PR-.1);pz=PZ+(pz-PZ)/dd*(PR-.1)}}
+ for(const p of plants){const dx=px-p.x,dz=pz-p.z,d=Math.hypot(dx,dz);if(d<.6){px=p.x+dx/d*.6;pz=p.z+dz/d*.6}
+  p.cr.rotation.z=Math.sin(t*1.1+p.ph)*.025*(1+w.wind);p.cr.rotation.x=Math.cos(t*.9+p.ph)*.02*(1+w.wind)}
+ py+=(Math.max(H(px,pz),onDock(px,pz)?DK:-99)+1.7-py)*Math.min(1,dt*8);
+ acc+=dt;if(acc>.25){const d2=acc;acc=0;for(const p of plants){const b=p.b;if(b.has){b.m=Math.min(1.05,b.m+d2*rate/240)}else{b.t+=d2*rate;if(b.t>20){b.has=true;b.m=0}}setBunch(p)}}
+ clouds.forEach(c=>{c.position.x+=dt*(.6+w.wind*.5);if(c.position.x>170)c.position.x=-170});
+ cats.forEach(c=>updCat(c,dt,t));wt.offset.y-=dt*.6*(1+w.rain);wt2.offset.y+=dt*1.4*(1+w.rain*.5);
+ if(w.rain>0){for(let i=0;i<RN;i++){const j=i*6;rpA[j+1]-=dt*26;rpA[j+4]-=dt*26;if(rpA[j+1]<-3){rpA[j+1]+=21;rpA[j+4]+=21}}rg.attributes.position.needsUpdate=true;rain.position.set(px,py,pz)}
+ cam.position.set(px,py,pz);cam.rotation.set(pitch,yaw,0);
+ // 瞄準蕉串
+ const cand=[];for(const p of plants)if(p.b.has&&p.b.cl.visible&&Math.hypot(p.x-px,p.z-pz)<7)cand.push(p.b.cl);aim=null;
+ if(cand.length&&document.getElementById('ov').style.display==='none'){cam.updateMatrixWorld();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects(cand,false);if(h.length)aim=plants.find(p=>p.b.cl===h[0].object)}
+ if(performance.now()<tipUntil){tip.style.display='block';tip.textContent=tipMsg}else if(aim){tip.style.display='block';tip.textContent=`香蕉・${stage(aim.b.m)}・${Math.min(100,Math.round(aim.b.m*100))}%`+(aim.b.m>=.85?'｜點擊／E 採收':'')}else if(aimInfo){tip.style.display='block';tip.textContent=(aimInfo.npc?'【點擊對話】':'【點擊查看】')+aimInfo.n}else tip.style.display='none';
+ updEco(dt,t,w);updFish(dt,t,w);updNPC(dt,t,w);updShop(dt,t,w);updWeave(dt,t,w);updOrders(dt,t,w);updAudio();ren.render(scene,cam)})(last);
+</script></body></html>
