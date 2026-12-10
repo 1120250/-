@@ -59,7 +59,7 @@
     </section>
 
     <section>
-      <h2>永續承諾牆</h2>
+      <h2>我的永續承諾</h2>
       <form class="pledge" id="pledge-form">
         <fieldset>
           <legend>選一個你願意做到的承諾</legend>
@@ -69,12 +69,12 @@
           <label class="pledge-option"><input type="radio" name="pledge" value="我不會餵食或棄養流浪犬貓"> 我不會餵食或棄養流浪犬貓</label>
           <label class="pledge-option"><input type="radio" name="pledge" value="我會把這個展覽分享給一位朋友"> 我會把這個展覽分享給一位朋友</label>
         </fieldset>
-        <label for="nickname">你的暱稱（可不填）</label><br>
-        <input id="nickname" type="text" maxlength="20" placeholder="例如：愛山蕉的阿明">
-        <p><button class="btn" type="submit">貼上承諾牆</button> <span id="pledge-msg" aria-live="polite"></span></p>
-        <p class="note">承諾與暱稱會公開顯示給所有觀眾；暱稱可留空匿名，請勿填寫個人敏感資訊。</p>
+        <p><button class="btn" type="submit">儲存我的承諾</button> <span id="pledge-msg" aria-live="polite"></span></p>
+        <p class="note">承諾只儲存在目前使用的瀏覽器，不會傳送或公開給其他觀眾。共用裝置上的其他使用者可能看得到；清除瀏覽資料也會移除此承諾。</p>
       </form>
-      <ul class="wall" id="wall" aria-label="承諾牆"></ul>
+      <h3>我儲存的承諾</h3>
+      <ul class="wall" id="wall" aria-label="我儲存的承諾"></ul>
+      <button class="btn" id="clear-pledge" type="button" disabled>清除我的承諾</button>
     </section>
 
     <section>
