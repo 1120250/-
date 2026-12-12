@@ -134,12 +134,11 @@ th { background: var(--color-soft); }
 /* 展廳一：除草劑使用前後對照卡 */
 .flip--herbicide { min-height: 0; }
 .flip--herbicide .flip-inner { display: grid; height: auto; min-height: 0; }
-.flip--herbicide .flip-front, .flip--herbicide .flip-back { padding: 0.7rem; }
-.flip--herbicide .flip-front, .flip--herbicide .flip-back { position: relative; inset: auto; grid-area: 1 / 1; }
-.flip--herbicide .flip-front { align-items: center; text-align: center; }
-.flip--herbicide .flip-back { align-items: center; text-align: center; gap: 0.2rem; }
-.flip--herbicide .flip-illustration { display: block; width: auto; max-width: 100%; max-height: 200px; height: auto; object-fit: contain; margin: 0 auto 0.4rem; border-radius: 12px; }
-.flip--herbicide .flip-back > span { font-size: 0.85rem; line-height: 1.5; }
+.flip--herbicide .flip-front, .flip--herbicide .flip-back { display: grid; position: relative; inset: auto; grid-area: 1 / 1; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 1rem; padding: 0.7rem; text-align: left; }
+.flip--herbicide .flip-illustration { display: block; width: auto; max-width: 100%; max-height: 200px; height: auto; object-fit: contain; justify-self: center; margin: 0; border-radius: 12px; }
+.flip--herbicide .flip-copy { min-width: 0; }
+.flip--herbicide .flip-copy small { display: block; margin-top: 0.4rem; }
+.flip--herbicide .flip-back .flip-copy > span { display: block; margin-top: 0.3rem; font-size: 0.85rem; line-height: 1.5; }
 
 /* 時間軸 */
 .timeline { list-style: none; padding: 0 0 0 1.2rem; border-left: 3px solid var(--color-banana); }
