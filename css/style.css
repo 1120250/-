@@ -131,6 +131,14 @@ th { background: var(--color-soft); }
 .flip-back { background: #fff; border: 2px solid var(--color-main); transform: rotateY(180deg); font-size: 0.95rem; }
 @media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
 
+/* 展廳一：除草劑使用前後對照卡 */
+.flip--herbicide, .flip--herbicide .flip-inner { min-height: 240px; }
+.flip--herbicide .flip-front, .flip--herbicide .flip-back { padding: 0.7rem; }
+.flip--herbicide .flip-front { align-items: center; text-align: center; }
+.flip--herbicide .flip-back { align-items: center; text-align: center; gap: 0.2rem; }
+.flip--herbicide .flip-illustration { display: block; width: 100%; height: auto; max-height: 105px; border-radius: 12px; }
+.flip--herbicide .flip-back > span { font-size: 0.85rem; line-height: 1.5; }
+
 /* 時間軸 */
 .timeline { list-style: none; padding: 0 0 0 1.2rem; border-left: 3px solid var(--color-banana); }
 .timeline li { position: relative; margin: 0 0 1rem; padding-left: 0.6rem; }
