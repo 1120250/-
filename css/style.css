@@ -138,7 +138,7 @@ th { background: var(--color-soft); }
 .flip--herbicide .flip-front, .flip--herbicide .flip-back { position: relative; inset: auto; grid-area: 1 / 1; }
 .flip--herbicide .flip-front { align-items: center; text-align: center; }
 .flip--herbicide .flip-back { align-items: center; text-align: center; gap: 0.2rem; }
-.flip--herbicide .flip-illustration { display: block; width: 100%; height: auto; border-radius: 12px; }
+.flip--herbicide .flip-illustration { display: block; width: auto; max-width: 100%; max-height: 200px; height: auto; object-fit: contain; margin: 0 auto 0.4rem; border-radius: 12px; }
 .flip--herbicide .flip-back > span { font-size: 0.85rem; line-height: 1.5; }
 
 /* 時間軸 */
