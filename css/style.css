@@ -3,15 +3,15 @@
    想換配色，只要修改下面 :root 裡的顏色即可
    ========================================================= */
 :root {
-  --color-main: #3f633b;      /* 山林綠：標題、按鈕 */
-  --color-accent: #79532f;    /* 香蕉黃（加深，文字用才看得清楚） */
+  --color-main: #557b50;      /* 山林綠：標題、按鈕 */
+  --color-accent: #95663b;    /* 香蕉黃（加深，文字用才看得清楚） */
   --color-banana: #f0d477;    /* 香蕉黃：色塊、標記 */
-  --color-earth: #704e32;     /* 土地棕 */
-  --color-river: #426d75;     /* 溪流藍 */
+  --color-earth: #866344;     /* 土地棕 */
+  --color-river: #78999a;     /* 溪流藍 */
   --color-bg: #fbf8ed;        /* 網頁背景 */
   --color-soft: #edf2df;      /* 淺色區塊 */
-  --color-text: #30372e;      /* 內文文字 */
-  --color-muted: #535d4e;     /* 次要文字 */
+  --color-text: #3e473a;      /* 內文文字 */
+  --color-muted: #68735f;     /* 次要文字 */
   --radius: 20px;
   --max-width: 960px;
 }
@@ -203,23 +203,16 @@ body {
   background-image:
     radial-gradient(ellipse at 8% 12%, color-mix(in srgb, var(--color-soft) 72%, transparent) 0 9rem, transparent 30rem),
     radial-gradient(ellipse at 92% 38%, color-mix(in srgb, var(--color-banana) 18%, transparent) 0 8rem, transparent 28rem),
-    linear-gradient(color-mix(in srgb, var(--color-bg) 86%, transparent), color-mix(in srgb, var(--color-bg) 86%, transparent)),
     url("../images/水彩香蕉田間的貓咪樂園.png");
-  background-size: auto, auto, auto, cover;
-  background-position: center, center, center, center;
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
   background-repeat: no-repeat;
   background-attachment: fixed;
   overflow-wrap: anywhere;
 }
 
-main {
-  background: color-mix(in srgb, white 94%, var(--color-bg));
-  border-radius: calc(var(--radius) * 1.2);
-  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-earth) 10%, transparent);
-}
-
 .site-header {
-  background: color-mix(in srgb, white 94%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   border-bottom: 2px solid color-mix(in srgb, var(--color-main) 20%, var(--color-bg));
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-earth) 8%, transparent);
   backdrop-filter: blur(12px);
@@ -342,7 +335,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 }
 .site-footer {
   border-top: 2px dashed color-mix(in srgb, var(--color-main) 25%, var(--color-bg));
-  background: color-mix(in srgb, white 94%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-soft) 46%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
