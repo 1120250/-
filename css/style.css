@@ -364,3 +364,11 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+@media (max-width: 700px) {
+  .hall1-page {
+    background-size: auto, auto, 100% auto;
+    background-position: center top, center top, center top;
+    background-attachment: scroll;
+  }
+}
