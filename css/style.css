@@ -220,13 +220,20 @@ body {
   backdrop-filter: blur(12px);
 }
 
-.nav { gap: 0.7rem 1rem; }
+.nav {
+  width: fit-content;
+  max-width: 100%;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.3rem 0.75rem;
+}
+.nav ul { justify-content: center; gap: 0.2rem 0.35rem; }
 .logo { color: var(--color-main); }
 .nav a { border-radius: 999px; transition: background-color 0.2s, color 0.2s; }
 .nav ul a {
   color: var(--color-earth);
   font-weight: 700;
-  padding: 0.3rem 0.7rem;
+  padding: 0.15rem 0.45rem;
 }
 .nav ul a:hover {
   color: var(--color-main);
