@@ -214,30 +214,28 @@ body {
 }
 
 .site-header {
-  background: var(--color-main);
-  border-bottom: 3px solid var(--color-banana);
+  background: var(--color-soft);
+  border-bottom: 2px solid color-mix(in srgb, var(--color-main) 24%, var(--color-bg));
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-earth) 8%, transparent);
   backdrop-filter: blur(12px);
 }
 
 .nav { gap: 0.7rem 1rem; }
-.nav .logo { color: var(--color-banana); font-size: 1.2rem; font-weight: 900; }
+.logo { color: var(--color-main); }
 .nav a { border-radius: 999px; transition: background-color 0.2s, color 0.2s; }
 .nav ul a {
-  color: var(--color-bg);
-  font-size: 1.05rem;
+  color: var(--color-earth);
   font-weight: 700;
-  letter-spacing: 0.025em;
-  padding: 0.25rem 0.55rem;
+  padding: 0.3rem 0.7rem;
 }
 .nav ul a:hover {
-  color: var(--color-banana);
-  background: color-mix(in srgb, var(--color-bg) 14%, transparent);
+  color: var(--color-main);
+  background: color-mix(in srgb, var(--color-banana) 35%, var(--color-bg));
 }
 .nav ul a[aria-current="page"] {
-  color: var(--color-earth);
-  background: var(--color-banana);
-  border-bottom-color: var(--color-earth);
+  color: var(--color-bg);
+  background: var(--color-main);
+  border-bottom-color: var(--color-main);
 }
 
 h1, h2, h3 {
