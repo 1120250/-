@@ -206,3 +206,95 @@ if (pledgeForm && wall && pledgeMessage && clearPledgeButton) {
     }
   });
 }
+
+/* ---------- 7. 蕉纖維步驟連連看（展廳二）---------- */
+var matchingGame = document.querySelector('.matching-game');
+if (matchingGame) {
+  var matchingButtons = matchingGame.querySelectorAll('[data-match-id]');
+  var matchingStatus = matchingGame.querySelector('[data-matching-status]');
+  var matchingReset = matchingGame.querySelector('[data-matching-reset]');
+  var matchingSteps = matchingGame.querySelectorAll('[data-match-side="step"]');
+  var matchingClues = matchingGame.querySelectorAll('[data-match-side="clue"]');
+
+  if (matchingButtons.length && matchingStatus && matchingReset &&
+      matchingSteps.length && matchingSteps.length === matchingClues.length) {
+    var matchingSelected = { step: null, clue: null };
+    var matchingCount = 0;
+    var matchingTimer = null;
+    var matchingTotal = matchingSteps.length;
+
+    function clearMatchingSelection(button) {
+      if (!button) return;
+      button.classList.remove('is-selected', 'is-wrong');
+      button.setAttribute('aria-pressed', 'false');
+    }
+
+    function resetMatchingGame() {
+      if (matchingTimer) {
+        window.clearTimeout(matchingTimer);
+        matchingTimer = null;
+      }
+      matchingButtons.forEach(function (button) {
+        button.disabled = false;
+        clearMatchingSelection(button);
+        button.classList.remove('is-matched');
+      });
+      matchingSelected.step = null;
+      matchingSelected.clue = null;
+      matchingCount = 0;
+      matchingStatus.textContent = '完成配對：0 / ' + matchingTotal;
+    }
+
+    matchingButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (matchingTimer || button.disabled) return;
+
+        var side = button.getAttribute('data-match-side');
+        if (side !== 'step' && side !== 'clue') return;
+
+        if (matchingSelected[side] === button) {
+          clearMatchingSelection(button);
+          matchingSelected[side] = null;
+        } else {
+          clearMatchingSelection(matchingSelected[side]);
+          matchingSelected[side] = button;
+          button.classList.add('is-selected');
+          button.setAttribute('aria-pressed', 'true');
+        }
+
+        if (!matchingSelected.step || !matchingSelected.clue) return;
+
+        var selectedStep = matchingSelected.step;
+        var selectedClue = matchingSelected.clue;
+        if (selectedStep.getAttribute('data-match-id') === selectedClue.getAttribute('data-match-id')) {
+          [selectedStep, selectedClue].forEach(function (matchedButton) {
+            matchedButton.classList.remove('is-selected');
+            matchedButton.classList.add('is-matched');
+            matchedButton.disabled = true;
+          });
+          matchingCount += 1;
+          matchingStatus.textContent = matchingCount === matchingTotal
+            ? '太棒了！四組配對都完成了。'
+            : '答對了！完成配對：' + matchingCount + ' / ' + matchingTotal;
+          matchingSelected.step = null;
+          matchingSelected.clue = null;
+          return;
+        }
+
+        selectedStep.classList.add('is-wrong');
+        selectedClue.classList.add('is-wrong');
+        matchingStatus.textContent = '這組不太對，再試一次。';
+        matchingTimer = window.setTimeout(function () {
+          clearMatchingSelection(selectedStep);
+          clearMatchingSelection(selectedClue);
+          matchingSelected.step = null;
+          matchingSelected.clue = null;
+          matchingTimer = null;
+          matchingStatus.textContent = '完成配對：' + matchingCount + ' / ' + matchingTotal;
+        }, 800);
+      });
+    });
+
+    matchingReset.addEventListener('click', resetMatchingGame);
+  }
+}

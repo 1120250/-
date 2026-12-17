@@ -405,3 +405,52 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
   background: var(--color-soft);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--color-earth) 12%, transparent);
 }
+
+.matching-game {
+  padding: 1rem 1.2rem;
+  border: 1.5px solid color-mix(in srgb, var(--color-earth) 24%, var(--color-bg));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-soft) 72%, var(--color-bg));
+}
+.matching-game h2 { margin-top: 0; }
+.matching-game-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.matching-game-column { display: grid; align-content: start; gap: 0.6rem; }
+.matching-game-card {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.8rem;
+  border: 2px solid color-mix(in srgb, var(--color-main) 38%, var(--color-bg));
+  border-radius: calc(var(--radius) * 0.7);
+  background: color-mix(in srgb, white 78%, var(--color-bg));
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+}
+.matching-game-card:hover:not(:disabled) {
+  border-color: var(--color-main);
+  background: color-mix(in srgb, var(--color-banana) 28%, var(--color-bg));
+}
+.matching-game-card.is-selected {
+  border-color: var(--color-main);
+  background: var(--color-main);
+  color: var(--color-bg);
+}
+.matching-game-card.is-matched {
+  border-color: var(--color-main);
+  background: var(--color-soft);
+  color: var(--color-main);
+}
+.matching-game-card.is-wrong {
+  border-color: var(--color-earth);
+  background: color-mix(in srgb, var(--color-banana) 34%, var(--color-bg));
+}
+.matching-game-card:disabled { cursor: default; }
+.matching-game-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; margin-top: 1rem; }
+.matching-game-status { margin: 0; font-weight: 700; }
+
+@media (max-width: 600px) {
+  .matching-game { padding: 0.9rem; }
+  .matching-game-board { grid-template-columns: minmax(0, 1fr); }
+}

@@ -188,6 +188,29 @@
       </div>
     </section>
 
+    <section class="matching-game" aria-labelledby="fiber-match-title">
+      <h2 id="fiber-match-title">蕉纖維步驟連連看</h2>
+      <p id="fiber-match-instructions">從左側選一個處理步驟，再從右側選出相符的說明，完成四組配對。</p>
+      <div class="matching-game-board" data-matching-game aria-describedby="fiber-match-instructions">
+        <div class="matching-game-column" role="group" aria-label="處理步驟">
+          <button type="button" class="matching-game-card" data-match-side="step" data-match-id="peel" aria-pressed="false">剝取葉鞘</button>
+          <button type="button" class="matching-game-card" data-match-side="step" data-match-id="scrape" aria-pressed="false">刮除表層</button>
+          <button type="button" class="matching-game-card" data-match-side="step" data-match-id="dry" aria-pressed="false">日曬纖維</button>
+          <button type="button" class="matching-game-card" data-match-side="step" data-match-id="separate" aria-pressed="false">分開纖維</button>
+        </div>
+        <div class="matching-game-column" role="group" aria-label="步驟說明">
+          <button type="button" class="matching-game-card" data-match-side="clue" data-match-id="dry" aria-pressed="false">攤開日曬，讓纖維逐步乾燥。</button>
+          <button type="button" class="matching-game-card" data-match-side="clue" data-match-id="separate" aria-pressed="false">乾燥後的纖維膜可進一步分成細絲。</button>
+          <button type="button" class="matching-game-card" data-match-side="clue" data-match-id="peel" aria-pressed="false">剝下可用的外層葉鞘，避開中間白色髓心。</button>
+          <button type="button" class="matching-game-card" data-match-side="clue" data-match-id="scrape" aria-pressed="false">趁葉鞘仍濕潤，刮除澱粉與黏質。</button>
+        </div>
+      </div>
+      <div class="matching-game-footer">
+        <p class="matching-game-status" data-matching-status role="status" aria-live="polite">完成配對：0 / 4</p>
+        <button type="button" class="btn" data-matching-reset>重新開始</button>
+      </div>
+    </section>
+
     <section>
       <h2>集集的蕉織工藝</h2>
       <div class="split">
