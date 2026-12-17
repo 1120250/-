@@ -3,7 +3,7 @@
    想換配色，只要修改下面 :root 裡的顏色即可
    ========================================================= */
 :root {
-  font-size: 112.5%;
+  font-size: clamp(112.5%, 1.5vw, 175%);
   --color-main: #557b50;      /* 山林綠：標題、按鈕 */
   --color-accent: #95663b;    /* 香蕉黃（加深，文字用才看得清楚） */
   --color-banana: #f0d477;    /* 香蕉黃：色塊、標記 */
@@ -234,7 +234,15 @@ h1, h2, h3 {
   font-family: "Noto Serif TC", "PMingLiU", "Songti TC", serif;
   letter-spacing: 0.035em;
 }
-h1 { color: var(--color-earth); }
+h1 {
+  color: var(--color-main);
+  font-weight: 900;
+  text-shadow: 0.04em 0.04em 0 var(--color-banana);
+  text-decoration: underline;
+  text-decoration-color: var(--color-banana);
+  text-decoration-thickness: 0.16em;
+  text-underline-offset: 0.12em;
+}
 h2 { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--color-banana) 75%, transparent); text-decoration-thickness: 0.24em; text-underline-offset: 0.18em; }
 a { text-decoration-color: color-mix(in srgb, var(--color-main) 45%, transparent); text-underline-offset: 0.18em; }
 
