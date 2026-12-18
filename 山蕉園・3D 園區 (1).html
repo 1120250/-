@@ -57,7 +57,7 @@ const H0=(x,z)=>{const zz=Math.max(z,-120);return -zz*.09+Math.sin(x*.07+1)*Math
 const PX=17,PZ=34,PR=6,PL=H0(PX,PZ),WL=PL-.12;
 const H1=(x,z)=>{const b=H0(x,z),d=Math.hypot(x-PX,z-PZ);if(d>PR+5)return b;const s=Math.min(1,Math.max(0,(d-PR-1.5)/3.5)),w=1-s*s*(3-2*s),tg=d<PR?PL-.15-1.4*(1-(d/PR)**2):PL-.15+(d-PR)*.15;return b*(1-w)+tg*w};
 const KX=-17,WZ=33,WW=10,WD=8,WLV=H1(KX,WZ),HB=(x,z)=>{const b=H1(x,z),q=Math.max(Math.abs(x-KX)-WW/2,Math.abs(z-WZ)-WD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+WLV*w};
-const YX=14,YZ=-69,YW=15,YD=6.5,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
+const YX=14,YZ=-69,YW=21,YD=14,YSX=1.3,YSZ=1.7,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,420);cam.rotation.order='YXZ';
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
 const cv=ren.domElement;scene.fog=new THREE.Fog(0xcfe6ef,25,150);const LOW=/Mobi|Android/i.test(navigator.userAgent)||innerWidth<700;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -310,7 +310,7 @@ const EG=[0,1].map(i=>{const e=mkEgret();e.mode='stand';e.z=-30+i*35;e.side=i?1:
 function thunder(){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=A.nb;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+2.8);s.connect(f);f.connect(g);g.connect(A.m);s.start(t);s.stop(t+3)}
 // 小地圖
 const mmc=document.getElementById('mm'),mx=mmc.getContext('2d');let mmT=0;
-function drawMap(){const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(20,40,25,.55)';mx.fillRect(0,0,W,Hh);mx.strokeStyle='#e8d9b0';mx.lineWidth=1;mx.strokeRect(1,1,W-2,Hh-2);
+function drawMap(){const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(20,40,25,.55)';mx.fillRect(0,0,W,Hh);mx.strokeStyle='#e8d9b0';mx.lineWidth=1;mx.strokeRect(1,1,W-2,Hh-2);
  mx.strokeStyle='#6ac6e8';mx.beginPath();for(let z=-67;z<=38;z+=3){z===-67?mx.moveTo(X(SX(z)),Z(z)):mx.lineTo(X(SX(z)),Z(z))}mx.stroke();
  plants.forEach(p=>{const b=p.b,r=b.has&&b.m>=.85;mx.fillStyle=!b.has?'#355':r?'#f0d020':'#5aa03a';mx.fillRect(X(p.x)-1,Z(p.z)-1,r?3:2,r?3:2)});
  mx.fillStyle='#ff8a2a';cats.forEach(c=>{mx.beginPath();mx.arc(X(c.x),Z(c.z),2.5,0,6.3);mx.fill()});
@@ -439,7 +439,7 @@ const NPCS=[
   {q:'池裡有稀有的魚嗎？',a:'傳說有幾尾大錦鯉，我釣了這麼多年也沒幾次見到……你運氣好說不定能遇到。'}]}
 ].map(mkNPC);
 NPCS.forEach(n=>{addInfo(n.name+'（'+n.role+'）',n.x,n.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=n});
-{const dm0=drawMap;drawMap=function(){dm0();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='rgba(58,143,176,.7)';mx.beginPath();mx.arc(X(PX),Z(PZ),PR/60*W,0,6.3);mx.fill();mx.fillStyle='#8ee0ff';NPCS.forEach(n=>mx.fillRect(X(n.x)-2,Z(n.z)-2,4,4))}}
+{const dm0=drawMap;drawMap=function(){dm0();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;mx.fillStyle='rgba(58,143,176,.7)';mx.beginPath();mx.arc(X(PX),Z(PZ),PR/60*W,0,6.3);mx.fill();mx.fillStyle='#8ee0ff';NPCS.forEach(n=>mx.fillRect(X(n.x)-2,Z(n.z)-2,4,4))}}
 let chatOpen=false,chatNpc=null,chatHist=[];
 function addMsg(who,txt){const d=document.createElement('div');d.className='m '+who;d.textContent=txt;gid('chl').appendChild(d);gid('chl').scrollTop=1e5;return d}
 function closeChat(){chatOpen=false;gid('chat').style.display='none'}
@@ -593,7 +593,7 @@ const keeper=mkNPC({name:'蕉香姐',role:'工坊老闆娘',x:KX+2.6,z:WZ+.1,ry:
 keeper.topics.unshift({q:'今天天氣適合做什麼？',a:()=>ADV[keeper.name][wk]+TSUF[tk]});NPCS.push(keeper);
 addInfo(keeper.name+'（'+keeper.role+'）',keeper.x,keeper.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=keeper;
 addInfo('櫃檯・買賣',KX+2.6,WZ+1.4,.5,2.9,1,1,()=>{openShop();return '歡迎光臨！'});
-{const dm1=drawMap;drawMap=function(){dm1();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='#c9a36b';mx.fillRect(X(KX-WW/2),Z(WZ-WD/2),WW/60*W,WD/116*Hh)}}
+{const dm1=drawMap;drawMap=function(){dm1();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;mx.fillStyle='#c9a36b';mx.fillRect(X(KX-WW/2),Z(WZ-WD/2),WW/60*W,WD/120*Hh)}}
 function wallPush(){const r=.4;for(const [x0,x1,z0,z1] of WC){const cx=Math.max(x0,Math.min(px,x1)),cz=Math.max(z0,Math.min(pz,z1)),dx=px-cx,dz=pz-cz,d=Math.hypot(dx,dz);if(d<r){if(d>1e-4){px=cx+dx/d*r;pz=cz+dz/d*r}else{const l=px-x0,rr=x1-px,t2=pz-z0,bb=z1-pz,m=Math.min(l,rr,t2,bb);if(m===l)px=x0-r;else if(m===rr)px=x1+r;else if(m===t2)pz=z0-r;else pz=z1+r}}}
  for(const k of WK){const dx=px-k.x,dz=pz-k.z,d=Math.hypot(dx,dz);if(d<.6&&d>0){px=k.x+dx/d*.6;pz=k.z+dz/d*.6}}}
 function bubbleS(){if(!AC||muted)return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=AC.createGain();g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.2)}
@@ -615,14 +615,15 @@ const WEAVE_LOOMS={ground:'地機',table:'桌上織機'},WEAVE_PATTERNS=[
  {id:'basket',name:'席紋',unlock:3,tip:'成組交錯，紋理厚實。'},
  {id:'diamond',name:'菱格',unlock:5,tip:'交錯形成連續菱形。'}
 ];
-const yb=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);if(col)WC.push([YX+x-w/2,YX+x+w/2,YZ+z-d/2,YZ+z+d/2]);return o};
-const yc=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);return o};
+const yPos=(x,z)=>[YX+x*YSX,YZ+z*YSZ];
+const yb=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),p=yPos(x,z);o.position.set(p[0],YLV+y,p[1]);o.castShadow=true;scene.add(o);if(col)WC.push([p[0]-w/2,p[0]+w/2,p[1]-d/2,p[1]+d/2]);return o};
+const yc=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m),p=yPos(x,z);o.position.set(p[0],YLV+y,p[1]);o.castShadow=true;scene.add(o);return o};
 const cTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#aaa79c';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){const v=140+Math.random()*50|0;g.fillStyle=`rgb(${v},${v},${v-8})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=1.5;g.strokeRect(1,1,126,126);g.beginPath();g.moveTo(64,0);g.lineTo(64,128);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(YW/3,YD/3);return t})();
 {const f=new THREE.Mesh(new THREE.BoxGeometry(YW,.06,YD),new THREE.MeshLambertMaterial({map:cTex}));f.position.set(YX,YLV,YZ);scene.add(f)}
-yb(YW,2.6,.3,ML(0xb7b3a6),0,1.3,-YD/2,1);
-{const r=new THREE.Mesh(new THREE.BoxGeometry(YW+.8,.1,3.9),ML(0x7d8f86));r.position.set(YX,YLV+2.75,YZ-1.5);r.rotation.x=.08;r.castShadow=true;scene.add(r)}
+yb(YW,2.6,.3,ML(0xb7b3a6),0,1.3,-YD/(2*YSZ),1);
+{const r=new THREE.Mesh(new THREE.BoxGeometry(YW+.8,.1,YD*.9),ML(0x7d8f86)),p=yPos(0,-.2);r.position.set(p[0],YLV+2.75,p[1]);r.rotation.x=.08;r.castShadow=true;scene.add(r)}
 for(let i=0;i<6;i++)yb(.14,2.7,.14,mWood,-7+i*2.8,1.35,.35,1);
-const lampY=new THREE.PointLight(0xffe0b0,.6,16);lampY.position.set(YX,YLV+2.5,YZ);scene.add(lampY);
+const lampY=new THREE.PointLight(0xffe0b0,.6,28),lampPos=yPos(0,0);lampY.position.set(lampPos[0],YLV+2.5,lampPos[1]);scene.add(lampY);
 const SEQ=[
  {k:'cut',at:'B',n:3,l:'裁切假莖',i:'把假莖裁成方便處理的長度；資料記載常裁成約 150–200 公分。'},
  {k:'peel',at:'B',n:3,l:'剝取外層葉鞘',i:'剝下可用的外層葉鞘，避開中間的白色髓心。'},
@@ -640,8 +641,8 @@ const SEQ=[
 const STN={A:'① 假莖堆',B:'② 裁切剝取台',C:'③ 刮除表層',D:'④ 日曬架',E:'⑤ 清洗槽',F:'⑥ 分纖接線',G:'⑦ 染色區',H:'⑧ 整經架',I:'⑨ 織機'};
 const DRY_SPOTS=[[-1.7,-2.8],[-1,.2],[4.5,.4]],SP={A:[-6.7,-1.7],B:[-5,.9],C:[-3.2,-1.9],D:DRY_SPOTS[0],E:[-.6,1.7],F:[1.3,-1.7],G:[6.3,-2.1],H:[1.5,2.4],I:[5.5,2.4]};
 const CL={'蘇木（紅橙）':'#c8501e','藍':'#27407a','綠':'#6b8f3a','黃褐':'#b88a2a'};
-const ysp=l=>[YX+SP[l][0],YZ+SP[l][1]];
-const targetPos=st=>{const p=st&&st.at==='D'?DRY_SPOTS[st.k==='dry1'?0:st.k==='dry2'?1:2]:SP[st?st.at:'A'];return[YX+p[0],YZ+p[1]]};
+const ysp=l=>yPos(...SP[l]);
+const targetPos=st=>yPos(...(st&&st.at==='D'?DRY_SPOTS[st.k==='dry1'?0:st.k==='dry2'?1:2]:SP[st?st.at:'A']));
 const sunR=()=>{const w=WP[wk],b=tk==='night'?0:wk==='clear'?1:wk==='cloudy'?.45:wk==='fog'?.25:0;return Math.max(.2,b*(tk==='dusk'||tk==='morning'?.7:1))};
 // 場景：各工序
 {const lm=new THREE.CylinderGeometry(.13,.15,1.9,10).rotateZ(Math.PI/2),pk=ML(0xc47a8a),gr=ML(0x9fb86a);for(let i=0;i<9;i++){const r=i%3,l=Math.floor(i/3),o=yc(lm,i%4===0?gr:pk,-6.7+(Math.random()-.5)*.3,.15+l*.26,-2.2+r*.3+(l%2)*.15);o.rotation.y=(Math.random()-.5)*.2}}
@@ -667,18 +668,18 @@ function drawTx(o,rows,total,col,loom,pattern='plain'){const g=o.g,W=o.c.width,H
  }
  if(loom==='table'&&rows>=total){g.strokeStyle='#efe3c4';g.lineWidth=2;for(let k=0;k<4;k++){const y=Hh*(.2+k*.2);g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,y+((x/8)%2?-5:5));g.stroke()}}o.t.needsUpdate=true}
 drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');
-{const a=new THREE.Mesh(new THREE.PlaneGeometry(1,.8),new THREE.MeshLambertMaterial({map:TX1.t,side:THREE.DoubleSide}));a.position.set(YX+4.3,YLV+.12,YZ+2.5);a.rotation.x=-Math.PI/2+.05;scene.add(a);
- const b=new THREE.Mesh(new THREE.PlaneGeometry(.75,.6),new THREE.MeshLambertMaterial({map:TX2.t,side:THREE.DoubleSide}));b.position.set(YX+6.8,YLV+1.08,YZ+2.36);scene.add(b)}
+{const a=new THREE.Mesh(new THREE.PlaneGeometry(1,.8),new THREE.MeshLambertMaterial({map:TX1.t,side:THREE.DoubleSide})),ap=yPos(4.3,2.5);a.position.set(ap[0],YLV+.12,ap[1]);a.rotation.x=-Math.PI/2+.05;scene.add(a);
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(.75,.6),new THREE.MeshLambertMaterial({map:TX2.t,side:THREE.DoubleSide})),bp=yPos(6.8,2.36);b.position.set(bp[0],YLV+1.08,bp[1]);scene.add(b)}
 // 展示牆與展售
-const WS=[0,1,2,3,4,5].map(i=>{const o=TXT(96,128),m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshLambertMaterial({map:o.t,side:THREE.DoubleSide}));m.position.set(YX-6.5+i*2.3,YLV+1.6,YZ-YD/2+.18);m.visible=false;scene.add(m);yb(.5,.05,.05,mDark,-6.5+i*2.3,2.1,-YD/2+.17);return{o,m}});
+const WS=[0,1,2,3,4,5].map(i=>{const o=TXT(96,128),m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshLambertMaterial({map:o.t,side:THREE.DoubleSide})),p=yPos(-6.5+i*2.3,-YD/(2*YSZ)+.18/YSZ);m.position.set(p[0],YLV+1.6,p[1]);m.visible=false;scene.add(m);yb(.5,.05,.05,mDark,-6.5+i*2.3,2.1,-YD/(2*YSZ)+.17/YSZ);return{o,m}});
 function refreshWall(){WS.forEach((s,i)=>{const w=QS.wovens[i];s.m.visible=!!w;if(w){drawTx(s.o,12,12,CL[w.c],w.l,w.p||'plain');s.m.scale.set(w.l==='table'?.75:1,w.l==='table'?1.2:1,1)}})}refreshWall();
 yb(1,.9,.7,mWood,7,.45,.6,1);
 // 解說牌、儀式桌
 {const c=document.createElement('canvas');c.width=512;c.height=300;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,300);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,290);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 54px '+FONT;g.fillText('蕉織工坊',256,80);g.font='28px '+FONT;['用香蕉假莖的外層葉鞘取纖維','經刮除、晾曬、分絲接線','染色、整經，再織成布'].forEach((l,i)=>g.fillText(l,256,140+i*42));g.font='20px '+FONT;g.fillText('點我看工序資料來源說明',256,282);
- const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.05),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));bd.position.set(YX-7.3,YLV+1.5,YZ+3.1);scene.add(bd);[-.8,.8].forEach(o=>yb(.1,1.9,.1,mWood,-7.3+o,.95,3.05));
- addInfo('蕉織工坊・資料說明',YX-7.3,YZ+3.1,1.3,2,1.3,.4,()=>'本工坊的工序參考你提供的圖文截圖（其中影片標題寫著「噶瑪蘭族【LalaBan新社香蕉絲工坊】傳統與文創」）。遊戲內是簡化的版本，實際做法請以原始資料與工坊為準。')}
+ const p=yPos(-7.3,3.1),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.05),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));bd.position.set(p[0],YLV+1.5,p[1]);scene.add(bd);[-.8,.8].forEach(o=>yb(.1,1.9,.1,mWood,-7.3+o,.95,3.05));
+ addInfo('蕉織工坊・資料說明',p[0],p[1],1.3,2,1.3,.4,()=>'本工坊的工序參考你提供的圖文截圖（其中影片標題寫著「噶瑪蘭族【LalaBan新社香蕉絲工坊】傳統與文創」）。遊戲內是簡化的版本，實際做法請以原始資料與工坊為準。')}
 yb(.9,.65,.6,mWood,-7.4,.33,-.4,1);yb(.7,.01,.45,ML(0xa84a3a),-7.4,.66,-.4);[-.15,.15].forEach(x=>yc(new THREE.SphereGeometry(.09,8,6),ML(0xe3c43a),-7.4+x,.76,-.4));
-addInfo('採收前的儀式（Paspaw）',YX-7.4,YZ-.4,.7,1.2,1.4,1,()=>'資料裡記載，採收前會舉行儀式，祈求採收平安、順利，稱為 Paspaw。這裡只是簡單介紹，儀式的實際內容與意義，請以原始資料與當地說法為準。');
+{const p=yPos(-7.4,-.4);addInfo('採收前的儀式（Paspaw）',p[0],p[1],.7,1.2,1.4,1,()=>'資料裡記載，採收前會舉行儀式，祈求採收平安、順利，稱為 Paspaw。這裡只是簡單介紹，儀式的實際內容與意義，請以原始資料與當地說法為準。')}
 // 互動：各站
 function nextText(){const C=QS.craft;return C.s>=0&&SEQ[C.s]?`\n下一步：${SEQ[C.s].l}（${STN[SEQ[C.s].at]}）`:''}
 function advance(){const C=QS.craft;C.s++;C.p=0;C.dry=0;if(C.s>=SEQ.length)finish();saveG()}
@@ -692,9 +693,9 @@ function craftAct(at,arg){const C=QS.craft;
  if(st.s){if(!C.dry){C.dry=1;craftGesture('spread');sfx('cloth');return st.i+'（已攤開；日曬較快，陰乾較慢）'}return `${st.l}：${Math.round(C.p*100)}%　${sunR()>.5?'陽光充足':'陰乾中，會慢一些'}`}
  startCraftChallenge('stage',st);return `${st.l}：開始操作挑戰。`}
 [['A',1.9,1.4],['B',2.4,1.1],['C',1.8,1.0],['E',1.8,1.0],['F',1.6,1.0],['G',2.0,1.0],['H',1.8,1.0]].forEach(([k,w,d])=>{const p=ysp(k);addInfo(STN[k],p[0],p[1],.9,w+.6,1.8,d+.8,()=>craftAct(k))});
-DRY_SPOTS.forEach(([x,z],i)=>addInfo(`④ 日曬架 ${i+1}`,YX+x,YZ+z,.9,1.4,1.8,.6,()=>craftAct('D')));
-addInfo('⑨ 織機・地機',YX+4.3,YZ+2.5,.6,1.8,1.2,1.6,()=>craftAct('I','ground'));addInfo('⑨ 織機・桌上織機',YX+6.8,YZ+2.4,.9,1.5,1.6,1.1,()=>craftAct('I','table'));
-addInfo('展售櫃台・蕉絲作品',YX+7,YZ+.6,.5,1.2,1.2,1,()=>{const P={'蕉絲織巾':60,'蕉絲桌旗':90};let n=0,c=0;for(const k in P){const q=QS.bag[k]||0;n+=q;c+=q*P[k];QS.bag[k]=0}if(!n)return '行囊裡還沒有蕉絲作品。完成織布後再來展售吧。';QS.coins+=c;setStat();saveG();return `賣出 ${n} 件蕉絲作品，得到 ${c} 蕉幣（遊戲價格）。`});
+DRY_SPOTS.forEach(([x,z],i)=>{const p=yPos(x,z);addInfo(`④ 日曬架 ${i+1}`,p[0],p[1],.9,1.4,1.8,.6,()=>craftAct('D'))});
+{const p=yPos(4.3,2.5),q=yPos(6.8,2.4);addInfo('⑨ 織機・地機',p[0],p[1],.6,1.8,1.2,1.6,()=>craftAct('I','ground'));addInfo('⑨ 織機・桌上織機',q[0],q[1],.9,1.5,1.6,1.1,()=>craftAct('I','table'))}
+{const p=yPos(7,.6);addInfo('展售櫃台・蕉絲作品',p[0],p[1],.5,1.2,1.2,1,()=>{const P={'蕉絲織巾':60,'蕉絲桌旗':90};let n=0,c=0;for(const k in P){const q=QS.bag[k]||0;n+=q;c+=q*P[k];QS.bag[k]=0}if(!n)return '行囊裡還沒有蕉絲作品。完成織布後再來展售吧。';QS.coins+=c;setStat();saveG();return `賣出 ${n} 件蕉絲作品，得到 ${c} 蕉幣（遊戲價格）。`})}
 // 染色面板
 const wv=document.createElement('div');wv.id='wv';document.body.appendChild(wv);
 const weaveGame={active:false,mode:'weave',round:0,rounds:6,score:0,phase:0,x:0,cooldown:0,marker:null,readout:null,feedback:null,hitButton:null,step:null,profile:null};
@@ -726,7 +727,7 @@ function updateWeaveGame(dt){const g=weaveGame;if(!g.active)return;g.phase=(g.ph
 function sfx(k){if(!AC||muted)return;const t=AC.currentTime;if(k==='scrape'||k==='wash'||k==='cut'||k==='peel'){const s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type=k==='wash'?'bandpass':'highpass';f.frequency.value=k==='wash'?700:k==='scrape'?2600:1500;const g=AC.createGain();g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.3)}
  if(k==='thud'||k==='cut')tone(140,70,t,.15,.12,0,'triangle');if(k==='knot'||k==='split')tone(500,720,t,.06,.08);if(k==='warp'||k==='weave'||k==='trim'||k==='cloth'){tone(230,180,t,.05,.08,0,'triangle');tone(260,200,t+.07,.05,.06,0,'triangle')}if(k==='done')[523,659,784].forEach((f,i)=>tone(f,f,t+i*.12,.2,.07))}
 // 人物
-const teacher=mkNPC({name:'蕉織師傅',role:'蕉織講解員',x:YX-2,z:YZ-.2,ry:0,shirt:0x2f6f9a,pants:0x3a3a4a,hat:'cone',persona:'你是園區蕉織工坊的講解員，親切、有耐心，只根據以下資料講解香蕉假莖纖維織布的工序，不要編造年代、族群歷史、數字或出處；資料沒寫到就說資料沒寫到。資料：'+SEQ.map(s=>s.l+'：'+s.i).join('；')+'。地機以身體張力協助拉緊經線；桌上織機可調整幅寬，也讓不同織法更容易操作，過去多以平織為主，近年的桌上織機與棉線帶來更多紋理與色彩組合。採收前會舉行儀式（Paspaw），祈求平安順利。',greet:'歡迎來到蕉織工坊！從假莖取纖維，到染色、織成布，要走好幾個步驟。想從哪裡開始聊？',topics:[
+const teacherPos=yPos(-2,-.2),teacher=mkNPC({name:'蕉織師傅',role:'蕉織講解員',x:teacherPos[0],z:teacherPos[1],ry:0,shirt:0x2f6f9a,pants:0x3a3a4a,hat:'cone',persona:'你是園區蕉織工坊的講解員，親切、有耐心，只根據以下資料講解香蕉假莖纖維織布的工序，不要編造年代、族群歷史、數字或出處；資料沒寫到就說資料沒寫到。資料：'+SEQ.map(s=>s.l+'：'+s.i).join('；')+'。地機以身體張力協助拉緊經線；桌上織機可調整幅寬，也讓不同織法更容易操作，過去多以平織為主，近年的桌上織機與棉線帶來更多紋理與色彩組合。採收前會舉行儀式（Paspaw），祈求平安順利。',greet:'歡迎來到蕉織工坊！從假莖取纖維，到染色、織成布，要走好幾個步驟。想從哪裡開始聊？',topics:[
  {q:'怎麼開始做？',a:'先採收香蕉，母株的假莖就會留給蕉織用。到 ① 假莖堆取一支假莖，之後照著黃色箭頭一站一站做，最後在 ⑨ 織機織成布。'},
  {q:'蕉織有哪些工序？',a:'大致是：取假莖、裁切、剝取外層葉鞘，趁濕刮除澱粉與黏質，日曬、清洗、再晾乾，分絲、接線，植物染色，整經，最後織布。細節以你提供的圖文資料為準。'},
  {q:'假莖是什麼？',a:'香蕉植株是由一層一層的葉鞘包覆形成的假莖。要取纖維，用的是外層葉鞘，並避開中間的白色髓心。'},
@@ -740,7 +741,7 @@ if(!QS.st['蕉織師傅'])QS.st['蕉織師傅']={i:0,p:0,s:'idle'};
 AMB['蕉織師傅']={morning:'早安，陽光正好晾纖維',noon:'日頭大，纖維乾得快',dusk:'黃昏了，收一收纖維吧',night:'夜裡不晾曬，來聊聊',rain:'下雨天，纖維要陰乾',fog:'霧氣重，纖維乾得慢',cloudy:'陰天，晾曬要多等等'};
 ADV['蕉織師傅']={clear:'好天氣，最適合把纖維攤出去日曬。',cloudy:'陰天也能晾，只是比較慢。',rain:'下雨天纖維不能淋雨，放在棚下陰乾，會比較慢。',fog:'霧氣重，纖維乾得慢，先做刮除或接線吧。'};
 NPCS.push(teacher);addInfo(teacher.name+'（'+teacher.role+'）',teacher.x,teacher.z,1.1,.9,2.2,.9,'');INFO[INFO.length-1].npc=teacher;
-const wW=mkNPC({name:'',x:YX-.6,z:YZ+.9,ry:0,shirt:0x6a8f5a,pants:0x3a3a4a,hat:'bucket'});{const s=wW.g.children.find(o=>o.isSprite);if(s)s.visible=false}WK.push(wW);
+const workNpcPos=yPos(-.6,.9),wW=mkNPC({name:'',x:workNpcPos[0],z:workNpcPos[1],ry:0,shirt:0x6a8f5a,pants:0x3a3a4a,hat:'bucket'});{const s=wW.g.children.find(o=>o.isSprite);if(s)s.visible=false}WK.push(wW);
 let craftAction='',craftActionT=1;
 function craftGesture(k){craftAction=k;craftActionT=0}
 const harvestHands=[
@@ -748,13 +749,13 @@ const harvestHands=[
  {n:mkNPC({name:'採收員',role:'蕉園工作人員',x:19,z:-60,ry:Math.PI,shirt:0x7d8c47,pants:0x46534a,hat:'cap'}),x:19,z:-60,state:'wait',timer:11,target:null}
 ];
 harvestHands.forEach(h=>WK.push(h.n));
-for(let i=0;i<9;i++){const l=label(STN[Object.keys(STN)[i]],1.7),k=Object.keys(STN)[i],p=i<8?ysp(k):[YX+5.5,YZ+2.4];l.position.set(p[0],YLV+2.4,p[1]);scene.add(l)}
-DRY_SPOTS.slice(1).forEach(([x,z],i)=>{const l=label(`④ 日曬架 ${i+2}`,1.7);l.position.set(YX+x,YLV+2.4,YZ+z);scene.add(l)});
+for(let i=0;i<9;i++){const l=label(STN[Object.keys(STN)[i]],1.7),k=Object.keys(STN)[i],p=i<8?ysp(k):yPos(5.5,2.4);l.position.set(p[0],YLV+2.4,p[1]);scene.add(l)}
+DRY_SPOTS.slice(1).forEach(([x,z],i)=>{const l=label(`④ 日曬架 ${i+2}`,1.7),p=yPos(x,z);l.position.set(p[0],YLV+2.4,p[1]);scene.add(l)});
 const marker=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xffd23a}));marker.visible=false;scene.add(marker);
 const routeGeo=new THREE.BufferGeometry();routeGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const routeLine=new THREE.Line(routeGeo,new THREE.LineBasicMaterial({color:0xffd23a,transparent:true,opacity:.75,depthWrite:false}));routeLine.frustumCulled=false;routeLine.visible=false;scene.add(routeLine);
 const routeDots=Array.from({length:6},()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.055,6,5),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.75,depthWrite:false}));d.visible=false;scene.add(d);return d});
 const wst=document.createElement('p');wst.id='wstat';gid('top').appendChild(wst);let wT=0;
-{const dm3=drawMap;drawMap=function(){dm3();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;mx.fillStyle='#b7b3a6';mx.fillRect(X(YX-YW/2),Z(YZ-YD/2),YW/60*W,YD/116*Hh)}}
+{const dm3=drawMap;drawMap=function(){dm3();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;mx.fillStyle='#b7b3a6';mx.fillRect(X(YX-YW/2),Z(YZ-YD/2),YW/60*W,YD/120*Hh)}}
 function updWeave(dt,t,w){const C=QS.craft,st=C.s>=0?SEQ[C.s]:null,near=Math.hypot(px-YX,pz-YZ)<30;
  if(st&&st.s&&C.dry){C.p=Math.min(1,C.p+dt*sunR()/st.s);if(C.p>=1){const finished=st.l;advance();craftGesture('drydone');sfx('done');const n=SEQ[C.s];say(`☀ ${finished}完成！`+(n?`下一步：${n.l}（${STN[n.at]}）`:''),4000)}}
  craftActionT+=dt;const active=craftActionT<.8?craftAction:'',pulse=active?Math.max(0,1-craftActionT/.8):0,stroke=Math.sin(craftActionT*22);
@@ -768,7 +769,7 @@ function updWeave(dt,t,w){const C=QS.craft,st=C.s>=0?SEQ[C.s]:null,near=Math.hyp
  else if(active==='weave'){wW.la.rotation.x+=pulse*(.2+stroke*.16);wW.ra.rotation.x+=pulse*(.2-stroke*.16)}
  loomShuttle.visible=!!(Math.hypot(px-YX,pz-YZ)<14&&st&&st.k==='weave'&&C.loom);
  updateWeaveGame(dt);
- if(loomShuttle.visible)loomShuttle.position.x=YX+5.9+(weaveGame.active?(weaveGame.x-.5)*1.35:Math.sin(t*14)*.72);
+ if(loomShuttle.visible)loomShuttle.position.x=yPos(5.9+(weaveGame.active?(weaveGame.x-.5)*1.35:Math.sin(t*14)*.72),-.2)[0];
  lampY.intensity=(tk==='night'||w.g>.5)?.9:.4;
  wT+=dt;if(wT>.25){wT=0;const drying=!!(st&&st.s&&C.dry),hx=C.color&&st&&['dry3','warp','weave'].includes(st.k)?CL[C.color]:null,target=new THREE.Color(st&&st.k==='dry3'&&C.color?CL[C.color]:0xe7d7b8),fiber=drying?new THREE.Color(0x9b8163).lerp(target,C.p):new THREE.Color(hx||0xf0e0d0);mS1.color.copy(fiber);mS2.color.copy(fiber).lerp(new THREE.Color(0xe8b8c0),.18);
   dryingFibers.forEach((f,i)=>{f.rotation.z=drying?Math.sin(t*1.6+i*.7)*.025:0;f.scale.y=drying ? .94+C.p*.06 : 1});
@@ -846,7 +847,7 @@ function updTruck(dt,t){TRK.visible=TS.m!=='away';if(TS.m==='away')return;let mv
  TRK.position.set(TS.x,H(TS.x,TS.z),TS.z);TRK.rotation.y=TS.ry;TW2.forEach(w=>w.rotation.x+=mv*dt/.4);
  if(mv&&AC&&!muted&&t>nTr){nTr=t+.12;const d2=(px-TS.x)**2+(pz-TS.z)**2;tone(70+Math.random()*10,60,AC.currentTime,.14,.05/(1+d2/200),0,'sawtooth')}}
 function truckPush(){if(TS.m==='away')return;const s=Math.sin(TS.ry),c=Math.cos(TS.ry);[[1.6,1.3],[-.6,1.3],[-2,1.2]].forEach(([o,r])=>{const x=TS.x+s*o,z=TS.z+c*o,dx=px-x,dz=pz-z,d=Math.hypot(dx,dz);if(d<r&&d>0){px=x+dx/d*r;pz=z+dz/d*r}})}
-{const dm2=drawMap;drawMap=function(){dm2();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+74)/116*Hh;if(TS.m!=='away'){mx.fillStyle='#ffd23a';mx.fillRect(X(TS.x)-2,Z(TS.z)-1.5,4,3)}}}
+{const dm2=drawMap;drawMap=function(){dm2();const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;if(TS.m!=='away'){mx.fillStyle='#ffd23a';mx.fillRect(X(TS.x)-2,Z(TS.z)-1.5,4,3)}}}
 // 訂單板（工坊門外）
 {const c=document.createElement('canvas');c.width=256;c.height=192;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,256,192);g.strokeStyle='#6b4a2a';g.lineWidth=8;g.strokeRect(4,4,248,184);g.fillStyle='#2c4a2a';g.font='bold 46px '+FONT;g.textAlign='center';g.fillText('訂單板',128,85);g.font='28px '+FONT;g.fillText('點我看訂單',128,138);
  const bx=KX-2.6,bz=WZ+WD/2+1.7,by=H(bx,bz),b=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.85),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));b.position.set(bx,by+1.3,bz);scene.add(b);
