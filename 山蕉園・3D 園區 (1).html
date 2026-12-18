@@ -172,14 +172,21 @@ const sl=label('山泉水源',3.2);sl.position.set(2,H(2,-67)+3.4,-68);scene.add
  cm2.count=tm.count=n;scene.add(cm2,tm)}
 
 // 石虎
-function mkCat(){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),m=L(0xc7a56b),d=L(0x33241a),w=L(0xf4efe6),S=new THREE.SphereGeometry(1,12,10),legG=new THREE.CylinderGeometry(.035,.028,.3,6),earG=new THREE.ConeGeometry(.045,.08,6);
+function mkCat(){const g=new THREE.Group(),L=c=>new THREE.MeshLambertMaterial({color:c}),m=L(0xc7a56b),d=L(0x33241a),w=L(0xf4efe6),S=new THREE.SphereGeometry(1,12,10),legG=new THREE.CylinderGeometry(.035,.028,.3,6),earG=new THREE.ConeGeometry(.035,.065,6);
  const add=(p,geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
- add(g,S,m,0,.42,0,.17,.17,.4);add(g,S,w,0,.34,.02,.13,.1,.3);
+ add(g,S,m,0,.42,0,.19,.19,.43);add(g,S,w,0,.34,.02,.145,.11,.31);
  for(let i=0;i<16;i++){const x=(R()-.5)*.26,z=(R()-.5)*.62,q=1-(x/.17)**2-(z/.4)**2;if(q>.1)add(g,S,d,x,.42+.17*Math.sqrt(q),z,.03,.012,.04)}
  const legs=[];[[-.09,.25],[.09,.25],[-.09,-.25],[.09,-.25]].forEach(([x,z])=>{const p=new THREE.Group();p.position.set(x,.34,z);add(p,legG,m,0,-.15,0);add(p,S,w,0,-.3,.02,.04,.025,.06);g.add(p);legs.push(p)});
  const head=new THREE.Group();head.position.set(0,.5,.36);g.add(head);
- add(head,S,m,0,.04,.14,.115,.1,.12);add(head,S,w,0,-.015,.25,.05,.04,.04);add(head,S,d,0,0,.285,.015,.012,.012);
- [-1,1].forEach(s=>{add(head,earG,m,s*.075,.15,.1);add(head,S,w,s*.075,.14,.065,.03,.03,.012);add(head,S,d,s*.05,.07,.24,.014,.014,.014);add(head,new THREE.BoxGeometry(.012,.008,.12),d,s*.035,.137,.12)});
+ add(head,S,m,0,.04,.14,.14,.125,.145);add(head,S,w,0,-.02,.25,.065,.055,.055);add(head,S,d,0,-.002,.285,.018,.014,.014);
+ [-1,1].forEach(s=>{
+  add(head,earG,m,s*.075,.145,.1);
+  add(head,S,w,s*.075,.132,.065,.025,.024,.012);
+  add(head,S,d,s*.057,.065,.24,.018,.018,.018);
+  add(head,S,w,s*.057,.077,.244,.006,.006,.006);
+  add(head,S,d,s*.065,.082,.245,.008,.008,.008);
+  add(head,new THREE.BoxGeometry(.012,.008,.12),d,s*.035,.137,.12)
+ });
  const tail=new THREE.Group();tail.position.set(0,.47,-.38);g.add(tail);
  add(tail,new THREE.CylinderGeometry(.035,.03,.5,6),m,0,.25,0);[.15,.3,.45].forEach(y=>add(tail,new THREE.CylinderGeometry(.038,.038,.05,6),d,0,y,0));add(tail,S,d,0,.52,0,.035,.035,.035);
  const lb=label('石虎',1.5);lb.position.set(0,1.15,0);g.add(lb);g.scale.setScalar(.9);return{g,head,legs,tail}}
