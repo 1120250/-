@@ -36,7 +36,7 @@ button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
 #ov div{max-width:380px}#ov h1{font-size:34px}#ov p{font-size:14px;line-height:1.7;margin:12px 0}
 #ov button{font-size:17px;padding:12px 28px;background:#e0b02e;color:#2a2208;border:0;text-shadow:none}
 </style></head><body>
-<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
+<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區東南側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
 <div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
 <div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button data-tab="craft">織品</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
 <div class="ui" id="bar">
@@ -57,7 +57,7 @@ const H0=(x,z)=>{const zz=Math.max(z,-120);return -zz*.09+Math.sin(x*.07+1)*Math
 const PX=17,PZ=34,PR=6,PL=H0(PX,PZ),WL=PL-.12;
 const H1=(x,z)=>{const b=H0(x,z),d=Math.hypot(x-PX,z-PZ);if(d>PR+5)return b;const s=Math.min(1,Math.max(0,(d-PR-1.5)/3.5)),w=1-s*s*(3-2*s),tg=d<PR?PL-.15-1.4*(1-(d/PR)**2):PL-.15+(d-PR)*.15;return b*(1-w)+tg*w};
 const KX=-17,WZ=33,WW=10,WD=8,WLV=H1(KX,WZ),HB=(x,z)=>{const b=H1(x,z),q=Math.max(Math.abs(x-KX)-WW/2,Math.abs(z-WZ)-WD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+WLV*w};
-const YX=14,YZ=-69,YW=21,YD=14,YSX=1.3,YSZ=1.7,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
+const YX=17.5,YZ=34.5,YW=21,YD=12,YSX=1.3,YSZ=1.7,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,420);cam.rotation.order='YXZ';
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
 const cv=ren.domElement;scene.fog=new THREE.Fog(0xcfe6ef,25,150);const LOW=/Mobi|Android/i.test(navigator.userAgent)||innerWidth<700;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -621,7 +621,7 @@ const yc=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m),p=yPos(x,z);o.position.set(p[
 const cTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#aaa79c';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){const v=140+Math.random()*50|0;g.fillStyle=`rgb(${v},${v},${v-8})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=1.5;g.strokeRect(1,1,126,126);g.beginPath();g.moveTo(64,0);g.lineTo(64,128);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(YW/3,YD/3);return t})();
 {const f=new THREE.Mesh(new THREE.BoxGeometry(YW,.06,YD),new THREE.MeshLambertMaterial({map:cTex}));f.position.set(YX,YLV,YZ);scene.add(f)}
 yb(YW,2.6,.3,ML(0xb7b3a6),0,1.3,-YD/(2*YSZ),1);
-{const r=new THREE.Mesh(new THREE.BoxGeometry(YW+.8,.1,YD*.9),ML(0x7d8f86)),p=yPos(0,-.2);r.position.set(p[0],YLV+2.75,p[1]);r.rotation.x=.08;r.castShadow=true;scene.add(r)}
+{const r=new THREE.Mesh(new THREE.BoxGeometry(YW+.8,.1,YD*.98),ML(0x7d8f86)),p=yPos(0,-.2);r.position.set(p[0],YLV+2.75,p[1]);r.rotation.x=.08;r.castShadow=true;scene.add(r)}
 for(let i=0;i<6;i++)yb(.14,2.7,.14,mWood,-7+i*2.8,1.35,.35,1);
 const lampY=new THREE.PointLight(0xffe0b0,.6,28),lampPos=yPos(0,0);lampY.position.set(lampPos[0],YLV+2.5,lampPos[1]);scene.add(lampY);
 const SEQ=[
