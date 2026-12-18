@@ -38,7 +38,7 @@ button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
 </style></head><body>
 <div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
 <div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
-<div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
+<div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button data-tab="craft">織品</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
 <div class="ui" id="bar">
 <div class="pnl">
 <div class="g" id="wxb"><button data-w="real" class="on">實測</button><button data-w="clear">晴</button><button data-w="cloudy">陰</button><button data-w="rain">雨</button><button data-w="fog">霧</button></div>
@@ -509,8 +509,13 @@ function toggleJr(){const p=gid('jr');if(p.style.display==='flex')p.style.displa
 function renderJr(){const b=gid('jbody');b.innerHTML='';document.querySelectorAll('#jrh [data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===jrTab));
  if(jrTab==='dex'){const got=DEXL.filter(e=>DX[e.id]).length,h=document.createElement('div');h.className='jh';h.textContent=`水中生物圖鑑　${got}/${DEXL.length}`;b.appendChild(h);const g=document.createElement('div');g.className='dg';
   DEXL.forEach(e=>{const d=DX[e.id],c=document.createElement('div');c.className='dc'+(d?'':' un');const t=document.createElement('div');t.className='dt';const dot=document.createElement('span');dot.className='dd';dot.style.background=d?e.c:'#444';t.append(dot,d?e.id:'？？？');c.appendChild(t);const x=document.createElement('div');x.style.whiteSpace='pre-wrap';x.textContent=d?`${e.tip}\n釣到 ${d.n} 次${d.best>0?'・最重 '+d.best.toFixed(1)+' 公斤':''}\n首次：${d.when}`:'還沒遇到，去池塘試試運氣';c.appendChild(x);g.appendChild(c)});b.appendChild(g)}
- else{const hd=document.createElement('div');hd.className='jh';hd.textContent=`蕉幣 ${QS.coins}｜徽章：${QS.badges.join('、')||'尚無'}`;b.appendChild(hd);const pk=Object.keys(PK).map(k=>({basket:'採收籃',rod:'好釣竿',cam:'相機升級',disc:'老客人優惠'}[k])).join('、'),p2=document.createElement('div');p2.textContent='已解鎖：'+(pk||'尚無');p2.style.marginBottom='6px';b.appendChild(p2);
-  NPCS.forEach(n=>{const s=QS.st[n.name],q=QDEF[n.name][s.i],d=document.createElement('div');d.className='ql';d.textContent=`${n.name}（${n.role}）：`+(q?`${q.d}｜${s.s==='idle'?'尚未接任務':s.s==='ready'?'可領獎勵':s.p+'/'+q.n}`:'全部完成 ✓');b.appendChild(d)})}}
+ else if(jrTab==='quest'){const hd=document.createElement('div');hd.className='jh';hd.textContent=`蕉幣 ${QS.coins}｜徽章：${QS.badges.join('、')||'尚無'}`;b.appendChild(hd);const pk=Object.keys(PK).map(k=>({basket:'採收籃',rod:'好釣竿',cam:'相機升級',disc:'老客人優惠'}[k])).join('、'),p2=document.createElement('div');p2.textContent='已解鎖：'+(pk||'尚無');p2.style.marginBottom='6px';b.appendChild(p2);
+  NPCS.forEach(n=>{const s=QS.st[n.name],q=QDEF[n.name][s.i],d=document.createElement('div');d.className='ql';d.textContent=`${n.name}（${n.role}）：`+(q?`${q.d}｜${s.s==='idle'?'尚未接任務':s.s==='ready'?'可領獎勵':s.p+'/'+q.n}`:'全部完成 ✓');b.appendChild(d)})}
+ else{const hd=document.createElement('div');hd.className='jh';hd.textContent=`蕉織收藏｜作品 ${QS.weaveCount||0} 件・收集 ${QS.weaveCatalog?.length||0}/32 種組合`;b.appendChild(hd);
+  WEAVE_PATTERNS.forEach(p=>{const row=document.createElement('div');row.className='ql';row.textContent=`${p.name}｜${(QS.weaveCount||0)>=p.unlock?'已解鎖':'完成 '+p.unlock+' 件作品解鎖'}`;b.appendChild(row)});
+  const sub=document.createElement('div');sub.className='jh';sub.textContent='已完成的染色 × 織機 × 織紋';b.appendChild(sub);
+  if(QS.weaveCatalog?.length){QS.weaveCatalog.forEach(w=>{const row=document.createElement('div');row.className='ql';row.textContent=`${w.c}・${WEAVE_LOOMS[w.l]}・${WEAVE_PATTERNS.find(p=>p.id===w.p)?.name||'平織'}`;b.appendChild(row)})}
+  else{const empty=document.createElement('div');empty.textContent='完成第一件蕉絲作品，收藏就會從這裡開始。';b.appendChild(empty)}}}
 gid('jbtn').onclick=toggleJr;gid('jrx').onclick=toggleJr;document.querySelectorAll('#jrh [data-tab]').forEach(b=>b.onclick=()=>{jrTab=b.dataset.tab;renderJr()});
 // ===== 香蕉工坊 =====
 let INS=false,boostT=0,nk=0,nbub=0;
@@ -603,7 +608,13 @@ function updShop(dt,t,w){wallPush();const was=INS;INS=Math.abs(px-KX)<WW/2-.2&&M
  PALLET.forEach((c,k)=>c.visible=k<Math.min(9,QS.sold));
  if(AC&&!muted&&INS){if(t>nk){nk=t+.45+Math.random()*.15;tone(240,130,AC.currentTime,.05,.07,.3,'triangle')}if(t>nbub){nbub=t+.9+Math.random()*.6;bubbleS()}}}
 // ===== 蕉織工坊（香蕉假莖纖維織布）=====
-QS.stem=QS.stem||0;QS.wovens=QS.wovens||[];QS.craft=QS.craft||{s:-1,p:0,color:'',loom:'',dry:0};
+QS.stem=QS.stem||0;QS.wovens=QS.wovens||[];QS.weaveCount=Math.max(QS.weaveCount||0,QS.wovens.length);QS.weaveCatalog=QS.weaveCatalog||[];QS.craft=Object.assign({s:-1,p:0,color:'',loom:'',dry:0,pattern:'',quality:0},QS.craft||{});
+const WEAVE_LOOMS={ground:'地機',table:'桌上織機'},WEAVE_PATTERNS=[
+ {id:'plain',name:'平織',unlock:0,tip:'經緯交錯，穩定耐用。'},
+ {id:'twill',name:'斜紋',unlock:1,tip:'斜向紋理層層排列。'},
+ {id:'basket',name:'席紋',unlock:3,tip:'成組交錯，紋理厚實。'},
+ {id:'diamond',name:'菱格',unlock:5,tip:'交錯形成連續菱形。'}
+];
 const yb=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);if(col)WC.push([YX+x-w/2,YX+x+w/2,YZ+z-d/2,YZ+z+d/2]);return o};
 const yc=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(YX+x,YLV+y,YZ+z);o.castShadow=true;scene.add(o);return o};
 const cTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#aaa79c';g.fillRect(0,0,128,128);for(let i=0;i<500;i++){const v=140+Math.random()*50|0;g.fillStyle=`rgb(${v},${v},${v-8})`;g.fillRect(Math.random()*128,Math.random()*128,2,2)}g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=1.5;g.strokeRect(1,1,126,126);g.beginPath();g.moveTo(64,0);g.lineTo(64,128);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(YW/3,YD/3);return t})();
@@ -647,15 +658,19 @@ yb(1.2,.7,.7,mWood,6.8,.35,2.4,1);[6.35,7.25].forEach(x=>yb(.06,.7,.06,mWood,x,1
 const loomShuttle=yc(new THREE.BoxGeometry(.24,.06,.1),ML(0xb88a52),5.9,1.24,-.2);loomShuttle.visible=false;
 const TXT=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return{c,g:c.getContext('2d'),t:new THREE.CanvasTexture(c)}};
 const TX1=TXT(128,96),TX2=TXT(128,96);
-function drawTx(o,rows,total,col,loom){const g=o.g,W=o.c.width,Hh=o.c.height;g.fillStyle='#e8dcc0';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=1;for(let x=0;x<W;x+=4){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hh);g.stroke()}
- const rh=Hh/total;for(let r=0;r<rows;r++){const y=Hh-(r+1)*rh;g.fillStyle=(loom==='table'&&r%5<2)?'#efe3c4':(col||'#c9b48a');g.fillRect(0,y,W,rh+.5);g.fillStyle='rgba(0,0,0,.12)';for(let x=(r%2)*2;x<W;x+=4)g.fillRect(x,y,2,rh)}
+function drawTx(o,rows,total,col,loom,pattern='plain'){const g=o.g,W=o.c.width,Hh=o.c.height;g.fillStyle='#e8dcc0';g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(120,100,70,.35)';g.lineWidth=1;for(let x=0;x<W;x+=4){g.beginPath();g.moveTo(x,0);g.lineTo(x,Hh);g.stroke()}
+ const rh=Hh/total;for(let r=0;r<rows;r++){const y=Hh-(r+1)*rh;g.fillStyle=(loom==='table'&&r%5<2)?'#efe3c4':(col||'#c9b48a');g.fillRect(0,y,W,rh+.5);g.fillStyle='rgba(0,0,0,.12)';for(let x=(r%2)*2;x<W;x+=4)g.fillRect(x,y,2,rh);
+  if(pattern==='twill'){g.strokeStyle='rgba(35,25,15,.22)';g.lineWidth=1;for(let x=-rh;x<W;x+=6){g.beginPath();g.moveTo(x,y+rh);g.lineTo(x+rh,y);g.stroke()}}
+  else if(pattern==='basket'){for(let x=(r%2)*4;x<W;x+=8){g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x,y,4,rh);g.fillStyle='rgba(30,20,10,.16)';g.fillRect(x+4,y,4,rh)}}
+  else if(pattern==='diamond'){g.strokeStyle='rgba(35,25,15,.24)';g.lineWidth=1;for(let x=-rh;x<W;x+=10){g.beginPath();g.moveTo(x,y+rh);g.lineTo(x+rh/2,y+rh/2);g.lineTo(x+rh,y);g.stroke()}}
+ }
  if(loom==='table'&&rows>=total){g.strokeStyle='#efe3c4';g.lineWidth=2;for(let k=0;k<4;k++){const y=Hh*(.2+k*.2);g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,y+((x/8)%2?-5:5));g.stroke()}}o.t.needsUpdate=true}
 drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');
 {const a=new THREE.Mesh(new THREE.PlaneGeometry(1,.8),new THREE.MeshLambertMaterial({map:TX1.t,side:THREE.DoubleSide}));a.position.set(YX+4.3,YLV+.12,YZ+2.5);a.rotation.x=-Math.PI/2+.05;scene.add(a);
  const b=new THREE.Mesh(new THREE.PlaneGeometry(.75,.6),new THREE.MeshLambertMaterial({map:TX2.t,side:THREE.DoubleSide}));b.position.set(YX+6.8,YLV+1.08,YZ+2.36);scene.add(b)}
 // 展示牆與展售
 const WS=[0,1,2,3,4,5].map(i=>{const o=TXT(96,128),m=new THREE.Mesh(new THREE.PlaneGeometry(.6,.85),new THREE.MeshLambertMaterial({map:o.t,side:THREE.DoubleSide}));m.position.set(YX-6.5+i*2.3,YLV+1.6,YZ-YD/2+.18);m.visible=false;scene.add(m);yb(.5,.05,.05,mDark,-6.5+i*2.3,2.1,-YD/2+.17);return{o,m}});
-function refreshWall(){WS.forEach((s,i)=>{const w=QS.wovens[i];s.m.visible=!!w;if(w){drawTx(s.o,12,12,CL[w.c],w.l);s.m.scale.set(w.l==='table'?.75:1,w.l==='table'?1.2:1,1)}})}refreshWall();
+function refreshWall(){WS.forEach((s,i)=>{const w=QS.wovens[i];s.m.visible=!!w;if(w){drawTx(s.o,12,12,CL[w.c],w.l,w.p||'plain');s.m.scale.set(w.l==='table'?.75:1,w.l==='table'?1.2:1,1)}})}refreshWall();
 yb(1,.9,.7,mWood,7,.45,.6,1);
 // 解說牌、儀式桌
 {const c=document.createElement('canvas');c.width=512;c.height=300;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,300);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,290);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 54px '+FONT;g.fillText('蕉織工坊',256,80);g.font='28px '+FONT;['用香蕉假莖的外層葉鞘取纖維','經刮除、晾曬、分絲接線','染色、整經，再織成布'].forEach((l,i)=>g.fillText(l,256,140+i*42));g.font='20px '+FONT;g.fillText('點我看工序資料來源說明',256,282);
@@ -666,11 +681,11 @@ addInfo('採收前的儀式（Paspaw）',YX-7.4,YZ-.4,.7,1.2,1.4,1,()=>'資料�
 // 互動：各站
 function nextText(){const C=QS.craft;return C.s>=0&&SEQ[C.s]?`\n下一步：${SEQ[C.s].l}（${STN[SEQ[C.s].at]}）`:''}
 function advance(){const C=QS.craft;C.s++;C.p=0;C.dry=0;if(C.s>=SEQ.length)finish();saveG()}
-function finish(){const C=QS.craft,tb=C.loom==='table',nm=tb?'蕉絲桌旗':'蕉絲織巾';QS.bag[nm]=(QS.bag[nm]||0)+1;QS.wovens.push({c:C.color,l:C.loom});if(QS.wovens.length>6)QS.wovens.shift();C.s=-1;C.p=0;C.dry=0;C.color='';C.loom='';sfx('done');say(`🧵 完成了一件${nm}！已放進行囊，也掛上了展示牆`,5000);refreshWall();drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');qEv('craft');if(tb)qEv('craftT');qEv('colorn');setStat();saveG()}
+function finish(){const C=QS.craft,tb=C.loom==='table',nm=tb?'蕉絲桌旗':'蕉絲織巾',pattern=C.pattern||'plain',quality=C.quality||0,bonus=quality>=10?24:quality>=6?10:0;QS.bag[nm]=(QS.bag[nm]||0)+1;QS.weaveCount++;QS.wovens.push({c:C.color,l:C.loom,p:pattern,q:quality});if(QS.wovens.length>6)QS.wovens.shift();const id=[C.color,C.loom,pattern].join('|');if(!QS.weaveCatalog.some(w=>w.id===id))QS.weaveCatalog.push({id,c:C.color,l:C.loom,p:pattern});QS.coins+=bonus;const unlocked=WEAVE_PATTERNS.find(p=>p.unlock===QS.weaveCount);C.s=-1;C.p=0;C.dry=0;C.color='';C.loom='';C.pattern='';C.quality=0;sfx('done');say(`🧵 完成${quality>=10?'精工':quality>=6?'良品':'練習作'}${nm}！${bonus?`節奏獎勵 +${bonus} 蕉幣。`:''}${unlocked?`解鎖新織紋「${unlocked.name}」！`:''}作品已放進行囊並掛上展示牆`,6000);refreshWall();drawTx(TX1,0,1,'','');drawTx(TX2,0,1,'','');qEv('craft');if(tb)qEv('craftT');qEv('colorn');setStat();saveG();if(gid('jr').style.display==='flex')renderJr()}
 function craftAct(at,arg){const C=QS.craft;
  if(C.s<0){if(at!=='A')return '要從 ① 假莖堆開始：先取一支假莖。';if(!QS.stem)return '還沒有假莖。採收香蕉後，母株的假莖會留給蕉織使用。';QS.stem--;C.s=0;C.p=0;C.dry=0;craftGesture('take');sfx('thud');setStat();saveG();return '取了一支假莖！'+nextText()}
  const st=SEQ[C.s];
- if(st.k==='weave'&&at==='I'){if(!C.loom){C.loom=arg;C.p=0;craftGesture('setup');drawTx(arg==='table'?TX2:TX1,0,1,CL[C.color],arg);saveG();return (arg==='table'?'選了桌上織機：可調整幅寬，也讓不同織法更容易操作。':'選了地機：傳統地機以身體張力協助拉緊經線。')+'再點一下開始織。'}if(arg!==C.loom)return '這件作品正在用'+(C.loom==='table'?'桌上織機':'地機')+'織。'}
+ if(st.k==='weave'&&at==='I'){if(!C.loom){C.loom=arg;C.p=0;craftGesture('setup');drawTx(arg==='table'?TX2:TX1,0,1,CL[C.color],arg);saveG();return (arg==='table'?'選了桌上織機：可調整幅寬，也讓不同織法更容易操作。':'選了地機：傳統地機以身體張力協助拉緊經線。')+'再點一下選織紋。'}if(arg!==C.loom)return '這件作品正在用'+(C.loom==='table'?'桌上織機':'地機')+'織。';if(!C.pattern){openWeavePattern();return '選好織紋後，就能開始梭子節奏挑戰。'}startWeaveChallenge();return '梭子節奏挑戰開始！'}
  else if(at!==st.at)return `現在是「${st.l}」，請到 ${STN[st.at]}。`;
  if(st.pick){openColor();return '選一種染色。'}
  if(st.s){if(!C.dry){C.dry=1;craftGesture('spread');sfx('cloth');return st.i+'（已攤開；日曬較快，陰乾較慢）'}return `${st.l}：${Math.round(C.p*100)}%　${sunR()>.5?'陽光充足':'陰乾中，會慢一些'}`}
@@ -682,10 +697,30 @@ addInfo('⑨ 織機・地機',YX+4.3,YZ+2.5,.6,1.8,1.2,1.6,()=>craftAct('I','gro
 addInfo('展售櫃台・蕉絲作品',YX+7,YZ+.6,.5,1.2,1.2,1,()=>{const P={'蕉絲織巾':60,'蕉絲桌旗':90};let n=0,c=0;for(const k in P){const q=QS.bag[k]||0;n+=q;c+=q*P[k];QS.bag[k]=0}if(!n)return '行囊裡還沒有蕉絲作品。完成織布後再來展售吧。';QS.coins+=c;setStat();saveG();return `賣出 ${n} 件蕉絲作品，得到 ${c} 蕉幣（遊戲價格）。`});
 // 染色面板
 const wv=document.createElement('div');wv.id='wv';document.body.appendChild(wv);
-function closeWv(){wv.style.display='none'}
+const weaveGame={active:false,round:0,score:0,phase:0,x:0,cooldown:0,marker:null,readout:null,feedback:null,hitButton:null};
+function closeWv(){wv.style.display='none';weaveGame.active=false}
 function openColor(){wv.innerHTML='';const h=document.createElement('div');h.className='jh';h.textContent='選擇染色（染材與處理不同，色彩也會有差異）';wv.appendChild(h);
  Object.keys(CL).forEach(nm=>{const b=document.createElement('button');b.textContent=nm;b.style.borderLeft='14px solid '+CL[nm];b.style.marginBottom='6px';b.onclick=()=>{const C=QS.craft;C.color=nm;craftGesture('dye');sfx('cloth');closeWv();advance();say(`染成「${nm}」。`+nextText(),4500)};wv.appendChild(b)});
  const x=document.createElement('button');x.textContent='取消';x.onclick=closeWv;wv.appendChild(x);wv.style.display='flex'}
+function openWeavePattern(){wv.innerHTML='';const h=document.createElement('div');h.className='jh';h.textContent='選一種織紋，再用梭子完成 6 次節奏挑戰';wv.appendChild(h);
+ WEAVE_PATTERNS.forEach(p=>{const b=document.createElement('button'),unlocked=QS.weaveCount>=p.unlock;b.textContent=(unlocked?'':'🔒 ')+p.name+'｜'+p.tip+(unlocked?'':'（完成 '+p.unlock+' 件解鎖）');b.disabled=!unlocked;b.onclick=()=>{QS.craft.pattern=p.id;drawTx(QS.craft.loom==='table'?TX2:TX1,0,1,CL[QS.craft.color],QS.craft.loom,p.id);saveG();startWeaveChallenge()};wv.appendChild(b)});
+ const cancel=document.createElement('button');cancel.textContent='取消';cancel.onclick=closeWv;wv.appendChild(cancel);wv.style.display='flex'}
+function startWeaveChallenge(){const g=weaveGame;g.active=true;g.round=0;g.score=0;g.phase=0;g.x=0;g.cooldown=0;wv.innerHTML='';
+ const h=document.createElement('div');h.className='jh';h.textContent='踩準節奏，讓緯線穿過經線';wv.appendChild(h);
+ const info=document.createElement('div');info.textContent='游標通過中央金色區域時，按空白鍵或點擊「打梭」；6 梭累積分數決定作品品質。';wv.appendChild(info);
+ const track=document.createElement('div');track.style.cssText='position:relative;height:42px;border-radius:10px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(255,255,255,.3)';
+ const zone=document.createElement('div');zone.style.cssText='position:absolute;left:43%;width:14%;height:100%;background:rgba(224,176,46,.65);border-left:2px solid #f0cf3a;border-right:2px solid #f0cf3a;box-sizing:border-box';track.appendChild(zone);
+ g.marker=document.createElement('div');g.marker.style.cssText='position:absolute;left:0%;top:3px;width:7px;height:34px;background:#fff;border-radius:5px;box-shadow:0 0 8px #fff;transform:translateX(-50%)';track.appendChild(g.marker);wv.appendChild(track);
+ g.readout=document.createElement('div');g.readout.className='jh';wv.appendChild(g.readout);g.feedback=document.createElement('div');g.feedback.style.minHeight='22px';g.feedback.textContent='準備好就開始！';wv.appendChild(g.feedback);
+ g.hitButton=document.createElement('button');g.hitButton.textContent='打梭！';g.hitButton.style.fontSize='18px';g.hitButton.onclick=hitWeave;wv.appendChild(g.hitButton);
+ const cancel=document.createElement('button');cancel.textContent='離開挑戰';cancel.onclick=()=>{g.active=false;QS.craft.pattern='';saveG();closeWv()};wv.appendChild(cancel);wv.style.display='flex'}
+function hitWeave(){const g=weaveGame;if(!g.active||g.cooldown>0)return;const d=Math.abs(g.x-.5),grade=d<.055?'精準':d<.14?'穩定':'偏差';g.score+=grade==='精準'?2:grade==='穩定'?1:0;g.round++;g.cooldown=.5;g.feedback.textContent=`${grade}！目前 ${g.score} 分`;
+ sfx(grade==='偏差'?'scrape':'weave');if(g.round>=6)finishWeaveChallenge()}
+function finishWeaveChallenge(){const g=weaveGame,C=QS.craft,score=g.score,quality=score>=10?'精工':score>=6?'良品':'練習作',bonus=score>=10?24:score>=6?10:0;g.active=false;wv.innerHTML='';
+ const h=document.createElement('div');h.className='jh';h.textContent='織布完成！';wv.appendChild(h);const result=document.createElement('div');result.textContent=`${WEAVE_PATTERNS.find(p=>p.id===C.pattern)?.name||'平織'}・${quality}｜${score}/12 分｜完成後獎勵 ${bonus} 蕉幣`;wv.appendChild(result);
+ const note=document.createElement('div');note.textContent=score>=10?'節奏很穩，布面緊密又平整。':score>=6?'布面已成形，再練習可以織得更均勻。':'緯線有些鬆緊不一，但仍完成了一件獨一無二的作品。';wv.appendChild(note);
+ const done=document.createElement('button');done.textContent='收下作品';done.onclick=()=>{C.quality=score;C.p=12;drawTx(C.loom==='table'?TX2:TX1,12,12,CL[C.color],C.loom,C.pattern);closeWv();advance()};wv.appendChild(done);wv.style.display='flex'}
+function updateWeaveGame(dt){const g=weaveGame;if(!g.active)return;g.phase=(g.phase+dt*1.15)%2;g.x=g.phase<=1?g.phase:2-g.phase;g.cooldown=Math.max(0,g.cooldown-dt);g.marker.style.left=(g.x*100)+'%';g.readout.textContent=`第 ${Math.min(g.round+1,6)}/6 梭｜得分 ${g.score}/12`;g.hitButton.disabled=g.cooldown>0;g.hitButton.textContent=g.cooldown>0?'梭子回程…':'打梭！'}
 function sfx(k){if(!AC||muted)return;const t=AC.currentTime;if(k==='scrape'||k==='wash'||k==='cut'||k==='peel'){const s=AC.createBufferSource();s.buffer=A.nb;const f=AC.createBiquadFilter();f.type=k==='wash'?'bandpass':'highpass';f.frequency.value=k==='wash'?700:k==='scrape'?2600:1500;const g=AC.createGain();g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);s.connect(f);f.connect(g);g.connect(A.m);s.start(t,0,.3)}
  if(k==='thud'||k==='cut')tone(140,70,t,.15,.12,0,'triangle');if(k==='knot'||k==='split')tone(500,720,t,.06,.08);if(k==='warp'||k==='weave'||k==='trim'||k==='cloth'){tone(230,180,t,.05,.08,0,'triangle');tone(260,200,t+.07,.05,.06,0,'triangle')}if(k==='done')[523,659,784].forEach((f,i)=>tone(f,f,t+i*.12,.2,.07))}
 // 人物
@@ -727,7 +762,8 @@ function updWeave(dt,t,w){const C=QS.craft,st=C.s>=0?SEQ[C.s]:null,near=Math.hyp
  else if(active==='dye'){wW.la.rotation.x+=pulse*.32;wW.ra.rotation.x+=pulse*.28}
  else if(active==='weave'){wW.la.rotation.x+=pulse*(.2+stroke*.16);wW.ra.rotation.x+=pulse*(.2-stroke*.16)}
  loomShuttle.visible=!!(Math.hypot(px-YX,pz-YZ)<14&&st&&st.k==='weave'&&C.loom);
- if(loomShuttle.visible)loomShuttle.position.x=YX+5.9+Math.sin(t*14)*.72;
+ updateWeaveGame(dt);
+ if(loomShuttle.visible)loomShuttle.position.x=YX+5.9+(weaveGame.active?(weaveGame.x-.5)*1.35:Math.sin(t*14)*.72);
  lampY.intensity=(tk==='night'||w.g>.5)?.9:.4;
  wT+=dt;if(wT>.25){wT=0;const drying=!!(st&&st.s&&C.dry),hx=C.color&&st&&['dry3','warp','weave'].includes(st.k)?CL[C.color]:null,target=new THREE.Color(st&&st.k==='dry3'&&C.color?CL[C.color]:0xe7d7b8),fiber=drying?new THREE.Color(0x9b8163).lerp(target,C.p):new THREE.Color(hx||0xf0e0d0);mS1.color.copy(fiber);mS2.color.copy(fiber).lerp(new THREE.Color(0xe8b8c0),.18);
   dryingFibers.forEach((f,i)=>{f.rotation.z=drying?Math.sin(t*1.6+i*.7)*.025:0;f.scale.y=drying ? .94+C.p*.06 : 1});
@@ -845,7 +881,7 @@ scene.traverse(o=>{if(o.isMesh&&o!==tMesh&&o!==grass&&o!==flw&&!o.material.trans
 let yaw=0,pitch=-.05,px=0,pz=34,py=H(0,34)+1.7,drag=null,kg=0,cnt=0,rate=1;const keys={};
 const tip=document.getElementById('tip'),stat=document.getElementById('stat');let tipMsg='',tipUntil=0,aim=null,down=null;
 const say=(m,d)=>{tipMsg=m;tipUntil=performance.now()+(d||1800)};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('keydown',e=>{if(weaveGame.active&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)hitWeave();return}if(gid('wv').style.display==='flex'){if(e.key==='Escape')closeWv();return}if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY,performance.now()];cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{drag=null;if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6&&performance.now()-down[2]<350)harvest();down=null});
