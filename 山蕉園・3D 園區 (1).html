@@ -120,13 +120,13 @@ function mkBunch(cr){const grp=new THREE.Group(),a=R()*6.28;grp.position.set(Mat
  const bag=new THREE.Mesh(bagG,bagMs[Math.floor(R()*3)]);bag.position.y=-.72;
  const mat=new THREE.MeshLambertMaterial({color:0x5f9a35,vertexColors:true}),cl=new THREE.Mesh(clG2,mat);cl.position.y=-1;
  const bud=new THREE.Mesh(budG,budM);grp.add(st,bag,cl,bud);cr.add(grp);return{grp,bag,cl,bud,mat,m:R()*1.02,has:true,t:0}}
-function setBunch(p){const b=p.b;b.grp.visible=b.has;if(!b.has)return;const m=b.m,s=.3+.7*Math.min(1,Math.max(0,(m-.18)/.6));
+function setBunch(p){const b=p.b;b.grp.visible=b.has;if(p.harvestBadge){const status=!b.has?'stem':b.m>=.85?'ripe':'';p.harvestBadge.visible=!!status;if(status)p.harvestBadge.material=status==='ripe'?RIPE_BADGE:STEM_BADGE}if(!b.has)return;const m=b.m,s=.3+.7*Math.min(1,Math.max(0,(m-.18)/.6));
  b.cl.visible=m>.18;b.cl.scale.setScalar(s);fruitColor(m,b.mat.color);b.bag.visible=m>.2;b.bud.visible=m<.55;
  b.bud.scale.set(.2,.34,.2).multiplyScalar(m<.35?1:Math.max(.01,1-(m-.35)/.2));b.bud.position.y=m>.18?-1.05-.7*s:-1.25}
 function plant(x,z){const g=new THREE.Group(),hg=2.6+R()*1.3;g.position.set(x,H(x,z),z);
  const tr=new THREE.Mesh(trunkG,trunkM);tr.scale.y=hg/3;tr.position.y=hg/2;g.add(tr);
  const cr=new THREE.Group();cr.position.y=hg;g.add(cr);const c=new THREE.Mesh(crownG,crownM);c.rotation.y=R()*6.28;c.scale.setScalar(.9+R()*.3);cr.add(c);
- const p={g,cr,ph:R()*6.28,x,z,b:mkBunch(cr)};setBunch(p);P.add(g);plants.push(p)}
+ const p={g,cr,hg,ph:R()*6.28,x,z,b:mkBunch(cr)};setBunch(p);P.add(g);plants.push(p)}
 for(let x=-21;x<=21;x+=3.6){if(Math.abs(x)<2.5)continue;for(let z=-64;z<=24;z+=4)plant(x+(R()-.5)*.8,z+(R()-.5)*.8)}
 
 // 山泉水
@@ -142,6 +142,9 @@ for(let i=0;i<7;i++){const r=.5+R()*.9,x=2+(R()-.5)*3.6,z=-69.5-R()*1.2,o=new TH
 const fall=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.5),new THREE.MeshBasicMaterial({map:wt2,transparent:true,opacity:.9,side:THREE.DoubleSide}));fall.position.set(2,H(2,-67.8)+.75,-67.8);scene.add(fall);
 const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 function label(txt,w){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(20,50,30,.72)';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 34px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,34);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false}));s.scale.set(w,w/4,1);return s}
+function badgeMaterial(txt,bg){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,64);g.fillStyle='#f0cf3a';g.beginPath();g.arc(34,32,22,0,Math.PI*2);g.fill();g.strokeStyle='#75551e';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(22,35);g.quadraticCurveTo(26,18,43,26);g.stroke();g.fillStyle='#fff';g.font='bold 28px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,155,33);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false,transparent:true})}
+const RIPE_BADGE=badgeMaterial('成熟可採','rgba(20,50,30,.84)'),STEM_BADGE=badgeMaterial('假莖已入庫','rgba(45,76,45,.84)');
+plants.forEach(p=>{p.harvestBadge=new THREE.Sprite(STEM_BADGE);p.harvestBadge.scale.set(1.75,.44,1);p.harvestBadge.position.set(0,p.hg+.9,0);p.g.add(p.harvestBadge);setBunch(p)});
 function pipe(pts,r,col){const m=new THREE.MeshLambertMaterial({color:col}),g=new THREE.CylinderGeometry(r,r,1,6),up=V3(0,1,0);for(let i=0;i<pts.length-1;i++){const a=V3(pts[i][0],H(pts[i][0],pts[i][1])+r+.03,pts[i][1]),b=V3(pts[i+1][0],H(pts[i+1][0],pts[i+1][1])+r+.03,pts[i+1][1]),d=b.clone().sub(a),s=new THREE.Mesh(g,m);s.scale.y=d.length();s.position.copy(a).add(b).multiplyScalar(.5);s.quaternion.setFromUnitVectors(up,d.normalize());scene.add(s)}}
 const bp=[];for(let x=2.2;x<=5.6;x+=.8)bp.push([x,28]);pipe(bp,.07,0xc9c168);
 const hp=[];for(let z=27;z>=-62;z-=1.5)hp.push([6,z]);pipe(hp,.025,0x1d2a1d);
@@ -703,6 +706,11 @@ NPCS.push(teacher);addInfo(teacher.name+'（'+teacher.role+'）',teacher.x,teach
 const wW=mkNPC({name:'',x:YX-.6,z:YZ+.9,ry:0,shirt:0x6a8f5a,pants:0x3a3a4a,hat:'bucket'});{const s=wW.g.children.find(o=>o.isSprite);if(s)s.visible=false}WK.push(wW);
 let craftAction='',craftActionT=1;
 function craftGesture(k){craftAction=k;craftActionT=0}
+const harvestHands=[
+ {n:mkNPC({name:'採收員',role:'蕉園工作人員',x:-19,z:21,ry:0,shirt:0x4d865b,pants:0x46534a,hat:'cap'}),x:-19,z:21,state:'wait',timer:5,target:null},
+ {n:mkNPC({name:'採收員',role:'蕉園工作人員',x:19,z:-60,ry:Math.PI,shirt:0x7d8c47,pants:0x46534a,hat:'cap'}),x:19,z:-60,state:'wait',timer:11,target:null}
+];
+harvestHands.forEach(h=>WK.push(h.n));
 for(let i=0;i<9;i++){const l=label(STN[Object.keys(STN)[i]],1.7),k=Object.keys(STN)[i],p=i<8?ysp(k):[YX+5.5,YZ+2.4];l.position.set(p[0],YLV+2.4,p[1]);scene.add(l)}
 const marker=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,8).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xffd23a}));marker.visible=false;scene.add(marker);
 const wst=document.createElement('p');wst.id='wstat';gid('top').appendChild(wst);let wT=0;
@@ -846,9 +854,26 @@ document.getElementById('pick').onclick=()=>harvest();
 document.getElementById('spd').onclick=e=>{rate=rate===1?12:1;e.target.textContent='生長 ×'+rate;e.target.classList.toggle('on',rate>1)};
 document.getElementById('go').onclick=()=>{initAudio();document.getElementById('ov').style.display='none';setStat()};
 const rc=new THREE.Raycaster();rc.far=4.5;
+let npcHarvestNotice=0;
+function harvestPlant(p,byNpc=false){const b=p&&p.b;if(!b||!b.has||b.m<.85)return false;
+ b.has=false;b.t=0;const w1=(15+Math.random()*7)*(PK.basket?1.2:1);kg+=w1;QS.stock=(QS.stock||0)+1;QS.stockKg=(QS.stockKg||0)+w1;QS.stem=(QS.stem||0)+1;cnt++;setBunch(p);qEv('harvest');setStat();saveG();aim=null;
+ if(byNpc){if(npcHarvestNotice<=0){say('採收員採下一串成熟香蕉，香蕉與假莖已加入庫存',3000);npcHarvestNotice=25}}
+ else{say('採下一串香蕉！蕉株將由新芽接棒');pickSound()}
+ return true}
+function updHarvestHands(dt,t){npcHarvestNotice=Math.max(0,npcHarvestNotice-dt);const reserved=new Set(harvestHands.map(h=>h.target).filter(Boolean));
+ harvestHands.forEach(h=>{const n=h.n;
+  if(h.target&&(!h.target.b.has||h.target.b.m<.85)){reserved.delete(h.target);h.target=null;h.state='wait';h.timer=2}
+  if(h.state==='wait'){h.timer-=dt;if(h.timer<=0){let target=null,best=Infinity;plants.forEach(p=>{if(!p.b.has||p.b.m<.85||reserved.has(p))return;const d=Math.hypot(p.x-h.x,p.z-h.z);if(d<best){best=d;target=p}});
+   if(target){h.target=target;reserved.add(target);h.state='walk'}else h.timer=5+R()*5}}
+  if(h.state==='walk'&&h.target){const dx=h.target.x-h.x,dz=h.target.z-h.z,d=Math.hypot(dx,dz),want=Math.atan2(dx,dz);n.g.rotation.y+=angd(want,n.g.rotation.y)*Math.min(1,dt*3);if(d<.9){h.state='work';h.timer=1.8}else{const step=Math.min(d-.85,1.25*dt);h.x+=dx/d*step;h.z+=dz/d*step}}
+  if(h.state==='work'){h.timer-=dt;n.ra.rotation.x=-1.05+Math.sin(t*12)*.3;n.la.rotation.x=-.8+Math.cos(t*12)*.22;if(h.timer<=0){harvestPlant(h.target,true);reserved.delete(h.target);h.target=null;h.state='wait';h.timer=7+R()*7}}
+  else{n.ra.rotation.x=-1+Math.sin(t*2+h.x)*.08;n.la.rotation.x=-1+Math.sin(t*2+h.z)*.08}
+  if(h.state==='walk'){n.ra.rotation.z=Math.sin(t*7)*.08;n.la.rotation.z=-Math.sin(t*7)*.08}else n.ra.rotation.z=n.la.rotation.z=0;
+  n.x=h.x;n.z=h.z;n.g.position.set(h.x,H(h.x,h.z),h.z);n.head.rotation.y=h.state==='work' ? .18 : 0
+ })}
 function harvest(){if(document.getElementById('ov').style.display!=='none'||chatOpen)return;if(!aim){if(aimInfo)return aimInfo.npc?openChat(aimInfo.npc):say(typeof aimInfo.m==='function'?aimInfo.m():aimInfo.m,5000);return say('靠近蕉串、對準後再採')}const b=aim.b;
  if(b.m<.85)return say(stage(b.m)+'：'+NOTE(b.m)+'（'+Math.round(b.m*100)+'%）',3500);
- b.has=false;b.t=0;b.grp.visible=false;{const w1=(15+Math.random()*7)*(PK.basket?1.2:1);kg+=w1;QS.stock=(QS.stock||0)+1;QS.stockKg=(QS.stockKg||0)+w1;QS.stem=(QS.stem||0)+1;saveG()}cnt++;qEv('harvest');setStat();say('採下一串香蕉！蕉株將由新芽接棒');pickSound();aim=null}
+ harvestPlant(aim)}
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 
@@ -870,5 +895,5 @@ let last=performance.now(),acc=0;
  const cand=[];for(const p of plants)if(p.b.has&&p.b.cl.visible&&Math.hypot(p.x-px,p.z-pz)<7)cand.push(p.b.cl);aim=null;
  if(cand.length&&document.getElementById('ov').style.display==='none'){cam.updateMatrixWorld();rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects(cand,false);if(h.length)aim=plants.find(p=>p.b.cl===h[0].object)}
  if(performance.now()<tipUntil){tip.style.display='block';tip.textContent=tipMsg}else if(aim){tip.style.display='block';tip.textContent=`香蕉・${stage(aim.b.m)}・${Math.min(100,Math.round(aim.b.m*100))}%`+(aim.b.m>=.85?'｜點擊／E 採收':'')}else if(aimInfo){tip.style.display='block';tip.textContent=(aimInfo.npc?'【點擊對話】':'【點擊查看】')+aimInfo.n}else tip.style.display='none';
- updEco(dt,t,w);updFish(dt,t,w);updNPC(dt,t,w);updShop(dt,t,w);updWeave(dt,t,w);updOrders(dt,t,w);updAudio();ren.render(scene,cam)})(last);
+ updEco(dt,t,w);updFish(dt,t,w);updNPC(dt,t,w);updHarvestHands(dt,t);updShop(dt,t,w);updWeave(dt,t,w);updOrders(dt,t,w);updAudio();ren.render(scene,cam)})(last);
 </script></body></html>
