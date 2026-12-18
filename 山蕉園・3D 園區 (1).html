@@ -36,7 +36,7 @@ button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
 #ov div{max-width:380px}#ov h1{font-size:34px}#ov p{font-size:14px;line-height:1.7;margin:12px 0}
 #ov button{font-size:17px;padding:12px 28px;background:#e0b02e;color:#2a2208;border:0;text-shadow:none}
 </style></head><body>
-<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區東南側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
+<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
 <div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
 <div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button data-tab="craft">織品</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
 <div class="ui" id="bar">
@@ -57,7 +57,7 @@ const H0=(x,z)=>{const zz=Math.max(z,-120);return -zz*.09+Math.sin(x*.07+1)*Math
 const PX=17,PZ=34,PR=6,PL=H0(PX,PZ),WL=PL-.12;
 const H1=(x,z)=>{const b=H0(x,z),d=Math.hypot(x-PX,z-PZ);if(d>PR+5)return b;const s=Math.min(1,Math.max(0,(d-PR-1.5)/3.5)),w=1-s*s*(3-2*s),tg=d<PR?PL-.15-1.4*(1-(d/PR)**2):PL-.15+(d-PR)*.15;return b*(1-w)+tg*w};
 const KX=-17,WZ=33,WW=10,WD=8,WLV=H1(KX,WZ),HB=(x,z)=>{const b=H1(x,z),q=Math.max(Math.abs(x-KX)-WW/2,Math.abs(z-WZ)-WD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+WLV*w};
-const YX=17.5,YZ=34.5,YW=21,YD=12,YSX=1.3,YSZ=1.7,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>4)return b;const s=Math.min(1,Math.max(0,(q-1)/3)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
+const YX=17,YZ=-67.8,YW=21,YD=9,YSX=1.3,YSZ=1.15,riverX=z=>2+Math.sin(z*.12)*.5,YLV=HB(YX,YZ),H=(x,z)=>{const b=HB(x,z),q=Math.max(Math.abs(x-YX)-YW/2,Math.abs(z-YZ)-YD/2);if(q>2)return b;const s=Math.min(1,Math.max(0,(q-.2)/1.8)),w=1-s*s*(3-2*s);return b*(1-w)+YLV*w};
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,.1,420);cam.rotation.order='YXZ';
 const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(ren.domElement);
 const cv=ren.domElement;scene.fog=new THREE.Fog(0xcfe6ef,25,150);const LOW=/Mobi|Android/i.test(navigator.userAgent)||innerWidth<700;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -127,13 +127,20 @@ function plant(x,z){const g=new THREE.Group(),hg=2.6+R()*1.3;g.position.set(x,H(
  const tr=new THREE.Mesh(trunkG,trunkM);tr.scale.y=hg/3;tr.position.y=hg/2;g.add(tr);
  const cr=new THREE.Group();cr.position.y=hg;g.add(cr);const c=new THREE.Mesh(crownG,crownM);c.rotation.y=R()*6.28;c.scale.setScalar(.9+R()*.3);cr.add(c);
  const p={g,cr,hg,ph:R()*6.28,x,z,b:mkBunch(cr)};setBunch(p);P.add(g);plants.push(p)}
-for(let x=-21;x<=21;x+=3.6){if(Math.abs(x)<2.5)continue;for(let z=-64;z<=24;z+=4)plant(x+(R()-.5)*.8,z+(R()-.5)*.8)}
+function cropAreaClear(x,z){const leafX=1.5,leafZ=3.2,pondDx=Math.max(0,Math.abs(x-PX)-leafX),pondDz=Math.max(0,Math.abs(z-PZ)-leafZ);
+ if(Math.abs(x-YX)<(YW+.8)/2+leafX&&Math.abs(z-YZ)<YD*YSZ/2+leafZ)return false;
+ if(Math.abs(x+9)<3.1+leafX&&Math.abs(z-24)<3.1+leafZ)return false;
+ if(Math.hypot(pondDx,pondDz)<PR+1.3)return false;
+ const tankDx=Math.max(0,Math.abs(x-6)-leafX),tankDz=Math.max(0,Math.abs(z-28)-leafZ);if(Math.hypot(tankDx,tankDz)<.85)return false;
+ for(let dz=-leafZ;dz<=leafZ;dz+=1.6){const rz=z+dz;if(rz>=-67&&rz<=38&&Math.abs(x-riverX(rz))<leafX+.4)return false}
+ return true}
+for(let x=-21;x<=21;x+=3.6){if(Math.abs(x)<2.5)continue;for(let z=-64;z<=24;z+=4){const pxp=x+(R()-.5)*.8,pzp=z+(R()-.5)*.8;if(cropAreaClear(pxp,pzp))plant(pxp,pzp)}}
 
 // 山泉水
 const wc=document.createElement('canvas');wc.width=64;wc.height=128;{const x=wc.getContext('2d');x.fillStyle='#5fb4d8';x.fillRect(0,0,64,128);for(let i=0;i<26;i++){x.strokeStyle='rgba(255,255,255,'+(.25+R()*.4)+')';x.lineWidth=1+R()*2;const a=R()*64,b=R()*128;x.beginPath();x.moveTo(a,b);x.lineTo(a+(R()-.5)*8,b+10+R()*22);x.stroke()}}
 const wt=new THREE.CanvasTexture(wc);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;const wt2=wt.clone();wt2.needsUpdate=true;
 const waterMat=new THREE.MeshBasicMaterial({map:wt,transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
-const SX=z=>2+Math.sin(z*.12)*.5,NS=70,sp=[],su=[],si=[];
+const SX=riverX,NS=70,sp=[],su=[],si=[];
 for(let i=0;i<=NS;i++){const z=-67+i*1.5,x=SX(z),y=H(x,z)+.1;sp.push(x-.4,y,z,x+.4,y,z);su.push(0,i*.5,1,i*.5);if(i<NS){const a=i*2;si.push(a,a+1,a+2,a+1,a+3,a+2)}}
 const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sgm.setAttribute('uv',new THREE.Float32BufferAttribute(su,2));sgm.setIndex(si);scene.add(new THREE.Mesh(sgm,waterMat));
 const stoneG=new THREE.DodecahedronGeometry(1,0),stoneM=new THREE.MeshLambertMaterial({color:0x8d8f8a,flatShading:true});
@@ -266,7 +273,7 @@ document.getElementById('snd').onclick=e=>{muted=!muted;if(A.m)A.m.gain.value=mu
 
 // ===== 精緻化：地被、蕉樹細節、農務道具 =====
 const _o=new THREE.Object3D(),_c=new THREE.Color(),FP=[];
-const inPath=(x,z)=>Math.abs(x)<1.8||Math.abs(x-SX(z))<.9||Math.hypot(x-PX,z-PZ)<PR+.4||(Math.abs(x-KX)<WW/2+1.2&&Math.abs(z-WZ)<WD/2+1.2)||(Math.abs(x-YX)<YW/2+1.2&&Math.abs(z-YZ)<YD/2+1.2);
+const inPath=(x,z)=>Math.abs(x)<1.8||Math.abs(x-SX(z))<.9||Math.hypot(x-PX,z-PZ)<PR+1.3||(Math.abs(x-KX)<WW/2+1.2&&Math.abs(z-WZ)<WD/2+1.2)||(Math.abs(x-YX)<(YW+.8)/2+1.2&&Math.abs(z-YZ)<YD*YSZ/2+1.2)||(Math.abs(x+9)<3.5&&Math.abs(z-24)<3.5)||(Math.hypot(x-6,z-28)<1.2)||(Math.abs(x-6)<.25&&z>=-62&&z<=27)||(Math.abs(z-28)<.15&&x>=2.1&&x<=5.7)||(Math.abs(z-40)<1.2&&x>=-22&&x<=3);
 const tuftG=(()=>{const it=[],cg=new THREE.ConeGeometry(.045,.38,3);for(let i=0;i<3;i++){const a=i*2.1;it.push([cg,new THREE.Matrix4().compose(V3(Math.cos(a)*.05,.19,Math.sin(a)*.05),new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(a)*.3,0,Math.cos(a)*.3)),V3(1,1,1))])}return merge(it)})();
 const GN=5000,grass=new THREE.InstancedMesh(tuftG,new THREE.MeshLambertMaterial({color:0xffffff}),GN);
 for(let i=0,n=0;n<GN&&i<20000;i++){const x=(R()-.5)*58,z=-72+R()*112;if(inPath(x,z))continue;_o.position.set(x,H(x,z),z);_o.rotation.y=R()*6.3;_o.scale.set(.8+R()*.8,.7+R()*1.1,.8+R()*.8);_o.updateMatrix();grass.setMatrixAt(n,_o.matrix);grass.setColorAt(n,_c.setHSL(.24+R()*.07,.5+R()*.2,.28+R()*.14));n++}
