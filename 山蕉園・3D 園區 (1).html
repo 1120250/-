@@ -339,14 +339,32 @@ const pond=new THREE.Mesh(new THREE.CircleGeometry(PR+.3,56).rotateX(-Math.PI/2)
  for(let i=0;i<16;i++){const a=R()*6.283,d=R()*(PR-1),o=new THREE.Mesh(lg,lm);o.position.set(PX+Math.cos(a)*d,WL+.02,PZ+Math.sin(a)*d);o.scale.setScalar(.6+R()*.8);scene.add(o);if(R()<.3){const f=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),new THREE.MeshLambertMaterial({color:0xf2a0c4}));f.position.set(o.position.x,WL+.07,o.position.z);scene.add(f)}}
  const pts=[];for(let i=0;i<=14;i++)pts.push([1.5+i*.8,38+Math.sin(i*.5)*.3]);const p=[],u=[],ix=[];pts.forEach((q,i)=>{const y=H(q[0],q[1])+.1;p.push(q[0],y,q[1]-.35,q[0],y,q[1]+.35);u.push(0,i*.5,1,i*.5);if(i<pts.length-1){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}});
  const cgm=new THREE.BufferGeometry();cgm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));cgm.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));cgm.setIndex(ix);scene.add(new THREE.Mesh(cgm,waterMat));
- const pl=label('池塘・按 F 釣魚',3.2);pl.position.set(PX-PR-1.2,DK+1.6,PZ-1.1);scene.add(pl)}
-const SPC=[{n:'吳郭魚',c:0x8d96a0,w:[.4,1.2],s:.28},{n:'鯉魚',c:0xb08a45,w:[1,4],s:.42},{n:'錦鯉',c:0xf0803a,w:[.8,3],s:.36,k:1}];
+ const pl=label('池塘・按 F 釣魚',3.2);pl.position.set(PX-PR-1.2,DK+1.6,PZ-1.1);scene.add(pl);
+ for(let i=0;i<3;i++){const a=R()*6.283,d=PR+.35,x=PX+Math.cos(a)*d,z=PZ+Math.sin(a)*d,fg=new THREE.MeshLambertMaterial({color:i%2?0x66864c:0x557b42}),frog=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),fg);body.scale.set(1,.55,.8);frog.add(body);[-.09,.09].forEach(s=>{const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),new THREE.MeshLambertMaterial({color:0x9ab45f}));eye.position.set(s,.11,.05);frog.add(eye)});
+  frog.position.set(x,H(x,z)+.12,z);frog.rotation.y=a+Math.PI/2;scene.add(frog)}
+ for(let i=0;i<4;i++){const a=R()*6.283,d=R()*(PR-.8),x=PX+Math.cos(a)*d,z=PZ+Math.sin(a)*d,dragon=new THREE.Group(),dm=new THREE.MeshLambertMaterial({color:i%2?0x4c86a3:0x6c9f79});
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),dm);body.scale.set(.35,.35,2);dragon.add(body);
+  [-1,1].forEach(s=>{const wing=new THREE.Mesh(new THREE.CircleGeometry(.08,8).rotateY(s*Math.PI/2),new THREE.MeshBasicMaterial({color:0xbfd9d8,transparent:true,opacity:.75,side:THREE.DoubleSide}));wing.position.set(s*.07,.02,0);dragon.add(wing)});
+  dragon.position.set(x,WL+.38+R()*0.35,z);dragon.rotation.y=a;scene.add(dragon)}
+ for(let i=0;i<8;i++){const a=R()*6.283,d=R()*(PR-.5),x=PX+Math.cos(a)*d,z=PZ+Math.sin(a)*d,strider=new THREE.Group(),sm=new THREE.MeshLambertMaterial({color:0x3d4a3a});
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.035,6,4),sm);core.scale.set(.5,.35,1.4);strider.add(core);[-1,1].forEach(s=>[-.07,.07].forEach(z=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.18,5),sm);leg.rotation.z=Math.PI/2;leg.position.set(s*.11,0,z*.5);strider.add(leg)}));
+  strider.position.set(x,WL+.04,z);strider.rotation.y=a;scene.add(strider)}}
+const SPC=[
+ {n:'吳郭魚',c:0x8d96a0,w:[.4,1.2],s:.28},
+ {n:'鯉魚',c:0xb08a45,w:[1,4],s:.42},
+ {n:'錦鯉',c:0xf0803a,w:[.8,3],s:.36,k:1},
+ {n:'鯽魚',c:0x8a744f,w:[.2,.8],s:.24},
+ {n:'草魚',c:0x71845b,w:[1.5,5],s:.46},
+ {n:'臺灣鰱',c:0x727a70,w:[1.2,4],s:.44}
+];
 function mkFish(sp){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:sp.c}),S=new THREE.SphereGeometry(1,8,6),b=new THREE.Mesh(S,m);b.scale.set(sp.s*.14,sp.s*.2,sp.s*.5);g.add(b);
  const tl=new THREE.Group();tl.position.z=-sp.s*.45;const tc=new THREE.Mesh(new THREE.ConeGeometry(sp.s*.14,sp.s*.3,4),m);tc.rotation.x=Math.PI/2;tc.position.z=-sp.s*.1;tc.scale.x=.4;tl.add(tc);g.add(tl);
  const df=new THREE.Mesh(new THREE.ConeGeometry(sp.s*.06,sp.s*.2,3),m);df.position.y=sp.s*.2;df.rotation.x=-.3;g.add(df);
  if(sp.k){const wm=new THREE.MeshLambertMaterial({color:0xffffff});[.18,-.1].forEach(z=>{const o=new THREE.Mesh(S,wm);o.scale.set(sp.s*.1,sp.s*.07,sp.s*.14);o.position.set(0,sp.s*.17,z*sp.s*2);g.add(o)})}
+ if(sp.n==='鯽魚'||sp.n==='草魚'||sp.n==='臺灣鰱'){const sm=new THREE.MeshLambertMaterial({color:sp.n==='鯽魚'?0x5e5038:sp.n==='草魚'?0xa7b28a:0x9b9f90});[-.18,0,.18].forEach(z=>{const o=new THREE.Mesh(S,sm);o.scale.set(sp.s*.115,sp.s*.035,sp.s*.025);o.position.set(0,sp.s*.18,z*sp.s*2);g.add(o)})}
  g.scale.setScalar(1.6);return{g,tl}}
-const FISH=[];for(let i=0;i<9;i++){const r=R(),sp=r<.5?SPC[0]:r<.8?SPC[1]:SPC[2],f=mkFish(sp),a=R()*6.28,d=R()*(PR-1.8);f.sp=sp;f.x=PX+Math.cos(a)*d;f.z=PZ+Math.sin(a)*d;f.tx=PX;f.tz=PZ;f.ph=R()*6;f.y=WL-.3-R()*.4;f.ry=R()*6;f.kg=sp.w[0]+R()*(sp.w[1]-sp.w[0]);f.on=true;f.hook=false;f.t=0;scene.add(f.g);FISH.push(f)}
+const FISH=[];for(let i=0;i<15;i++){const sp=SPC[Math.floor(R()*SPC.length)],f=mkFish(sp),a=R()*6.28,d=R()*(PR-1.8);f.sp=sp;f.x=PX+Math.cos(a)*d;f.z=PZ+Math.sin(a)*d;f.tx=PX;f.tz=PZ;f.ph=R()*6;f.y=WL-.3-R()*.4;f.ry=R()*6;f.kg=sp.w[0]+R()*(sp.w[1]-sp.w[0]);f.on=true;f.hook=false;f.t=0;scene.add(f.g);FISH.push(f)}
 const RIP=[],rgeo=new THREE.RingGeometry(.1,.14,28).rotateX(-Math.PI/2);for(let i=0;i<8;i++){const m=new THREE.Mesh(rgeo,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;scene.add(m);RIP.push({m,t:9})}
 let ripI=0;const ripple=(x,z)=>{const r=RIP[ripI++%8];r.t=0;r.m.position.set(x,WL+.03,z);r.m.visible=true};
 scene.add(cam);const rod=new THREE.Group(),rtip=new THREE.Object3D();
@@ -354,19 +372,20 @@ scene.add(cam);const rod=new THREE.Group(),rtip=new THREE.Object3D();
 rtip.position.y=1.5;rod.add(rtip);rod.position.set(.24,-.32,-.3);rod.rotation.set(-1.2,0,-.15);rod.visible=false;cam.add(rod);
 const lineG=new THREE.BufferGeometry();lineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const line=new THREE.Line(lineG,new THREE.LineBasicMaterial({color:0xeeeeee,transparent:true,opacity:.7}));line.frustumCulled=false;line.visible=false;scene.add(line);
 const bob=new THREE.Group();{const a=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshLambertMaterial({color:0xe03030})),b=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshLambertMaterial({color:0xffffff}));b.position.y=.045;bob.add(a,b)}bob.visible=false;scene.add(bob);
-let fs='none',ft=0,fwait=0,fbite=0,fx=0,fz=0,cur=null,fHint=0;const fFrom=V3(0,0,0),FL={n:0,by:{},best:null,odd:{}};
+let fs='none',ft=0,fwait=0,fbite=0,fx=0,fz=0,cur=null,fHint=0,striderSeen=false;const fFrom=V3(0,0,0),FL={n:0,by:{},best:null,odd:{}};
 function setStat(){stat.textContent=`已採 ${cnt} 串・約 ${kg.toFixed(0)} 公斤`+(FL.n?`｜釣獲 ${FL.n} 尾`:'')+(QS.coins?`｜蕉幣 ${QS.coins}`:'')+(QS.stem?`｜假莖 ${QS.stem}`:'')+(ORD.length?`｜訂單 ${ORD.length}`:'')}
 const nearPond=()=>Math.hypot(px-PX,pz-PZ)<PR+5,plop=()=>{if(AC&&!muted)tone(520,160,AC.currentTime,.14,.12,0)};
-addInfo('池塘・魚獲紀錄',PX-PR-1.2,PZ-1.1,1.2,1,1.2,1,()=>`池塘魚獲｜吳郭魚${FL.by['吳郭魚']||0}・鯉魚${FL.by['鯉魚']||0}・錦鯉${FL.by['錦鯉']||0}・鎧魚${FL.by['鰻魚']||0}｜其他：小烏龜${FL.odd.turtle||0}、小河蝦${FL.odd.prawn||0}、脫鉤${FL.odd.escape||0}｜共${FL.n}尾，最大：${FL.best?FL.best.n+' '+FL.best.kg.toFixed(1)+' 公斤':'尚無'}`);
+addInfo('池塘・魚獲紀錄',PX-PR-1.2,PZ-1.1,1.2,1,1.2,1,()=>`池塘魚獲｜吳郭魚${FL.by['吳郭魚']||0}・鯉魚${FL.by['鯉魚']||0}・錦鯉${FL.by['錦鯉']||0}・鯽魚${FL.by['鯽魚']||0}・草魚${FL.by['草魚']||0}・臺灣鰱${FL.by['臺灣鰱']||0}・鰻魚${FL.by['鰻魚']||0}｜池邊生物：小烏龜${FL.odd.turtle||0}、小河蝦${FL.odd.prawn||0}、溪蟹${FL.odd.crab||0}、田螺${FL.odd.snail||0}、青蛙${FL.odd.frog||0}、福壽螺${FL.odd.appleSnail||0}、蜻蜓${FL.odd.dragonfly||0}、脫鉤${FL.odd.escape||0}｜共${FL.n}項，最大：${FL.best?FL.best.n+' '+FL.best.kg.toFixed(1)+' 公斤':'尚無'}`);
 function fishAct(){if(document.getElementById('ov').style.display!=='none')return;if(!nearPond())return say('到池塘邊或棧橋才能釣魚');
  if(fs==='none'){fs='ready';rod.visible=true;return say('已拿起釣竿。面向水面，再按 F／釣 拋竿',3000)}
  if(fs==='ready'){let ok=false;for(const d of [7,6,5,4,3]){const x=px-Math.sin(yaw)*d,z=pz-Math.cos(yaw)*d;if(Math.hypot(x-PX,z-PZ)<PR-.6){fx=x;fz=z;ok=true;break}}
   if(!ok)return say('請面向水面再拋竿');cam.updateMatrixWorld(true);rtip.getWorldPosition(fFrom);fs='cast';ft=0;bob.visible=line.visible=true;return}
  if(fs==='wait'||fs==='cast'){fs='ready';bob.visible=line.visible=false;return say('收竿')}
- if(fs==='bite'){cur.hook=true;fs='reel';ft=0;pickSound();const r=Math.random();cur.kind=r<.1?'escape':r<.19?'junk':r<.25?'turtle':r<.3?'prawn':(tk==='night'&&r<.4)?'eel':'fish';cur.g.visible=cur.kind==='fish'}}
+ if(fs==='bite'){cur.hook=true;fs='reel';ft=0;pickSound();const r=Math.random();cur.kind=r<.08?'escape':r<.14?'junk':r<.19?'turtle':r<.24?'prawn':r<.29?'crab':r<.34?'snail':r<.38?'frog':r<.42?'appleSnail':r<.45?'dragonfly':(tk==='night'&&r<.55)?'eel':'fish';cur.g.visible=cur.kind==='fish'}}
 const fishb=document.getElementById('fishb');fishb.onclick=()=>fishAct();
 function updFish(dt,t,w){
  const near=nearPond();fishb.style.display=near?'':'none';if(near&&!fHint&&fs==='none'){fHint=1;say('池塘邊可按 F（或右下「釣」）拿起釣竿',3500)}
+ if(near&&!striderSeen){striderSeen=true;setTimeout(()=>dexAdd('水黽',0),1200)}
  if(!near&&fs!=='none'){fs='none';cur&&(cur.hook=false);rod.visible=bob.visible=line.visible=false}
  FISH.forEach(f=>{if(!f.on){f.t-=dt;if(f.t<=0){f.on=true;f.g.visible=true;const a=Math.random()*6.28,d=Math.random()*(PR-2);f.x=PX+Math.cos(a)*d;f.z=PZ+Math.sin(a)*d}return}
   if(f.hook)return;const dx=f.tx-f.x,dz=f.tz-f.z,d=Math.hypot(dx,dz);if(d<.4){const a=Math.random()*6.28,r=Math.random()*(PR-1.4);f.tx=PX+Math.cos(a)*r;f.tz=PZ+Math.sin(a)*r}else{const v=(.5+f.sp.s)*dt;f.x+=dx/d*v;f.z+=dz/d*v;const want=Math.atan2(dx,dz),df=((want-f.ry+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;f.ry+=df*Math.min(1,dt*3)}
@@ -383,8 +402,11 @@ function updFish(dt,t,w){
  if(rod.visible){rod.rotation.x=-1.2+(fs==='bite'?Math.sin(t*25)*.05:0);if(line.visible){cam.updateMatrixWorld(true);rtip.getWorldPosition(_v);const a=lineG.attributes.position.array;a[0]=_v.x;a[1]=_v.y;a[2]=_v.z;a[3]=bob.position.x;a[4]=bob.position.y;a[5]=bob.position.z;lineG.attributes.position.needsUpdate=true}}}
 // ===== NPC 與對話、釣魚奇遇 =====
 const gid=id=>document.getElementById(id),angd=(a,b)=>((a-b+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-function oddCatch(k){const T={escape:['脫鉤！魚在最後一刻甩開了鉤子，濺起一片水花'],junk:['釣到一隻舊拖鞋…','釣到一團水草','釣到一片香蕉葉，大概是風吹下來的','釣到一截枯樹枝'],turtle:['釣到一隻小烏龜！輕輕放回池裡，牠慢慢游走了'],prawn:['釣到一隻小河蝦！有點小，放回去吧'],eel:['釣到一條鰻魚！滑溜溜的，差點抓不住']}[k];
- if(k==='eel'){const kg2=.3+Math.random()*.9;FL.n++;FL.by['鰻魚']=(FL.by['鰻魚']||0)+1;if(!FL.best||kg2>FL.best.kg)FL.best={n:'鰻魚',kg:kg2};dexAdd('鰻魚',kg2);qEv('fish')}else if(k!=='junk'){FL.odd[k]=(FL.odd[k]||0)+1;if(k==='turtle'||k==='prawn')dexAdd(k==='turtle'?'小烏龜':'小河蝦',0)}
+function oddCatch(k){const T={escape:['脫鉤！魚在最後一刻甩開了鉤子，濺起一片水花'],junk:['釣到一隻舊拖鞋…','釣到一團水草','釣到一片香蕉葉，大概是風吹下來的','釣到一截枯樹枝'],turtle:['釣到一隻小烏龜！輕輕放回池裡，牠慢慢游走了'],prawn:['釣到一隻小河蝦！有點小，放回去吧'],crab:['釣到一隻溪蟹！牠張著小螯警戒，先輕輕放回'],snail:['釣到一隻田螺！殼上帶著淡淡泥土痕跡'],frog:['釣到一隻青蛙！牠一跳就回到岸邊草叢'],appleSnail:['釣到一隻福壽螺！牠會快速繁殖，園區不會再放回池外'],dragonfly:['釣到一隻蜻蜓！牠振翅逃走了，只留下水面的漣漪'],eel:['釣到一條鰻魚！滑溜溜的，差點抓不住']}[k];
+ if(k==='eel'){const kg2=.3+Math.random()*.9;FL.n++;FL.by['鰻魚']=(FL.by['鰻魚']||0)+1;if(!FL.best||kg2>FL.best.kg)FL.best={n:'鰻魚',kg:kg2};dexAdd('鰻魚',kg2);qEv('fish')}else if(k!=='junk'&&k!=='escape'){
+  const names={turtle:'小烏龜',prawn:'小河蝦',crab:'溪蟹',snail:'田螺',frog:'青蛙',appleSnail:'福壽螺',dragonfly:'蜻蜓'};
+  const name=names[k];FL.n++;FL.odd[k]=(FL.odd[k]||0)+1;if(name)dexAdd(name,0)
+ }
  qEv('odd',k);say(T[Math.floor(Math.random()*T.length)],3800);ripple(fx,fz);plop();setStat()}
 function mkNPC(c){const g=new THREE.Group(),L=k=>new THREE.MeshLambertMaterial({color:k}),sk=L(0xe0b48c),S=new THREE.SphereGeometry(1,12,10),add=(p,geo,mat,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);p.add(o);return o};
  [-.09,.09].forEach(x=>add(g,new THREE.CylinderGeometry(.075,.07,.8,8),L(c.pants),x,.4,0));add(g,new THREE.CylinderGeometry(.2,.17,.62,10),L(c.shirt),0,1.1,0);
@@ -436,13 +458,29 @@ function updNPC(dt,t,w){NPCS.forEach(n=>{const dx=px-n.x,dz=pz-n.z,e=Math.hypot(
 const LSK='banana_orchard_v1',TLAB={morning:'清晨',noon:'白天',dusk:'黃昏',night:'夜晚'};let SV={};try{SV=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){SV={}}
 const DX=SV.DX||{},QS=Object.assign({coins:0,badges:[],perk:{},st:{}},SV.QS||{});['阿財伯','小雨','阿水伯'].forEach(nm=>{if(!QS.st[nm])QS.st[nm]={i:0,p:0,s:'idle'}});QS.bag=QS.bag||{};QS.stock=QS.stock||0;QS.stockKg=QS.stockKg||0;QS.sold=QS.sold||0;const PK=QS.perk;
 function saveG(){try{localStorage.setItem(LSK,JSON.stringify({DX,QS}))}catch(e){}}
-const DEXL=[{id:'吳郭魚',c:'#8d96a0',tip:'外來魚種，適應力強，亂放生會影響原生魚類。'},{id:'鯉魚',c:'#b08a45',tip:'常見的池塘大型魚，雜食，會在池底翻找食物。'},{id:'錦鯉',c:'#f0803a',tip:'由鯉魚培育出的觀賞品種，顏色鮮艷，是池裡的稀客。'},{id:'鰻魚',c:'#4a4f3a',tip:'多半在夜裡活動，白天喜歡躲在洞穴和水草間。'},{id:'小烏龜',c:'#5a7a3a',tip:'喜歡在池邊曬太陽，釣到請輕輕放回。'},{id:'小河蝦',c:'#d99a7a',tip:'通常棲息在水質較乾淨的水域。'}];
+const DEXL=[
+ {id:'吳郭魚',c:'#8d96a0',tip:'外來魚種，適應力強，亂放生會影響原生魚類。'},
+ {id:'鯉魚',c:'#b08a45',tip:'常見的池塘大型魚，雜食，會在池底翻找食物。'},
+ {id:'錦鯉',c:'#f0803a',tip:'由鯉魚培育出的觀賞品種，顏色鮮艷，是池裡的稀客。'},
+ {id:'鯽魚',c:'#8a744f',tip:'身型小巧的常見淡水魚，喜歡在水草和池底附近覓食。'},
+ {id:'草魚',c:'#71845b',tip:'大型草食性魚類，主要吃水草和較軟的水生植物。'},
+ {id:'臺灣鰱',c:'#727a70',tip:'大型淡水魚，喜歡游動覓食，需注意池塘中的生態平衡。'},
+ {id:'鰻魚',c:'#4a4f3a',tip:'多半在夜裡活動，白天喜歡躲在洞穴和水草間。'},
+ {id:'小烏龜',c:'#5a7a3a',tip:'喜歡在池邊曬太陽，釣到請輕輕放回。'},
+ {id:'小河蝦',c:'#d99a7a',tip:'通常棲息在水質較乾淨的水域。'},
+ {id:'溪蟹',c:'#74513a',tip:'靠近石縫或水岸活動，用螯夾取食，也是水邊生態的重要成員。'},
+ {id:'田螺',c:'#8a7350',tip:'攀附水草或池底取食，有螺厣可以在乾燥時把殼口封起。'},
+ {id:'青蛙',c:'#6f8b55',tip:'在池邊和濕地捕捉昆蟲，幼體以蝌蚪在水中生活。'},
+ {id:'福壽螺',c:'#d3a56b',tip:'大型外來淡水螺，食量大且繁殖快，不應放入野外或其他池塘。'},
+ {id:'蜻蜓',c:'#5e8fb8',tip:'成蟲常停在池邊捕捉蚊蟲，幼蟲也會在水中生活。'},
+ {id:'水黽',c:'#6a6e55',tip:'利用表面張力在水面滑行，常成群停留在平靜水域。'}
+];
 function dexAdd(id,kg){let nw=false;if(!DX[id]){DX[id]={n:0,best:0,when:TLAB[tk]+'・'+CN[wk]};nw=true}const d=DX[id];d.n++;d.best=Math.max(d.best,kg);if(nw)setTimeout(()=>say(`📖 新發現！「${id}」已收入圖鑑（${Object.keys(DX).length}/${DEXL.length}）`,4500),1800);qEv('dexn');saveG();if(gid('jr').style.display==='flex')renderJr()}
 const QDEF={'阿財伯':[{d:'採收 3 串成熟的香蕉',t:'harvest',n:3,c:30},{d:'再採收 6 串成熟的香蕉',t:'harvest',n:6,c:50,perk:'basket',pt:'採收籃（每串多收約兩成）'},{d:'採收 10 串成熟的香蕉',t:'harvest',n:10,c:80,badge:'蕉農達人'}],
  '小雨':[{d:'去點一下入口附近的自動相機看看',t:'camview',n:1,c:20},{d:'讓自動相機再拍到石虎 2 次',t:'cam',n:2,c:40,perk:'cam',pt:'相機升級（偵測範圍變大）'},{d:'圖鑑收集滿 3 種水中生物',t:'dexn',n:3,c:60,badge:'生態小幫手'}],
  '阿水伯':[{d:'在池塘釣到 2 條魚',t:'fish',n:2,c:30},{d:'釣到 2 件不是魚的東西（雜物、烏龜或河蝦）',t:'odd',n:2,c:40,perk:'rod',pt:'好釣竿（魚比較快上鉤）'},{d:'圖鑑收集滿 4 種水中生物',t:'dexn',n:4,c:100,badge:'池塘達人'}]};
 function qEv(t,arg){let ch=false;NPCS.forEach(n=>{const s=QS.st[n.name],q=QDEF[n.name][s.i];if(!q||s.s!=='active')return;
-  if(q.t==='dexn')s.p=Object.keys(DX).length;else if(q.t==='colorn')s.p=new Set((QS.wovens||[]).map(x=>x.c)).size;else if(q.t!==t)return;else if(t==='odd'){if(!['junk','turtle','prawn'].includes(arg))return;s.p++}else s.p++;
+  if(q.t==='dexn')s.p=Object.keys(DX).length;else if(q.t==='colorn')s.p=new Set((QS.wovens||[]).map(x=>x.c)).size;else if(q.t!==t)return;else if(t==='odd'){if(!['junk','turtle','prawn','crab','snail','frog','appleSnail','dragonfly'].includes(arg))return;s.p++}else s.p++;
   ch=true;if(s.p>=q.n){s.p=q.n;s.s='ready';say(`任務完成：${q.d}！回去找${n.name}領獎勵`,4500)}});if(ch)saveG()}
 function qLabel(n){const s=QS.st[n.name],q=QDEF[n.name][s.i];return !q?'📜 任務已全部完成':s.s==='idle'?'📜 接任務':s.s==='active'?`📜 任務進度 ${s.p}/${q.n}`:'🎁 領取獎勵'}
 function questBtn(n,b){const s=QS.st[n.name],q=QDEF[n.name][s.i];
