@@ -29,14 +29,20 @@ if (stepper) {
   var prev = stepper.querySelector('[data-step="prev"]');
   var next = stepper.querySelector('[data-step="next"]');
   var current = 0;
+  var firstRow = document.createElement('div');
+  var secondRow = document.createElement('div');
+  firstRow.className = 'stepper-dots-row';
+  secondRow.className = 'stepper-dots-row';
   panels.forEach(function (panel, i) {
     var b = document.createElement('button');
     b.type = 'button';
     b.textContent = i + 1;
     b.setAttribute('aria-label', '第 ' + (i + 1) + ' 步：' + panel.querySelector('h3').textContent);
     b.addEventListener('click', function () { go(i); });
-    dotsBox.appendChild(b);
+    (i < 13 ? firstRow : secondRow).appendChild(b);
   });
+  dotsBox.appendChild(firstRow);
+  dotsBox.appendChild(secondRow);
   function go(i) {
     current = i;
     panels.forEach(function (p, j) { p.hidden = j !== i; });
