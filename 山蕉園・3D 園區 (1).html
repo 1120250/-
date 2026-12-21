@@ -48,17 +48,17 @@ button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
 .fruit-conveyor{height:150px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(224,176,46,.13));touch-action:manipulation}.fruit-conveyor:after{content:"";position:absolute;left:0;right:0;bottom:22px;border-bottom:3px dashed rgba(255,255,255,.3);pointer-events:none}.fruit-token{position:absolute;top:50%;z-index:1;transform:translate(-50%,-50%);width:54px;height:62px;padding:5px;border:0;background:transparent;backdrop-filter:none}.fruit-piece{display:inline-block;width:11px;height:34px;margin:0 -1px;border:4px solid var(--fruit-color);border-top-color:transparent;border-radius:0 0 15px 15px;transform:rotate(-15deg)}.fruit-piece:nth-child(2){height:39px;transform:rotate(-3deg)}.fruit-piece:nth-child(3){transform:rotate(12deg)}
 @media(max-width:460px){.mini-clue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.farm-meter{grid-template-columns:72px 1fr auto;gap:5px}.fruit-conveyor{height:128px}}
 </style></head><body>
-<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
+<div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。<br>遊戲入口就在園區裡：對準蕉織工坊織機、石虎自動相機、友善耕作告示或採收挑戰牌，點擊或按 E 開始。</p><button id="go">進入園區</button></div></div>
 <div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
 <div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button data-tab="craft">織品</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
-<div id="miniGame" role="dialog" aria-modal="true" aria-labelledby="miniTitle"><div id="miniCard"><div id="miniHead"><div><h2 id="miniTitle">園區小遊戲</h2><p id="miniCoins"></p></div><button id="miniClose" aria-label="關閉小遊戲">✕</button></div><div id="miniBody"><div id="miniMenu" class="mini-menu"></div><div id="miniPlay" hidden></div></div></div></div>
+<div id="miniGame" role="dialog" aria-modal="true" aria-labelledby="miniTitle"><div id="miniCard"><div id="miniHead"><div><h2 id="miniTitle">園區活動</h2><p id="miniCoins"></p></div><button id="miniClose" aria-label="返回園區">✕</button></div><div id="miniBody"><div id="miniPlay"></div></div></div></div>
 <div class="ui" id="bar">
 <div class="pnl">
 <div class="g" id="wxb"><button data-w="real" class="on">實測</button><button data-w="clear">晴</button><button data-w="cloudy">陰</button><button data-w="rain">雨</button><button data-w="fog">霧</button></div>
 <div class="g" id="tmb"><button data-t="auto" class="on">真實時間</button><button data-t="morning">晨</button><button data-t="noon">午</button><button data-t="dusk">昏</button><button data-t="night">夜</button></div>
 <div class="g"><button id="spd">生長 ×1</button><button id="snd">聲音 開</button><button id="qual">畫質 高</button></div>
 </div>
-<div class="g"><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button><button id="pick">採</button><button id="jbtn">冊</button><button id="miniBtn">遊戲</button><button id="fishb" style="display:none">釣</button></div>
+<div class="g"><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button><button id="pick">採</button><button id="jbtn">冊</button><button id="fishb" style="display:none">釣</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -307,14 +307,14 @@ scene.add(flw);
 // 互動：告示牌與設施
 let aimInfo=null,camHits=0,camCool=0;const INFO=[];
 function addInfo(n,x,z,dy,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({visible:false}));o.position.set(x,H(x,z)+dy,z);scene.add(o);INFO.push({o,n,m})}
-addInfo('友善耕作告示牌',-2.6,27,1.6,2.6,1.4,.4,'友善耕作：少用除草劑與滅鼠藥，讓小型獵物與石虎都能安全覓食，避免毒物累積在食物鏈裡。');
+addInfo('友善耕作告示牌',-2.6,27,1.6,2.6,1.4,.4,()=>{launchMiniGame('farm');return '開啟友善蕉園地塊配置挑戰。'});
 addInfo('山泉水源',2,-68,.8,3,1.8,2,'山泉水從岩縫湧出，沿溪流往下，園區再以竹管與蓄水桶引水灌溉。');
 addInfo('引水蓄水桶',6,28,.8,1.3,1.8,1.3,'山泉水經竹管進桶，再由滴灌管沿蕉行送到植株根部，省水，也不容易沖刷坡地。');
 const NOTE=m=>m<.18?'蕉花下垂，之後會斷蕾並套袋':m<.4?'果指向上彎，已套袋防蟲鳥與擦傷':m<.7?'果實持續飽滿，還需要一些時間':'稜角漸圓、顏色開始轉黃，快好了';
 addInfo('工寮・成長日誌',-9,24,1.2,3.6,2.4,3,()=>{const c=[0,0,0,0,0];plants.forEach(p=>{if(p.b.has){const m=p.b.m;c[m<.18?0:m<.4?1:m<.7?2:m<.85?3:4]++}});return `成長日誌｜開花${c[0]}・幼果${c[1]}・膨大${c[2]}・將熟${c[3]}・可採${c[4]}｜已採${cnt}串，約${kg.toFixed(0)}公斤`});
 var led;{const g=new THREE.Group(),x=-2.4,z=-6;g.position.set(x,H(x,z),z);const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.2,6),new THREE.MeshLambertMaterial({color:0x5a3b22}));post.position.y=.6;const bx=new THREE.Mesh(new THREE.BoxGeometry(.22,.16,.12),new THREE.MeshLambertMaterial({color:0x2c3a2a}));bx.position.y=1.2;
  led=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),new THREE.MeshBasicMaterial({color:0xff2222}));led.position.set(.11,1.24,.03);g.add(post,bx,led);scene.add(g);
- addInfo('石虎自動相機',x,z,1.2,.5,.5,.5,()=>{qEv('camview');return `友善監測用的自動相機，累計偵測到石虎 ${camHits} 次。`})}
+ addInfo('石虎夜巡・自動相機',x,z,1.2,.5,.5,.5,()=>{qEv('camview');launchMiniGame('track');return `夜巡調查已啟動；園區相機累計偵測到石虎 ${camHits} 次。`})}
 // 生態：蝴蝶、螢火蟲、白鷺
 const BF=[],wingG=new THREE.PlaneGeometry(.12,.1);wingG.translate(.06,0,0);wingG.rotateX(-Math.PI/2);
 for(let i=0;i<12;i++){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color:[0xf7d84a,0xffffff,0xf09a3a,0x7ab8f0][i%4],side:THREE.DoubleSide}),a=new THREE.Mesh(wingG,mt),b=new THREE.Mesh(wingG,mt);b.scale.x=-1;g.add(a,b);const f=FP[Math.floor(R()*FP.length)];g.position.set(f[0],H(f[0],f[1])+.8,f[1]);scene.add(g);BF.push({g,a,b,tx:f[0],tz:f[1],ph:R()*6,t:R()*5})}
@@ -333,7 +333,7 @@ const mmc=document.getElementById('mm'),mx=mmc.getContext('2d');let mmT=0;
 function drawMap(){const W=72,Hh=140,X=x=>(x+30)/60*W,Z=z=>(z+78)/120*Hh;mx.clearRect(0,0,W,Hh);mx.fillStyle='rgba(20,40,25,.55)';mx.fillRect(0,0,W,Hh);mx.strokeStyle='#e8d9b0';mx.lineWidth=1;mx.strokeRect(1,1,W-2,Hh-2);
  mx.strokeStyle='#6ac6e8';mx.beginPath();for(let z=-67;z<=38;z+=3){z===-67?mx.moveTo(X(SX(z)),Z(z)):mx.lineTo(X(SX(z)),Z(z))}mx.stroke();
  plants.forEach(p=>{const b=p.b,r=b.has&&b.m>=.85;mx.fillStyle=!b.has?'#355':r?'#f0d020':'#5aa03a';mx.fillRect(X(p.x)-1,Z(p.z)-1,r?3:2,r?3:2)});
- mx.fillStyle='#ff8a2a';cats.forEach(c=>{mx.beginPath();mx.arc(X(c.x),Z(c.z),2.5,0,6.3);mx.fill()});
+ mx.fillStyle='#ff8a2a';cats.forEach(c=>{mx.beginPath();mx.arc(X(c.x),Z(c.z),2.5,0,6.3);mx.fill()});if(sceneChallenge?.id==='track')TRACK_SPOTS.forEach(([x,z],i)=>{if(sceneChallenge.found.has(i))return;mx.fillStyle='#f0cf3a';mx.beginPath();mx.arc(X(x),Z(z),3,0,6.3);mx.fill()});
  mx.save();mx.translate(X(px),Z(pz));mx.rotate(-yaw);mx.fillStyle='#fff';mx.beginPath();mx.moveTo(0,-5);mx.lineTo(3.5,4);mx.lineTo(-3.5,4);mx.closePath();mx.fill();mx.restore()}
 function updEco(dt,t,w){
  aimInfo=null;if(!aim&&document.getElementById('ov').style.display==='none'){rc.setFromCamera({x:0,y:0},cam);const h=rc.intersectObjects(INFO.map(i=>i.o),false);if(h.length)aimInfo=INFO.find(i=>i.o===h[0].object)}
@@ -396,7 +396,7 @@ rtip.position.y=1.5;rod.add(rtip);rod.position.set(.24,-.32,-.3);rod.rotation.se
 const lineG=new THREE.BufferGeometry();lineG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const line=new THREE.Line(lineG,new THREE.LineBasicMaterial({color:0xeeeeee,transparent:true,opacity:.7}));line.frustumCulled=false;line.visible=false;scene.add(line);
 const bob=new THREE.Group();{const a=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshLambertMaterial({color:0xe03030})),b=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),new THREE.MeshLambertMaterial({color:0xffffff}));b.position.y=.045;bob.add(a,b)}bob.visible=false;scene.add(bob);
 let fs='none',ft=0,fwait=0,fbite=0,fx=0,fz=0,cur=null,fHint=0,striderSeen=false;const fFrom=V3(0,0,0),FL={n:0,by:{},best:null,odd:{}};
-function setStat(){stat.textContent=`已採 ${cnt} 串・約 ${kg.toFixed(0)} 公斤`+(FL.n?`｜釣獲 ${FL.n} 尾`:'')+(QS.coins?`｜蕉幣 ${QS.coins}`:'')+(QS.stem?`｜假莖 ${QS.stem}`:'')+(ORD.length?`｜訂單 ${ORD.length}`:'')}
+function setStat(){stat.textContent=`已採 ${cnt} 串・約 ${kg.toFixed(0)} 公斤`+(FL.n?`｜釣獲 ${FL.n} 尾`:'')+(QS.coins?`｜蕉幣 ${QS.coins}`:'')+(QS.stem?`｜假莖 ${QS.stem}`:'')+(ORD.length?`｜訂單 ${ORD.length}`:'')+(sceneChallenge?.id==='track'?`｜夜巡足跡 ${sceneChallenge.found.size}/2・${sceneChallenge.seconds}s`:sceneChallenge?.id==='ripe'?`｜採收 ${sceneChallenge.progress}/${sceneChallenge.target}・${sceneChallenge.seconds}s`:'')}
 const nearPond=()=>Math.hypot(px-PX,pz-PZ)<PR+5,plop=()=>{if(AC&&!muted)tone(520,160,AC.currentTime,.14,.12,0)};
 addInfo('池塘・魚獲紀錄',PX-PR-1.2,PZ-1.1,1.2,1,1.2,1,()=>`池塘魚獲｜吳郭魚${FL.by['吳郭魚']||0}・鯉魚${FL.by['鯉魚']||0}・錦鯉${FL.by['錦鯉']||0}・鯽魚${FL.by['鯽魚']||0}・草魚${FL.by['草魚']||0}・臺灣鰱${FL.by['臺灣鰱']||0}・鰻魚${FL.by['鰻魚']||0}｜池邊生物：小烏龜${FL.odd.turtle||0}、小河蝦${FL.odd.prawn||0}、溪蟹${FL.odd.crab||0}、田螺${FL.odd.snail||0}、青蛙${FL.odd.frog||0}、福壽螺${FL.odd.appleSnail||0}、蜻蜓${FL.odd.dragonfly||0}、脫鉤${FL.odd.escape||0}｜共${FL.n}項，最大：${FL.best?FL.best.n+' '+FL.best.kg.toFixed(1)+' 公斤':'尚無'}`);
 function fishAct(){if(document.getElementById('ov').style.display!=='none')return;if(!nearPond())return say('到池塘邊或棧橋才能釣魚');
@@ -488,23 +488,21 @@ const MINI_DEFS={
  farm:{title:'蕉園資源配置',desc:'調整棲地、溪岸與作物比例，完成三個地塊。',badge:'友善耕作者'},
  ripe:{title:'蕉串快手',desc:'在運送帶上採收成熟蕉串，避開青蕉。',badge:'蕉熟判斷達人'}
 };
-const miniPanel=document.getElementById('miniGame'),miniMenu=document.getElementById('miniMenu'),miniPlay=document.getElementById('miniPlay'),miniTitle=document.getElementById('miniTitle'),miniCoins=document.getElementById('miniCoins');
-let miniCurrent='',miniTimer=null;
+const miniPanel=document.getElementById('miniGame'),miniPlay=document.getElementById('miniPlay'),miniTitle=document.getElementById('miniTitle'),miniCoins=document.getElementById('miniCoins');
+let miniCurrent='',miniTimer=null,sceneChallenge=null;const TRACK_MARKS=[];
 function clearMiniTimer(){if(miniTimer!==null){clearInterval(miniTimer);miniTimer=null}}
 function miniButton(text,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function miniActions(parent,items){const row=document.createElement('div');row.className='mini-actions';items.forEach(([text,fn])=>row.appendChild(miniButton(text,fn)));parent.appendChild(row)}
-function miniBack(parent){miniActions(parent,[['回遊戲列表',renderMiniMenu]])}
-function renderMiniMenu(){clearMiniTimer();miniTitle.textContent='園區小遊戲';miniCoins.textContent=`蕉幣 ${QS.coins}｜每款首次完成可得 15 蕉幣與徽章`;miniMenu.hidden=false;miniPlay.hidden=true;miniPlay.replaceChildren();miniMenu.replaceChildren();
- Object.entries(MINI_DEFS).forEach(([id,g])=>{const b=document.createElement('button');b.type='button';b.className='mini-game-card';const title=document.createElement('b'),desc=document.createElement('span'),status=document.createElement('span');title.textContent=g.title;desc.textContent=g.desc;status.textContent=QS.miniGames[id]?'已完成・可再玩':'首次完成可獲獎勵';b.append(title,desc,status);b.onclick=()=>renderMiniGame(id);miniMenu.appendChild(b)})}
-function openMini(){Object.keys(keys).forEach(k=>keys[k]=0);miniPanel.style.display='flex';renderMiniMenu()}
+function miniBack(parent){miniActions(parent,[['回到園區',closeMini]])}
+function launchMiniGame(id){if(!MINI_DEFS[id])return;if(sceneChallenge)finishSceneChallenge(false);Object.keys(keys).forEach(k=>keys[k]=0);miniPanel.style.display='flex';miniTitle.textContent=MINI_DEFS[id].title;miniCoins.textContent=`蕉幣 ${QS.coins}｜首次完成可獲 15 蕉幣與徽章`;renderMiniGame(id)}
 function closeMini(){clearMiniTimer();miniPanel.style.display='none'}
 function miniText(parent,text,cls='mini-copy'){const p=document.createElement('p');p.className=cls;p.textContent=text;parent.appendChild(p);return p}
-function miniWin(id){clearMiniTimer();const g=MINI_DEFS[id],result=document.createElement('div');result.className='mini-feedback';result.setAttribute('role','status');
+function miniWin(id){clearMiniTimer();const g=MINI_DEFS[id],result=document.createElement('div');miniPanel.style.display='flex';miniTitle.textContent=g.title;miniPlay.replaceChildren();result.className='mini-feedback';result.setAttribute('role','status');
  if(!QS.miniGames[id]){QS.miniGames[id]=1;QS.coins+=15;if(!QS.badges.includes(g.badge))QS.badges.push(g.badge);result.textContent=`完成！獲得 15 蕉幣與「${g.badge}」徽章。`}
  else result.textContent=`完成！「${g.badge}」已收藏，本次不重複發放獎勵。`;
  miniPlay.appendChild(result);miniCoins.textContent=`蕉幣 ${QS.coins}｜每款遊戲首次完成可領獎勵`;saveG();setStat();if(document.getElementById('jr').style.display==='flex')renderJr();
- miniActions(miniPlay,[['再玩一次',()=>renderMiniGame(id)],['回遊戲列表',renderMiniMenu]])}
-function miniRetry(parent,fn){miniActions(parent,[['再試一次',fn],['回遊戲列表',renderMiniMenu]])}
+ miniActions(miniPlay,[['再玩一次',()=>launchMiniGame(id)],['回到園區',closeMini]])}
+function miniRetry(parent,fn){miniActions(parent,[['再試一次',fn],['回到園區',closeMini]])}
 function miniShuffle(list){const result=list.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
 const FIBER_ROUTES=[[0,1,4,7],[6,3,4,5,2],[0,4,2,5,8]],LOOM_LABELS=['左上','中上','右上','左中','中央','右中','左下','中下','右下'];let fiberState;
 function startFiber(){fiberState={round:0,path:[],dragging:false};renderFiber()}
@@ -518,13 +516,14 @@ function renderFiber(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEF
  canvas.addEventListener('pointerdown',e=>{if(nearest(e)!==route[0]){status.textContent='先從綠色起點開始。';return}fiberState.path=[route[0]];fiberState.dragging=true;canvas.setPointerCapture(e.pointerId);draw()});
  canvas.addEventListener('pointermove',e=>{if(!fiberState.dragging)return;const n=nearest(e),next=route[fiberState.path.length];if(n===next){fiberState.path.push(n);draw()}else if(n>=0&&n!==fiberState.path[fiberState.path.length-1])status.textContent='沿著提示路徑移動，保持按住拖曳。'});
  canvas.addEventListener('pointerup',()=>{if(fiberState.dragging)complete()});canvas.addEventListener('pointercancel',()=>{if(fiberState.dragging)complete()});draw()}
-const TRACK_DECOYS=['蕉葉雨滴','溪邊石塊','香蕉果串','葉面露水','田邊小花','風吹草叢','落在地上的枯葉','遠處白鷺','一截枯枝','泥地水窪'];let trackState;
-function startTrack(){clearMiniTimer();trackState={seconds:24,found:0,cards:miniShuffle([{clue:true,label:'相機影像'},{clue:true,label:'動物足印'},...TRACK_DECOYS.map(label=>({clue:false,label}))] )};renderTrack()}
-function renderTrack(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.track.title;miniBack(miniPlay);miniText(miniPlay,'限時 24 秒，找出相機影像與動物足印。點到其他物件會扣 2 秒。');
- const status=miniText(miniPlay,'找到 0/2 項線索','mini-feedback');status.setAttribute('aria-live','polite');const timer=miniText(miniPlay,'剩餘 24 秒','mini-copy'),grid=document.createElement('div');grid.className='mini-clue-grid';miniPlay.appendChild(grid);
- const finish=won=>{clearMiniTimer();if(won)miniWin('track');else{status.textContent='時間到，線索還沒找齊。';miniRetry(miniPlay,startTrack)}};
- trackState.cards.forEach(card=>{const b=miniButton('翻找',()=>{if(b.disabled)return;b.disabled=true;b.textContent=card.label;if(card.clue){trackState.found++;b.classList.add('found');status.textContent=`找到 ${trackState.found}/2 項線索`;if(trackState.found===2)finish(true)}else{trackState.seconds=Math.max(0,trackState.seconds-2);b.classList.add('miss');status.textContent='這不是石虎線索，時間 -2 秒';if(trackState.seconds<=0)finish(false)}},'mini-choice mini-clue track-tile');grid.appendChild(b)});
- miniTimer=setInterval(()=>{trackState.seconds--;timer.textContent=`剩餘 ${trackState.seconds} 秒`;if(trackState.seconds<=0)finish(false)},1000)}
+const TRACK_SPOTS=[[-1.5,8],[-1.5,-22],[-1.5,-52]];
+TRACK_SPOTS.forEach(([x,z],i)=>{const paw=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:0x75634d}),pad=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat);pad.scale.set(.18,.025,.2);pad.position.set(0,.025,0);paw.add(pad);
+ [-1,0,1].forEach((n,j)=>{const toe=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),mat);toe.scale.set(.065,.022,.075);toe.position.set(n*.13,.02,.22+(j===1?.035:0));paw.add(toe)});paw.position.set(x,H(x,z)+.02,z);paw.rotation.y=i*.7;scene.add(paw);addInfo(`石虎足跡線索 ${i+1}`,x,z,.18,1.2,.35,1,()=>recordSceneClue(i));TRACK_MARKS.push({group:paw,info:INFO[INFO.length-1]})});
+function startTrack(){clearMiniTimer();miniPanel.style.display='none';TRACK_MARKS.forEach(m=>{m.group.visible=true;m.info.o.visible=true});sceneChallenge={id:'track',seconds:120,found:new Set()};setStat();say('夜巡開始：沿著小地圖金點尋找兩處足印，走近後對準並點擊。',5500);
+ miniTimer=setInterval(()=>{if(!sceneChallenge||sceneChallenge.id!=='track')return;sceneChallenge.seconds--;setStat();if(sceneChallenge.seconds<=0)finishSceneChallenge(false)},1000)}
+function recordSceneClue(index){if(!sceneChallenge||sceneChallenge.id!=='track')return'看來是石虎活動線索，從入口自動相機開始夜巡調查吧。';const mark=TRACK_MARKS[index];if(!mark||sceneChallenge.found.has(index))return'這處線索已記錄。';sceneChallenge.found.add(index);mark.group.visible=false;mark.info.o.visible=false;setStat();if(sceneChallenge.found.size>=2){finishSceneChallenge(true);return'兩處足印都記錄好了，夜巡完成！'}return'發現一處足印，沿著小地圖金點繼續找下一處。'}
+function finishSceneChallenge(won){if(!sceneChallenge)return;const id=sceneChallenge.id;sceneChallenge=null;clearMiniTimer();if(id==='track'&&!won)TRACK_MARKS.forEach(m=>{m.group.visible=true;m.info.o.visible=true});setStat();if(won)miniWin(id);else say(id==='track'?'夜巡時間到，足印線索已重新留在園區。':'採收時間到，下次再來挑戰成熟蕉串。',4500)}
+function recordSceneHarvest(){if(!sceneChallenge||sceneChallenge.id!=='ripe')return;sceneChallenge.progress++;setStat();if(sceneChallenge.progress>=sceneChallenge.target)finishSceneChallenge(true)}
 const FARM_LEVELS=[{cover:22,buffer:16,crop:50},{cover:27,buffer:18,crop:45},{cover:32,buffer:20,crop:45}];let farmState;
 function startFarm(){farmState={round:0,cover:12,buffer:8};renderFarm()}
 function renderFarm(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.farm.title;miniBack(miniPlay);const target=FARM_LEVELS[farmState.round];miniText(miniPlay,`地塊 ${farmState.round+1}/3｜100 點為遊戲示意配置，不代表實際田區比例；調整配置並保留至少 ${target.crop} 點作物區。`);
@@ -533,14 +532,10 @@ function renderFarm(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS
  const update=()=>{let crop=100-farmState.cover-farmState.buffer,rows=[['林緣植被',farmState.cover,target.cover],['溪岸緩衝',farmState.buffer,target.buffer],['作物區',crop,target.crop]];meters.replaceChildren();rows.forEach(([label,value,goal])=>{const row=document.createElement('div');row.className='farm-meter';const name=document.createElement('span'),bar=document.createElement('div'),fill=document.createElement('span'),out=document.createElement('output');name.textContent=label;bar.className='mini-meter';fill.style.width=`${Math.max(0,Math.min(100,value))}%`;fill.style.background=value>=goal?'#8fbd67':'#e0b02e';bar.appendChild(fill);out.textContent=`${value} / ${goal}+`;row.append(name,bar,out);meters.appendChild(row)});
   const maxBuffer=Math.max(0,60-farmState.cover);buffer.input.max=String(maxBuffer);if(farmState.buffer>maxBuffer){farmState.buffer=maxBuffer;buffer.input.value=String(maxBuffer);buffer.value.textContent=`${maxBuffer} 點`}crop=100-farmState.cover-farmState.buffer;cover.value.textContent=`${farmState.cover} 點`;buffer.value.textContent=`${farmState.buffer} 點`;status.textContent=`作物區 ${crop} 點｜三項都達到各自目標即可過關。`};
  cover.input.oninput=()=>{farmState.cover=Number(cover.input.value);update()};buffer.input.oninput=()=>{farmState.buffer=Number(buffer.input.value);update()};update();miniActions(miniPlay,[['確認這塊地',()=>{const crop=100-farmState.cover-farmState.buffer;if(farmState.cover>=target.cover&&farmState.buffer>=target.buffer&&crop>=target.crop){farmState.round++;if(farmState.round===FARM_LEVELS.length)miniWin('farm');else renderFarm()}else status.textContent=`還差一些：林緣至少 ${target.cover} 點、溪岸至少 ${target.buffer} 點、作物至少 ${target.crop} 點。繼續調整滑桿。`} ]])}
-let ripeState;
-function startRipe(){clearMiniTimer();ripeState={seconds:22,elapsed:0,score:0,items:[],done:false};renderRipe()}
-function renderRipe(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.ripe.title;miniBack(miniPlay);miniText(miniPlay,'點金黃色成熟蕉串採收，青綠蕉不要採；採滿 6 串即可過關。');const status=miniText(miniPlay,'成熟蕉串 0/6｜時間 22 秒','mini-feedback');status.setAttribute('aria-live','polite');const belt=document.createElement('div');belt.className='fruit-conveyor';miniPlay.appendChild(belt);
- const finish=won=>{if(ripeState.done)return;ripeState.done=true;clearMiniTimer();if(won)miniWin('ripe');else{miniText(miniPlay,`時間到，這次採到 ${ripeState.score}/6 串。`,'mini-feedback');miniRetry(miniPlay,startRipe)}};
- const spawn=()=>{const ripe=Math.random()<.44,b=document.createElement('button'),color=ripe?'#f0cf3a':'#5f9a35',item={x:-4,el:b,ripe};b.type='button';b.className='fruit-token';b.setAttribute('aria-label','香蕉串');b.style.left='-4%';b.style.top=`${38+Math.random()*26}%`;for(let i=0;i<3;i++){const fruit=document.createElement('span');fruit.className='fruit-piece';fruit.style.setProperty('--fruit-color',color);b.appendChild(fruit)}b.onclick=()=>{if(ripeState.done)return;if(ripe){ripeState.score++;status.textContent=`採收成功 ${ripeState.score}/6｜剩餘 ${Math.ceil(ripeState.seconds)} 秒`}else{ripeState.seconds=Math.max(0,ripeState.seconds-2);status.textContent=`青蕉還沒熟，時間 -2 秒｜剩餘 ${Math.ceil(ripeState.seconds)} 秒`}b.remove();ripeState.items=ripeState.items.filter(x=>x!==item);if(ripeState.score>=6)finish(true);else if(ripeState.seconds<=0)finish(false)};ripeState.items.push(item);belt.appendChild(b)};
- miniTimer=setInterval(()=>{ripeState.elapsed+=.1;ripeState.seconds=Math.max(0,ripeState.seconds-.1);if(Math.round(ripeState.elapsed*10)%7===0)spawn();const speed=2.2+ripeState.score*.08;ripeState.items.forEach(item=>{item.x+=speed;item.el.style.left=`${item.x}%`;if(item.x>108){item.el.remove();ripeState.items=ripeState.items.filter(x=>x!==item)}});if(Math.floor(ripeState.seconds)!==Math.floor(ripeState.seconds+.1))status.textContent=`成熟蕉串 ${ripeState.score}/6｜時間 ${Math.ceil(ripeState.seconds)} 秒`;if(ripeState.seconds<=0)finish(false)},100)}
-function renderMiniGame(id){clearMiniTimer();miniCurrent=id;miniMenu.hidden=true;miniPlay.hidden=false;miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS[id].title;if(id==='fiber')startFiber();else if(id==='track')startTrack();else if(id==='farm')startFarm();else startRipe()}
-document.getElementById('miniBtn').onclick=openMini;document.getElementById('miniClose').onclick=closeMini;miniPanel.addEventListener('click',e=>{if(e.target===miniPanel)closeMini()});
+function startRipe(){clearMiniTimer();miniPanel.style.display='none';sceneChallenge={id:'ripe',seconds:60,progress:0,target:5};setStat();say('採收挑戰開始：在 60 秒內親自採下 5 串成熟香蕉，對準蕉串點擊或按 E。',5500);
+ miniTimer=setInterval(()=>{if(!sceneChallenge||sceneChallenge.id!=='ripe')return;sceneChallenge.seconds--;setStat();if(sceneChallenge.seconds<=0)finishSceneChallenge(false)},1000)}
+function renderMiniGame(id){clearMiniTimer();miniCurrent=id;miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS[id].title;if(id==='fiber')startFiber();else if(id==='track')startTrack();else if(id==='farm')startFarm();else startRipe()}
+document.getElementById('miniClose').onclick=closeMini;miniPanel.addEventListener('click',e=>{if(e.target===miniPanel)closeMini()});
 const DEXL=[
  {id:'吳郭魚',c:'#8d96a0',tip:'外來魚種，適應力強，亂放生會影響原生魚類。'},
  {id:'鯉魚',c:'#b08a45',tip:'常見的池塘大型魚，雜食，會在池底翻找食物。'},
@@ -755,9 +750,10 @@ const WS=[0,1,2,3,4,5].map(i=>{const o=TXT(96,128),m=new THREE.Mesh(new THREE.Pl
 function refreshWall(){WS.forEach((s,i)=>{const w=QS.wovens[i];s.m.visible=!!w;if(w){drawTx(s.o,12,12,CL[w.c],w.l,w.p||'plain');s.m.scale.set(w.l==='table'?.75:1,w.l==='table'?1.2:1,1)}})}refreshWall();
 yb(1,.9,.7,mWood,7,.45,.6,1);
 // 解說牌、儀式桌
-{const c=document.createElement('canvas');c.width=512;c.height=300;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,300);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,290);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 54px '+FONT;g.fillText('蕉織工坊',256,80);g.font='28px '+FONT;['用香蕉假莖的外層葉鞘取纖維','經刮除、晾曬、分絲接線','染色、整經，再織成布'].forEach((l,i)=>g.fillText(l,256,140+i*42));g.font='20px '+FONT;g.fillText('點我看工序資料來源說明',256,282);
+{const c=document.createElement('canvas');c.width=512;c.height=300;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,300);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,290);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 54px '+FONT;g.fillText('蕉織工坊',256,80);g.font='28px '+FONT;['用香蕉假莖的外層葉鞘取纖維','經刮除、晾曬、分絲接線','染色、整經，再織成布'].forEach((l,i)=>g.fillText(l,256,140+i*42));g.font='20px '+FONT;g.fillText('點我啟動織機穿線',256,282);
  const p=yPos(-7.3,3.1),bd=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.05),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}));bd.position.set(p[0],YLV+1.5,p[1]);scene.add(bd);[-.8,.8].forEach(o=>yb(.1,1.9,.1,mWood,-7.3+o,.95,3.05));
- addInfo('蕉織工坊・資料說明',p[0],p[1],1.3,2,1.3,.4,()=>'本工坊的工序參考你提供的圖文截圖（其中影片標題寫著「噶瑪蘭族【LalaBan新社香蕉絲工坊】傳統與文創」）。遊戲內是簡化的版本，實際做法請以原始資料與工坊為準。')}
+ addInfo('蕉織工坊・織機挑戰',p[0],p[1],1.3,2,1.3,.4,()=>{launchMiniGame('fiber');return '在織機前開始穿線挑戰。'})}
+{const x=10,z=18,c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.fillStyle='#d9bf8f';g.fillRect(0,0,512,256);g.strokeStyle='#6b4a2a';g.lineWidth=10;g.strokeRect(5,5,502,246);g.fillStyle='#2c4a2a';g.textAlign='center';g.font='bold 48px '+FONT;g.fillText('成熟蕉串',256,95);g.font='28px '+FONT;g.fillText('採收挑戰・點我開始',256,166);const tex=new THREE.CanvasTexture(c),board=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.95),new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide}));board.position.set(x,H(x,z)+1.55,z);scene.add(board);[-.72,.72].forEach(dx=>yb(.1,1.8,.1,mWood,x+dx,.9,z));addInfo('成熟蕉串採收挑戰牌',x,z,1.45,2,1.6,.4,()=>{launchMiniGame('ripe');return '採收挑戰開始，走進蕉園採下成熟蕉串。'})}
 yb(.9,.65,.6,mWood,-7.4,.33,-.4,1);yb(.7,.01,.45,ML(0xa84a3a),-7.4,.66,-.4);[-.15,.15].forEach(x=>yc(new THREE.SphereGeometry(.09,8,6),ML(0xe3c43a),-7.4+x,.76,-.4));
 {const p=yPos(-7.4,-.4);addInfo('採收前的儀式（Paspaw）',p[0],p[1],.7,1.2,1.4,1,()=>'資料裡記載，採收前會舉行儀式，祈求採收平安、順利，稱為 Paspaw。這裡只是簡單介紹，儀式的實際內容與意義，請以原始資料與當地說法為準。')}
 // 互動：各站
@@ -969,7 +965,7 @@ scene.traverse(o=>{if(o.isMesh&&o!==tMesh&&o!==grass&&o!==flw&&!o.material.trans
 let yaw=0,pitch=-.05,px=0,pz=34,py=H(0,34)+1.7,drag=null,kg=0,cnt=0,rate=1;const keys={};
 const tip=document.getElementById('tip'),stat=document.getElementById('stat');let tipMsg='',tipUntil=0,aim=null,down=null;
 const say=(m,d)=>{tipMsg=m;tipUntil=performance.now()+(d||1800)};
-addEventListener('keydown',e=>{if(miniPanel.style.display==='flex'){if(e.key==='Escape'){closeMini();return}const control=e.target.closest&&e.target.closest('#miniGame button, #miniGame input');if(!control)e.preventDefault();return}if(weaveGame.active&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)hitWeave();return}if(gid('wv').style.display==='flex'){if(e.key==='Escape')closeWv();return}if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('keydown',e=>{if(miniPanel.style.display==='flex'){if(e.key==='Escape'){closeMini();return}const control=e.target.closest&&e.target.closest('#miniGame button, #miniGame input');if(!control)e.preventDefault();return}if(sceneChallenge&&e.key==='Escape'){finishSceneChallenge(false);return}if(weaveGame.active&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)hitWeave();return}if(gid('wv').style.display==='flex'){if(e.key==='Escape')closeWv();return}if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY,performance.now()];cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{drag=null;if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6&&performance.now()-down[2]<350)harvest();down=null});
@@ -980,7 +976,7 @@ document.getElementById('go').onclick=()=>{initAudio();document.getElementById('
 const rc=new THREE.Raycaster();rc.far=4.5;
 let npcHarvestNotice=0;
 function harvestPlant(p,byNpc=false){const b=p&&p.b;if(!b||!b.has||b.m<.85)return false;
- b.has=false;b.t=0;const w1=(15+Math.random()*7)*(PK.basket?1.2:1);kg+=w1;QS.stock=(QS.stock||0)+1;QS.stockKg=(QS.stockKg||0)+w1;QS.stem=(QS.stem||0)+1;cnt++;setBunch(p);qEv('harvest');setStat();saveG();aim=null;
+ b.has=false;b.t=0;const w1=(15+Math.random()*7)*(PK.basket?1.2:1);kg+=w1;QS.stock=(QS.stock||0)+1;QS.stockKg=(QS.stockKg||0)+w1;QS.stem=(QS.stem||0)+1;cnt++;setBunch(p);qEv('harvest');if(!byNpc)recordSceneHarvest();setStat();saveG();aim=null;
  if(byNpc){if(npcHarvestNotice<=0){say('採收員採下一串成熟香蕉，香蕉與假莖已加入庫存',3000);npcHarvestNotice=25}}
  else{say('採下一串香蕉！蕉株將由新芽接棒');pickSound()}
  return true}
