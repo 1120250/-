@@ -35,17 +35,25 @@ button.on{background:rgba(255,255,255,.88);color:#1d3a22;text-shadow:none}
 #ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,35,20,.72);backdrop-filter:blur(5px);color:#fff;text-align:center;padding:24px;box-sizing:border-box}
 #ov div{max-width:380px}#ov h1{font-size:34px}#ov p{font-size:14px;line-height:1.7;margin:12px 0}
 #ov button{font-size:17px;padding:12px 28px;background:#e0b02e;color:#2a2208;border:0;text-shadow:none}
+#miniGame{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(12,28,18,.64);backdrop-filter:blur(5px);color:#fff}
+#miniCard{width:min(94vw,560px);max-height:86vh;display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(18,32,22,.96);box-shadow:0 12px 34px rgba(0,0,0,.28)}
+#miniHead{display:flex;align-items:center;gap:8px}#miniHead h2{margin:0;font-size:20px}#miniHead p{margin:3px 0 0;color:rgba(255,255,255,.78)}#miniHead button{margin-left:auto}
+#miniBody{overflow-y:auto;min-height:0;font-size:14px;line-height:1.55}.mini-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini-game-card{min-height:92px;text-align:left;white-space:normal;background:rgba(255,255,255,.1);line-height:1.45}.mini-game-card b{display:block;font-size:15px;margin-bottom:4px}.mini-game-card span{display:block;font-size:12px;opacity:.82}
+.mini-copy{margin:0 0 10px;color:rgba(255,255,255,.86)}.mini-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.mini-actions button,.mini-choice{white-space:normal;line-height:1.4}.mini-choice{display:block;width:100%;margin:6px 0;text-align:left;background:rgba(255,255,255,.1)}.mini-choice.selected{background:rgba(224,176,46,.8);color:#211b09;text-shadow:none}.mini-feedback{margin-top:10px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.1)}.mini-bunch{display:flex;justify-content:center;align-items:center;gap:2px;height:90px;margin:6px auto 12px}.mini-banana{width:24px;height:64px;border:7px solid var(--banana-color);border-top-color:transparent;border-radius:0 0 24px 24px;transform:rotate(-18deg)}.mini-banana:nth-child(2){transform:rotate(-6deg);height:70px}.mini-banana:nth-child(3){transform:rotate(8deg)}.mini-clue-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.mini-clue{min-height:58px}.mini-meter{height:12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:10px 0}.mini-meter span{display:block;height:100%;width:0;background:#e0b02e;transition:width .2s}
+@media(max-width:460px){#miniCard{padding:11px}.mini-menu{grid-template-columns:1fr}.mini-game-card{min-height:68px}.mini-clue-grid{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div id="ov"><div><h1>山蕉園</h1><p>圍籬園區內有山泉水、石虎與四季更迭的香蕉。<br>走近成熟的蕉串（黃色），點一下或按 E 就能採收。<br>建議戴耳機：園區有鳥鳴、蟲鳴、水聲與風雨聲。<br>可點擊告示牌、水桶、工寮與自動相機了解園區，右上角是小地圖。池塘邊按 F 可釣魚，園裡有三位 NPC 可以對話，按 J 開啟任務與圖鑑冊。園區西南角有香蕉工坊，可以進去逛逛、賣香蕉、買點心。園區北側有蕉織工坊，用假莖的纖維織布。工坊會有客人下單，點心也能送給 NPC。</p><button id="go">進入園區</button></div></div>
 <div class="ui" id="top"><h1>山蕉園</h1><p id="chip"></p><p id="stat">已採 0 串</p></div>
 <div id="chat"><div id="chh"><b id="chn"></b><span id="chs"></span><button id="chx">✕</button></div><div id="chl"></div><div id="chq"></div><div id="chi"><input id="chin" placeholder="直接問我也可以…" maxlength="80"><button id="chsend">送出</button></div></div><div id="jr"><div id="jrh"><b>園區冕子</b><button data-tab="dex" class="on">圖鑑</button><button data-tab="quest">任務</button><button data-tab="craft">織品</button><button id="jrx">✕</button></div><div id="jbody"></div></div><div id="shop"><div id="shh"><b>香蕉工坊・買賣</b><button id="shx">✕</button></div><div id="shb"></div></div><div id="ord"><div class="hd"><b>📋 訂單板</b><button id="ordx">✕</button></div><div class="bd" id="ordb"></div></div><div id="gift"><div class="hd"><b id="gtt">送禮</b><button id="gx">✕</button></div><div class="bd" id="gb"></div></div><canvas id="mm" width="72" height="140"></canvas><div id="cross"></div><div id="tip"></div>
+<div id="miniGame" role="dialog" aria-modal="true" aria-labelledby="miniTitle"><div id="miniCard"><div id="miniHead"><div><h2 id="miniTitle">園區小遊戲</h2><p id="miniCoins"></p></div><button id="miniClose" aria-label="關閉小遊戲">✕</button></div><div id="miniBody"><div id="miniMenu" class="mini-menu"></div><div id="miniPlay" hidden></div></div></div></div>
 <div class="ui" id="bar">
 <div class="pnl">
 <div class="g" id="wxb"><button data-w="real" class="on">實測</button><button data-w="clear">晴</button><button data-w="cloudy">陰</button><button data-w="rain">雨</button><button data-w="fog">霧</button></div>
 <div class="g" id="tmb"><button data-t="auto" class="on">真實時間</button><button data-t="morning">晨</button><button data-t="noon">午</button><button data-t="dusk">昏</button><button data-t="night">夜</button></div>
 <div class="g"><button id="spd">生長 ×1</button><button id="snd">聲音 開</button><button id="qual">畫質 高</button></div>
 </div>
-<div class="g"><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button><button id="pick">採</button><button id="jbtn">冊</button><button id="fishb" style="display:none">釣</button></div>
+<div class="g"><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button><button id="pick">採</button><button id="jbtn">冊</button><button id="miniBtn">遊戲</button><button id="fishb" style="display:none">釣</button></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -468,6 +476,59 @@ function updNPC(dt,t,w){NPCS.forEach(n=>{const dx=px-n.x,dz=pz-n.z,e=Math.hypot(
 const LSK='banana_orchard_v1',TLAB={morning:'清晨',noon:'白天',dusk:'黃昏',night:'夜晚'};let SV={};try{SV=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){SV={}}
 const DX=SV.DX||{},QS=Object.assign({coins:0,badges:[],perk:{},st:{}},SV.QS||{});['阿財伯','小雨','阿水伯'].forEach(nm=>{if(!QS.st[nm])QS.st[nm]={i:0,p:0,s:'idle'}});QS.bag=QS.bag||{};QS.stock=QS.stock||0;QS.stockKg=QS.stockKg||0;QS.sold=QS.sold||0;const PK=QS.perk;
 function saveG(){try{localStorage.setItem(LSK,JSON.stringify({DX,QS}))}catch(e){}}
+QS.miniGames=QS.miniGames||{};QS.badges=QS.badges||[];
+const MINI_DEFS={
+ fiber:{title:'蕉絲工序排序',desc:'把假莖變成織品的工序排正確。',badge:'纖維小工匠'},
+ track:{title:'石虎線索調查',desc:'分辨哪些觀察能作為石虎活動線索。',badge:'棲地觀察員'},
+ farm:{title:'友善蕉園選擇題',desc:'替蕉園做出兼顧作物與生態的選擇。',badge:'友善耕作者'},
+ ripe:{title:'香蕉成熟度判斷',desc:'看外觀判斷香蕉目前的成熟階段。',badge:'蕉熟判斷達人'}
+};
+const miniPanel=document.getElementById('miniGame'),miniMenu=document.getElementById('miniMenu'),miniPlay=document.getElementById('miniPlay'),miniTitle=document.getElementById('miniTitle'),miniCoins=document.getElementById('miniCoins');
+let miniCurrent='';
+function miniButton(text,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function miniActions(parent,items){const row=document.createElement('div');row.className='mini-actions';items.forEach(([text,fn])=>row.appendChild(miniButton(text,fn)));parent.appendChild(row)}
+function miniBack(parent){miniActions(parent,[['回遊戲列表',renderMiniMenu]])}
+function renderMiniMenu(){miniTitle.textContent='園區小遊戲';miniCoins.textContent=`蕉幣 ${QS.coins}｜每款首次完成可得 15 蕉幣與徽章`;miniMenu.hidden=false;miniPlay.hidden=true;miniPlay.replaceChildren();miniMenu.replaceChildren();
+ Object.entries(MINI_DEFS).forEach(([id,g])=>{const b=document.createElement('button');b.type='button';b.className='mini-game-card';const title=document.createElement('b'),desc=document.createElement('span'),status=document.createElement('span');title.textContent=g.title;desc.textContent=g.desc;status.textContent=QS.miniGames[id]?'已完成・可再玩':'首次完成可獲獎勵';b.append(title,desc,status);b.onclick=()=>renderMiniGame(id);miniMenu.appendChild(b)})}
+function openMini(){Object.keys(keys).forEach(k=>keys[k]=0);miniPanel.style.display='flex';renderMiniMenu()}
+function closeMini(){miniPanel.style.display='none'}
+function miniText(parent,text,cls='mini-copy'){const p=document.createElement('p');p.className=cls;p.textContent=text;parent.appendChild(p);return p}
+function miniWin(id){const g=MINI_DEFS[id],result=document.createElement('div');result.className='mini-feedback';result.setAttribute('role','status');
+ if(!QS.miniGames[id]){QS.miniGames[id]=1;QS.coins+=15;if(!QS.badges.includes(g.badge))QS.badges.push(g.badge);result.textContent=`完成！獲得 15 蕉幣與「${g.badge}」徽章。`}
+ else result.textContent=`完成！「${g.badge}」已收藏，本次不重複發放獎勵。`;
+ miniPlay.appendChild(result);miniCoins.textContent=`蕉幣 ${QS.coins}｜每款遊戲首次完成可領獎勵`;saveG();setStat();if(document.getElementById('jr').style.display==='flex')renderJr();
+ miniActions(miniPlay,[['再玩一次',()=>renderMiniGame(id)],['回遊戲列表',renderMiniMenu]])}
+function miniRetry(parent,fn){miniActions(parent,[['再試一次',fn],['回遊戲列表',renderMiniMenu]])}
+function miniShuffle(list){const result=list.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
+const FIBER_STEPS=['裁切香蕉假莖','剝取外層葉鞘','刮除表層黏質','日曬纖維','清洗後再次晾乾','分纖、接線並修整','染色、晾曬後整經','織布'];let fiberOptions=[],fiberPicked=[];
+function startFiber(){fiberOptions=miniShuffle(FIBER_STEPS);fiberPicked=[];renderFiber()}
+function renderFiber(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.fiber.title;miniBack(miniPlay);miniText(miniPlay,'依序點選工序；可用觸控操作。');
+ const progress=document.createElement('div');progress.className='jh';progress.textContent=`已排序 ${fiberPicked.length}/${FIBER_STEPS.length}`;miniPlay.appendChild(progress);
+ const list=document.createElement('ol');fiberPicked.forEach(x=>{const li=document.createElement('li');li.textContent=x;list.appendChild(li)});miniPlay.appendChild(list);
+ if(fiberPicked.length===FIBER_STEPS.length){if(fiberPicked.every((x,i)=>x===FIBER_STEPS[i]))miniWin('fiber');else{miniText(miniPlay,'順序還不完全正確，重新排一次試試。','mini-feedback');miniRetry(miniPlay,startFiber)}return}
+ const choices=document.createElement('div');fiberOptions.filter(x=>!fiberPicked.includes(x)).forEach(x=>choices.appendChild(miniButton(x,()=>{fiberPicked.push(x);renderFiber()},'mini-choice')));miniPlay.appendChild(choices)}
+const TRACK_CLUES=[['camera','夜間自動相機拍到的石虎影像'],['footprint','泥地上的清晰動物足印'],['leaf','香蕉葉上的雨滴'],['stone','溪邊的一顆石頭']];let trackPicked=new Set();
+function startTrack(){trackPicked=new Set();miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.track.title;miniBack(miniPlay);miniText(miniPlay,'找出兩種能作為石虎活動線索的觀察。足跡仍需進一步辨識，不能單憑外觀下定論。');
+ const grid=document.createElement('div');grid.className='mini-clue-grid';const buttons=new Map();TRACK_CLUES.forEach(([id,label])=>{const b=miniButton(label,()=>{if(trackPicked.has(id))trackPicked.delete(id);else if(trackPicked.size<2)trackPicked.add(id);buttons.forEach((v,k)=>v.classList.toggle('selected',trackPicked.has(k)));count.textContent=`已選 ${trackPicked.size}/2`},'mini-choice mini-clue');buttons.set(id,b);grid.appendChild(b)});miniPlay.appendChild(grid);
+ const count=miniText(miniPlay,'已選 0/2','mini-feedback');miniActions(miniPlay,[['確認線索',()=>{if(trackPicked.size!==2){count.textContent='請選滿兩項再確認。';return}if(trackPicked.has('camera')&&trackPicked.has('footprint')){miniText(miniPlay,'相機影像與足跡都能提供觀察線索；足跡需要專業辨識。','mini-feedback');miniWin('track')}else{miniText(miniPlay,'這組線索不正確，再觀察一次。','mini-feedback');miniRetry(miniPlay,startTrack)}}]])}
+const FARM_ROUNDS=[
+ {q:'林緣旁的草木要整理，怎麼做較友善？',a:['清除所有草木，讓地面完全裸露','保留連續植被帶，同時維持安全通行','放置食物吸引野生動物'],c:1,why:'保留連續植被可維持遮蔽與棲地連結。'},
+ {q:'需要管理田區雜草時，較合適的作法是？',a:['整片預防性噴灑','先評估需要處理的區域，避開水路並依規範管理','用火快速清除'],c:1,why:'針對需要處理的區域採取合宜管理，並避免污染水路。'},
+ {q:'溪流旁的植被要如何照顧？',a:['保留緩衝植被，減少土壤與逕流直接進入水路','清除岸邊植被方便靠近','把清洗工具的水倒進溪裡'],c:0,why:'岸邊植被可形成緩衝，維護水路周邊環境。'}
+];let farmState;
+function startFarm(){farmState={i:0,score:0,locked:false};renderFarm()}
+function renderFarm(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.farm.title;miniBack(miniPlay);const r=FARM_ROUNDS[farmState.i];miniText(miniPlay,`情境 ${farmState.i+1}/${FARM_ROUNDS.length}｜${r.q}`);r.a.forEach((answer,i)=>miniPlay.appendChild(miniButton(answer,()=>{if(farmState.locked)return;farmState.locked=true;const ok=i===r.c;if(ok)farmState.score++;miniText(miniPlay,(ok?'答對了。':'再想想。')+r.why,'mini-feedback');if(farmState.i<FARM_ROUNDS.length-1)miniActions(miniPlay,[['下一題',()=>{farmState.i++;farmState.locked=false;renderFarm()}]]);else if(farmState.score===FARM_ROUNDS.length)miniWin('farm');else miniRetry(miniPlay,startFarm)},'mini-choice')))}
+const RIPENESS=[
+ {name:'青綠',color:'#5f9a35',answer:'尚未成熟'},
+ {name:'青黃交界',color:'#b9c93c',answer:'正在成熟'},
+ {name:'金黃',color:'#f0cf3a',answer:'成熟可採'}
+];let ripeState;
+function startRipe(){ripeState={items:miniShuffle(RIPENESS),i:0,score:0,locked:false};renderRipe()}
+function renderRipe(){miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS.ripe.title;miniBack(miniPlay);const s=ripeState.items[ripeState.i];miniText(miniPlay,`蕉串 ${ripeState.i+1}/${ripeState.items.length}｜判斷目前的成熟階段`);
+ const bunch=document.createElement('div');bunch.className='mini-bunch';bunch.setAttribute('role','img');bunch.setAttribute('aria-label',`香蕉外觀示意：${s.name}`);for(let i=0;i<5;i++){const fruit=document.createElement('span');fruit.className='mini-banana';fruit.style.setProperty('--banana-color',s.color);bunch.appendChild(fruit)}miniPlay.appendChild(bunch);miniText(miniPlay,'選擇最符合的判斷：');
+ ['尚未成熟','正在成熟','成熟可採'].forEach(answer=>miniPlay.appendChild(miniButton(answer,()=>{if(ripeState.locked)return;ripeState.locked=true;const ok=answer===s.answer;if(ok)ripeState.score++;miniText(miniPlay,(ok?'判斷正確。':'再觀察顏色變化。')+`這串是「${s.name}」階段。`,'mini-feedback');if(ripeState.i<ripeState.items.length-1)miniActions(miniPlay,[['下一串',()=>{ripeState.i++;ripeState.locked=false;renderRipe()}]]);else if(ripeState.score===ripeState.items.length)miniWin('ripe');else miniRetry(miniPlay,startRipe)},'mini-choice')))}
+function renderMiniGame(id){miniCurrent=id;miniMenu.hidden=true;miniPlay.hidden=false;miniPlay.replaceChildren();miniTitle.textContent=MINI_DEFS[id].title;if(id==='fiber')startFiber();else if(id==='track')startTrack();else if(id==='farm')startFarm();else startRipe()}
+document.getElementById('miniBtn').onclick=openMini;document.getElementById('miniClose').onclick=closeMini;miniPanel.addEventListener('click',e=>{if(e.target===miniPanel)closeMini()});
 const DEXL=[
  {id:'吳郭魚',c:'#8d96a0',tip:'外來魚種，適應力強，亂放生會影響原生魚類。'},
  {id:'鯉魚',c:'#b08a45',tip:'常見的池塘大型魚，雜食，會在池底翻找食物。'},
@@ -896,7 +957,7 @@ scene.traverse(o=>{if(o.isMesh&&o!==tMesh&&o!==grass&&o!==flw&&!o.material.trans
 let yaw=0,pitch=-.05,px=0,pz=34,py=H(0,34)+1.7,drag=null,kg=0,cnt=0,rate=1;const keys={};
 const tip=document.getElementById('tip'),stat=document.getElementById('stat');let tipMsg='',tipUntil=0,aim=null,down=null;
 const say=(m,d)=>{tipMsg=m;tipUntil=performance.now()+(d||1800)};
-addEventListener('keydown',e=>{if(weaveGame.active&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)hitWeave();return}if(gid('wv').style.display==='flex'){if(e.key==='Escape')closeWv();return}if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('keydown',e=>{if(miniPanel.style.display==='flex'){if(e.key==='Escape')closeMini();e.preventDefault();return}if(weaveGame.active&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)hitWeave();return}if(gid('wv').style.display==='flex'){if(e.key==='Escape')closeWv();return}if(e.target.tagName==='INPUT'){if(e.key==='Escape')closeChat();return}keys[e.code]=1;if(e.code==='KeyE'&&!e.repeat)harvest();if(e.code==='KeyF'&&!e.repeat)fishAct();if(e.code==='KeyJ'&&!e.repeat)toggleJr()});addEventListener('keyup',e=>keys[e.code]=0);
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];down=[e.clientX,e.clientY,performance.now()];cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-1.2,Math.min(1.2,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{drag=null;if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6&&performance.now()-down[2]<350)harvest();down=null});
