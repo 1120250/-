@@ -901,6 +901,84 @@ main figure img {
 }
 .film-document h1 { font-size: 2.4rem; }
 
+/* ---------- 關於本展：策展編輯頁 ---------- */
+.film-about-main .about-scene {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.72fr) minmax(0, 1.28fr);
+  align-content: center;
+  align-items: start;
+  gap: 1.25rem 5vw;
+  min-height: 62svh;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-earth) 20%, transparent);
+}
+.film-about-main .about-scene > h2 { grid-column: 1; margin: 0; font-size: 1.8rem; }
+.film-about-main .about-motivation > p,
+.film-about-main .about-sdgs > table,
+.film-about-main .about-comparisons > ul { grid-column: 2; margin-top: 0; }
+.film-about-main .about-audience > p { grid-column: 1; margin: 0; }
+.film-about-main .about-audience > .split { grid-column: 2; grid-row: 1 / span 2; }
+.film-about-main .about-audience .stat {
+  min-height: 100%;
+  padding: 1.3rem;
+  border-radius: 0;
+  border-top: 3px solid var(--color-banana);
+  text-align: left;
+}
+.film-about-main .about-audience .stat .audience-quote { font-size: 1.1rem; line-height: 1.7; }
+.film-about-main .about-sdgs { background: color-mix(in srgb, var(--color-river) 9%, var(--color-bg)); }
+.film-about-main .about-sdgs table { width: 100%; }
+.film-about-main .about-comparisons { min-height: 40svh; }
+.film-about-main .about-comparisons ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; padding-left: 1.25rem; }
+.film-about-main .about-team { display: block; min-height: 0; }
+.film-about-main .about-team > h2 { margin: 0 0 1.5rem; }
+.film-about-main .about-team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.film-about-main .about-team-grid .card {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 0.72fr) minmax(0, 1.28fr);
+  align-content: start;
+  gap: 0.25rem 0.9rem;
+  padding: 0.85rem;
+  border: 0;
+  border-top: 2px solid var(--color-main);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--color-soft) 64%, var(--color-bg));
+  box-shadow: none;
+}
+.film-about-main .about-team-grid .card h3,
+.film-about-main .about-team-grid .card p { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.film-about-main .about-team-grid .card h3 { margin-top: 0; }
+.film-about-main .about-team-grid .card img.team-photo { grid-column: 1; grid-row: 1 / span 3; width: 100%; align-self: start; }
+.film-about-main .about-ai {
+  min-height: 34svh;
+  grid-template-columns: minmax(12rem, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  border: 0;
+  background: var(--color-main);
+}
+.film-about-main .about-ai > h2 { color: var(--color-bg); }
+.film-about-main .about-ai > p { grid-column: 2; margin: 0; color: color-mix(in srgb, var(--color-bg) 92%, transparent); }
+
+/* ---------- 參考資料：來源與授權清冊 ---------- */
+.film-sources-main .sources-scene {
+  display: grid;
+  grid-template-columns: minmax(12rem, 0.58fr) minmax(0, 1.42fr);
+  align-content: start;
+  align-items: start;
+  gap: 1.2rem 4vw;
+  min-height: 0;
+  padding: clamp(1.4rem, 4vw, 3rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-earth) 20%, transparent);
+}
+.film-sources-main .sources-scene > h2 { grid-column: 1; margin: 0; font-size: 1.55rem; }
+.film-sources-main .sources-text table { grid-column: 2; width: 100%; }
+.film-sources-main .sources-images > p,
+.film-sources-main .sources-images > table { grid-column: 1 / -1; margin-top: 0; }
+.film-sources-main .sources-images { background: color-mix(in srgb, var(--color-soft) 62%, var(--color-bg)); }
+.film-sources-main .sources-images table { width: 100%; font-size: 0.84rem; }
+.film-sources-main .sources-license { min-height: 34svh; align-items: center; }
+.film-sources-main .sources-license ul { grid-column: 2; margin: 0; padding-left: 1.25rem; }
+
 @media (max-width: 760px) {
   .film-page .nav { align-items: center; padding: 0.45rem 0.75rem; }
   .film-page .nav ul { gap: 0.15rem 0.25rem; }
@@ -949,6 +1027,23 @@ main figure img {
   .film-document main { padding: 5.5rem 0.9rem 2rem; }
   .film-document main > section { margin: 1.2rem 0; padding: 0.9rem; }
   .film-document h1 { font-size: 1.8rem; }
+  .film-about-main .about-scene,
+  .film-about-main .about-ai,
+  .film-sources-main .sources-scene { grid-template-columns: 1fr; min-height: 0; gap: 1rem; padding: 1.25rem 0.9rem; }
+  .film-about-main .about-scene > h2,
+  .film-about-main .about-motivation > p,
+  .film-about-main .about-sdgs > table,
+  .film-about-main .about-comparisons > ul,
+  .film-about-main .about-audience > p,
+  .film-about-main .about-audience > .split,
+  .film-about-main .about-ai > p,
+  .film-sources-main .sources-scene > h2,
+  .film-sources-main .sources-text table,
+  .film-sources-main .sources-license ul { grid-column: 1; grid-row: auto; }
+  .film-about-main .about-team-grid { grid-template-columns: 1fr; }
+  .film-about-main .about-comparisons ul { grid-template-columns: 1fr; }
+  .film-sources-main .sources-images { min-width: 0; }
+  .film-sources-main .sources-images table { display: block; max-width: 100%; overflow-x: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
