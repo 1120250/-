@@ -522,3 +522,71 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
     font-size: 0.82rem;
   }
 }
+
+/* ---------- 電影式敘事：保留原素材，只加柔和動態 ---------- */
+:root {
+  --motion-scene: 14s;
+  --motion-enter: 850ms;
+  --motion-ease: cubic-bezier(0.22, 0.68, 0, 1);
+}
+
+@keyframes film-fade-up {
+  from { opacity: 0.82; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes film-slow-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+
+.hero .eyebrow,
+.hero h1,
+.hero .lead,
+.hero > .button {
+  animation: film-fade-up var(--motion-enter) var(--motion-ease) both;
+}
+.hero h1 { animation-delay: 100ms; }
+.hero .lead { animation-delay: 220ms; }
+.hero > .button { animation-delay: 340ms; }
+
+.hero-image img {
+  animation: film-slow-zoom var(--motion-scene) ease-in-out alternate infinite;
+}
+
+main > section:not(.hero) > h2 {
+  animation: film-fade-up var(--motion-enter) var(--motion-ease) both;
+}
+
+main figure img {
+  animation: film-fade-up var(--motion-enter) var(--motion-ease) both;
+}
+
+.step-panel:not([hidden]) {
+  animation: film-fade-up 650ms var(--motion-ease) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card img:not(.team-photo) {
+    transition: transform 700ms var(--motion-ease);
+  }
+  .card:hover img:not(.team-photo) { transform: scale(1.025); }
+}
+
+@media (max-width: 700px) {
+  .hero-image img { animation-duration: 18s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero .eyebrow,
+  .hero h1,
+  .hero .lead,
+  .hero > .button,
+  .hero-image img,
+  main > section:not(.hero) > h2,
+  main figure img,
+  .step-panel:not([hidden]) {
+    animation: none;
+  }
+  .card img:not(.team-photo) { transition: none; }
+}
