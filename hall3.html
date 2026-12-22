@@ -7,7 +7,7 @@
   <meta name="description" content="第一組線上策展：集集山蕉、石虎棲地與香蕉假莖再生的里山共生故事。">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="film-page film-hall film-hall3">
   <header class="site-header">
     <nav class="nav" aria-label="主選單">
       <a class="logo" href="index.html">🍌 蕉換未來</a>
@@ -23,15 +23,19 @@
     </nav>
   </header>
 
-  <main>
+  <main class="film-hall-main film-hall3-main">
     <!-- 負責人：蕭宇庭 -->
-    <section class="hero">
+    <section class="hero film-cover">
+      <figure class="hero-image">
+        <img src="images/jijitrain.jpg" alt="集集車站檜木站房與展示蒸汽火車" loading="lazy">
+      </figure>
       <p class="eyebrow">展廳三</p>
       <h1>永續的未來——你的參與即是保育</h1>
       <p class="lead">石虎、香蕉、土地和你，其實在同一個循環裡。點開每一個節點，看看你能在哪裡出一份力。</p>
+      <a class="button" href="#loop-scene">看看雙循環</a>
     </section>
 
-    <section>
+    <section class="film-scene film-loop-scene" id="loop-scene">
       <h2>雙循環互動圖</h2>
       <p>點一下圓圈上的節點，看看它怎麼帶動下一站。</p>
       <div class="loop">
@@ -45,7 +49,7 @@
       <div class="loop-detail" id="loop-detail" aria-live="polite"><p>從任何一個節點開始都可以。</p></div>
     </section>
 
-    <section>
+    <section class="film-scene film-carbon">
       <h2>低碳里程計算機</h2>
       <form class="calc" id="calc" onsubmit="return false">
         <label for="km">出發地到集集的距離（公里，單程）</label>
@@ -58,7 +62,7 @@
       </form>
     </section>
 
-    <section>
+    <section class="film-scene film-pledge">
       <h2>我的永續承諾</h2>
       <form class="pledge" id="pledge-form">
         <fieldset>
@@ -77,7 +81,7 @@
       <button class="btn" id="clear-pledge" type="button" disabled>清除我的承諾</button>
     </section>
 
-    <section>
+    <section class="film-scene film-travel">
       <h2>走一趟低碳集集</h2>
       <figure>
         <img src="images/jiji-station-banner.jpg" alt="集集車站檜木站房正面" loading="lazy">
