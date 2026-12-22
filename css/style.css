@@ -749,6 +749,7 @@ main figure img {
   flex-direction: column;
 }
 .film-hall .film-cover h1 { max-width: 16ch; }
+.film-hall3 .film-cover h1 > span { display: block; }
 .film-hall .film-cover .hero-image figcaption {
   position: absolute;
   right: 1rem;
