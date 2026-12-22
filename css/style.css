@@ -986,6 +986,7 @@ main figure img {
   .film-page main > section { min-height: 0; padding: 6rem 1.2rem; }
   .film-page .film-cover { min-height: 100svh; padding: 8rem 1.4rem 4rem; }
   .film-cover h1 { max-width: 12ch; font-size: 2.35rem; }
+  .home-page .film-cover h1 { max-width: 13ch; font-size: 2rem; }
   .film-cover .lead { font-size: 1rem; }
   .film-cover .hero-image img { object-position: 58% center; }
   .film-cover .hero-image::after { background: linear-gradient(90deg, color-mix(in srgb, var(--color-text) 84%, transparent), color-mix(in srgb, var(--color-text) 40%, transparent)); }
@@ -1031,6 +1032,10 @@ main figure img {
   .film-document .nav ul { gap: 0.25rem 0.4rem; }
   .film-document .nav ul a { padding-inline: 0.4rem; font-size: inherit; }
   .film-document h1 { font-size: 1.8rem; }
+}
+
+@media (max-width: 380px) {
+  .home-page .film-cover h1 { font-size: 1.35rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
