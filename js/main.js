@@ -4,6 +4,110 @@
    所以所有頁面可以共用這一個檔案。
    ========================================================= */
 
+/* ---------- 電影式展覽：捲動揭幕、封面視差、圖片詳情 ---------- */
+var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var filmCover = document.querySelector('.film-cover');
+var filmScenes = document.querySelectorAll('.film-page main > section:not(.film-cover)');
+
+if (filmScenes.length && !reducedMotion && 'IntersectionObserver' in window) {
+  var sceneObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      sceneObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+  filmScenes.forEach(function (scene) {
+    Array.prototype.forEach.call(scene.children, function (item) {
+      item.classList.add('film-reveal');
+      sceneObserver.observe(item);
+    });
+  });
+}
+
+if (filmCover && !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  var coverImage = filmCover.querySelector('.hero-image img');
+  var pointerFrame = 0;
+  var scrollFrame = 0;
+
+  if (coverImage) {
+    filmCover.addEventListener('pointermove', function (event) {
+      var bounds = filmCover.getBoundingClientRect();
+      var x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 8;
+      var y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 6;
+      if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
+      pointerFrame = window.requestAnimationFrame(function () {
+        coverImage.style.setProperty('--film-pointer-x', x.toFixed(1) + 'px');
+        coverImage.style.setProperty('--film-pointer-y', y.toFixed(1) + 'px');
+      });
+    });
+
+    filmCover.addEventListener('pointerleave', function () {
+      coverImage.style.removeProperty('--film-pointer-x');
+      coverImage.style.removeProperty('--film-pointer-y');
+    });
+
+    window.addEventListener('scroll', function () {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(function () {
+        coverImage.style.setProperty('--film-parallax-y', Math.min(window.scrollY * 0.035, 18).toFixed(1) + 'px');
+        scrollFrame = 0;
+      });
+    }, { passive: true });
+  }
+}
+
+var imageDialogImages = document.querySelectorAll('.film-page main img');
+if (imageDialogImages.length && document.createElement('dialog').showModal) {
+  var imageDialog = document.createElement('dialog');
+  imageDialog.className = 'image-dialog';
+  imageDialog.setAttribute('aria-labelledby', 'image-dialog-title');
+  var imageDialogTitle = document.createElement('h2');
+  imageDialogTitle.id = 'image-dialog-title';
+  var imageDialogClose = document.createElement('button');
+  imageDialogClose.type = 'button';
+  imageDialogClose.className = 'image-dialog-close';
+  imageDialogClose.textContent = '關閉';
+  var imageDialogImage = document.createElement('img');
+  var imageDialogCaption = document.createElement('p');
+  imageDialog.append(imageDialogTitle, imageDialogClose, imageDialogImage, imageDialogCaption);
+  document.body.appendChild(imageDialog);
+
+  function closeImageDialog() {
+    imageDialog.close();
+  }
+
+  function showImageDetails(image) {
+    var figure = image.closest('figure');
+    var caption = figure && figure.querySelector('figcaption');
+    imageDialogTitle.textContent = image.alt || '展覽圖片';
+    imageDialogImage.src = image.currentSrc || image.src;
+    imageDialogImage.alt = image.alt;
+    imageDialogCaption.textContent = caption ? caption.textContent : image.alt;
+    imageDialog.showModal();
+  }
+
+  imageDialogClose.addEventListener('click', closeImageDialog);
+  imageDialog.addEventListener('click', function (event) {
+    if (event.target === imageDialog) closeImageDialog();
+  });
+
+  imageDialogImages.forEach(function (image) {
+    if (image.closest('a, button, summary, [data-no-image-dialog]')) return;
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.setAttribute('aria-label', '檢視圖片：' + image.alt);
+    image.addEventListener('click', function () { showImageDetails(image); });
+    image.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      showImageDetails(image);
+    });
+  });
+}
+
 /* ---------- 1. 翻牌卡（展廳一）---------- */
 document.querySelectorAll('.flip').forEach(function (card) {
   card.addEventListener('click', function () {
@@ -135,63 +239,77 @@ if (pledgeForm && wall && pledgeMessage && clearPledgeButton) {
     pledgeMessage.textContent = message;
   }
 
-  function renderPersonalPledge(savedPledge) {
+  function renderPersonalPledge(savedPledge, savedAt) {
     while (wall.firstChild) wall.removeChild(wall.firstChild);
-    clearPledgeButton.disabled = !savedPledge;
+    clearPledgeButton.disabled = savedPledge.length === 0;
 
-    var item = document.createElement('li');
-    if (!savedPledge) {
-      item.textContent = '你還沒有儲存承諾。選擇一項行動，儲存後就會顯示在這裡。';
+    if (savedPledge.length === 0) {
+      var item = document.createElement('li');
+      item.textContent = '你還沒有儲存承諾。勾選一項以上行動，儲存後就會顯示在這裡。';
       wall.appendChild(item);
       return;
     }
 
-    var label = document.createElement('b');
-    label.textContent = '只儲存在這個瀏覽器';
-    item.appendChild(label);
-    item.appendChild(document.createTextNode(savedPledge.pledge));
-    if (savedPledge.savedAt) {
-      var time = document.createElement('small');
-      time.textContent = '儲存時間：' + new Date(savedPledge.savedAt).toLocaleString('zh-TW');
-      item.appendChild(time);
-    }
-    wall.appendChild(item);
+    savedPledge.forEach(function (pledge) {
+      var item = document.createElement('li');
+      var label = document.createElement('b');
+      label.textContent = '只儲存在這個瀏覽器';
+      item.appendChild(label);
+      item.appendChild(document.createTextNode(pledge));
+      if (savedAt) {
+        var time = document.createElement('small');
+        time.textContent = '儲存時間：' + new Date(savedAt).toLocaleString('zh-TW');
+        item.appendChild(time);
+      }
+      wall.appendChild(item);
+    });
   }
 
-  var savedPledge = null;
+  var savedPledges = [];
+  var savedAt = null;
   try {
     var storedValue = window.localStorage.getItem(PLEDGE_STORAGE_KEY);
     if (storedValue) {
       var parsedValue = JSON.parse(storedValue);
-      if (parsedValue && typeof parsedValue.pledge === 'string') {
-        savedPledge = parsedValue;
-        var savedChoices = pledgeForm.querySelectorAll('input[name="pledge"]');
-        for (var i = 0; i < savedChoices.length; i++) {
-          if (savedChoices[i].value === savedPledge.pledge) {
-            savedChoices[i].checked = true;
-            break;
-          }
-        }
+      if (parsedValue && typeof parsedValue.savedAt === 'string') savedAt = parsedValue.savedAt;
+      if (parsedValue && Array.isArray(parsedValue.pledges)) {
+        savedPledges = parsedValue.pledges.filter(function (pledge) {
+          return typeof pledge === 'string';
+        });
+      } else if (parsedValue && typeof parsedValue.pledge === 'string') {
+        savedPledges = [parsedValue.pledge];
       }
     }
-    renderPersonalPledge(savedPledge);
+    pledgeForm.querySelectorAll('input[name="pledge"]').forEach(function (choice) {
+      choice.checked = savedPledges.indexOf(choice.value) !== -1;
+    });
+    renderPersonalPledge(savedPledges, savedAt);
   } catch (error) {
     console.error('讀取本機承諾失敗：', error);
-    renderPersonalPledge(null);
+    savedPledges = [];
+    savedAt = null;
+    renderPersonalPledge(savedPledges, savedAt);
     setPledgeMessage('此瀏覽器目前無法使用本機儲存，承諾不會被保存。');
   }
 
   pledgeForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    var choice = pledgeForm.querySelector('input[name="pledge"]:checked');
-    if (!choice) {
-      setPledgeMessage('請先選一個承諾喔！');
+    var selectedChoices = Array.prototype.filter.call(
+      pledgeForm.querySelectorAll('input[name="pledge"]:checked'),
+      function (choice) { return choice.checked; }
+    );
+    if (selectedChoices.length === 0) {
+      setPledgeMessage('請至少勾選一項行動喔！');
       return;
     }
-    savedPledge = { pledge: choice.value, savedAt: new Date().toISOString() };
+    savedPledges = selectedChoices.map(function (choice) { return choice.value; });
+    savedAt = new Date().toISOString();
     try {
-      window.localStorage.setItem(PLEDGE_STORAGE_KEY, JSON.stringify(savedPledge));
-      renderPersonalPledge(savedPledge);
+      window.localStorage.setItem(PLEDGE_STORAGE_KEY, JSON.stringify({
+        pledges: savedPledges,
+        savedAt: savedAt
+      }));
+      renderPersonalPledge(savedPledges, savedAt);
       setPledgeMessage('已儲存在這個瀏覽器，其他訪客看不到。');
     } catch (error) {
       console.error('儲存本機承諾失敗：', error);
@@ -202,9 +320,10 @@ if (pledgeForm && wall && pledgeMessage && clearPledgeButton) {
   clearPledgeButton.addEventListener('click', function () {
     try {
       window.localStorage.removeItem(PLEDGE_STORAGE_KEY);
-      savedPledge = null;
+      savedPledges = [];
+      savedAt = null;
       pledgeForm.reset();
-      renderPersonalPledge(null);
+      renderPersonalPledge(savedPledges, savedAt);
       setPledgeMessage('已清除這個瀏覽器中的承諾。');
     } catch (error) {
       console.error('清除本機承諾失敗：', error);

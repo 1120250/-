@@ -32,10 +32,11 @@
       <p class="eyebrow">展廳三</p>
       <h1><span>永續的未來——</span><span>你的參與即是保育</span></h1>
       <p class="lead">石虎、香蕉、土地和你，其實在同一個循環裡。點開每一個節點，看看你能在哪裡出一份力。</p>
-      <a class="button" href="#loop-scene">看看雙循環</a>
+      <a class="button" href="#loop-scene">開始探索雙循環</a>
     </section>
 
     <section class="film-scene film-loop-scene" id="loop-scene">
+      <p class="eyebrow">第一幕・生態與產業的兩個循環</p>
       <h2>雙循環互動圖</h2>
       <p>點一下圓圈上的節點，看看它怎麼帶動下一站。</p>
       <div class="loop">
@@ -49,7 +50,25 @@
       <div class="loop-detail" id="loop-detail" aria-live="polite"><p>從任何一個節點開始都可以。</p></div>
     </section>
 
+    <section class="film-scene film-gis">
+      <p class="eyebrow">第二幕・把地方放回地圖</p>
+      <h2>集集地景：探索地圖</h2>
+      <p>從車站、山蕉園到地方工坊，理解彼此所在的生活地景。地圖只呈現公開地名，不標示石虎實際出沒位置或農戶住址。</p>
+      <div class="gis-map">
+        <iframe
+          title="Google 地圖：南投縣集集鎮周邊"
+          src="https://www.google.com/maps?q=%E9%9B%86%E9%9B%86%E9%8E%AE%20%E5%8D%97%E6%8A%95%E7%B8%A3&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="note">地圖由 Google 提供，顯示範圍可能隨服務更新；展廳一另有保護敏感位置的示意地圖。</p>
+      <a class="button" href="hall1.html#scene-map">看展廳一示意地圖</a>
+    </section>
+
     <section class="film-scene film-carbon">
+      <p class="eyebrow">第三幕・選擇如何抵達</p>
       <h2>低碳里程計算機</h2>
       <form class="calc" id="calc" onsubmit="return false">
         <label for="km">出發地到集集的距離（公里，單程）</label>
@@ -62,16 +81,17 @@
       </form>
     </section>
 
-    <section class="film-scene film-pledge">
+    <section class="film-scene film-pledge" id="sustainable-actions">
+      <p class="eyebrow">第四幕・把保育帶回日常</p>
       <h2>我的永續承諾</h2>
       <form class="pledge" id="pledge-form">
         <fieldset>
-          <legend>選一個你願意做到的承諾</legend>
-          <label class="pledge-option"><input type="radio" name="pledge" value="我會優先購買友善石虎標章的農產品"> 我會優先購買友善石虎標章的農產品</label>
-          <label class="pledge-option"><input type="radio" name="pledge" value="我會搭火車或騎單車到集集"> 我會搭火車或騎單車到集集</label>
-          <label class="pledge-option"><input type="radio" name="pledge" value="開車經過淺山道路時，我會放慢速度、注意動物"> 開車經過淺山道路時，我會放慢速度、注意動物</label>
-          <label class="pledge-option"><input type="radio" name="pledge" value="我不會餵食或棄養流浪犬貓"> 我不會餵食或棄養流浪犬貓</label>
-          <label class="pledge-option"><input type="radio" name="pledge" value="我會把這個展覽分享給一位朋友"> 我會把這個展覽分享給一位朋友</label>
+          <legend>勾選你願意做到的行動</legend>
+          <label class="pledge-option"><input type="checkbox" name="pledge" value="我會優先購買友善石虎標章的農產品"> 我會優先購買友善石虎標章的農產品</label>
+          <label class="pledge-option"><input type="checkbox" name="pledge" value="我會搭火車或騎單車到集集"> 我會搭火車或騎單車到集集</label>
+          <label class="pledge-option"><input type="checkbox" name="pledge" value="開車經過淺山道路時，我會放慢速度、注意動物"> 開車經過淺山道路時，我會放慢速度、注意動物</label>
+          <label class="pledge-option"><input type="checkbox" name="pledge" value="我不會餵食或棄養流浪犬貓"> 我不會餵食或棄養流浪犬貓</label>
+          <label class="pledge-option"><input type="checkbox" name="pledge" value="我會把這個展覽分享給一位朋友"> 我會把這個展覽分享給一位朋友</label>
         </fieldset>
         <p><button class="btn" type="submit">儲存我的承諾</button> <span id="pledge-msg" aria-live="polite"></span></p>
         <p class="note">承諾只儲存在目前使用的瀏覽器，不會傳送或公開給其他觀眾。共用裝置上的其他使用者可能看得到；清除瀏覽資料也會移除此承諾。</p>
@@ -82,6 +102,7 @@
     </section>
 
     <section class="film-scene film-travel">
+      <p class="eyebrow">第五幕・抵達與參與</p>
       <h2>走一趟低碳集集</h2>
       <figure>
         <img src="images/jiji-station-banner.jpg" alt="集集車站檜木站房正面" loading="lazy">
@@ -93,7 +114,11 @@
     <section class="film-scene film-next-scene">
       <div class="film-experience">
         <h2>下一站：關於本展</h2>
-        <a class="button" href="about.html">前往關於本展</a>
+        <div>
+          <a class="button" href="hall2.html">回到展廳二</a>
+          <a class="button" href="山蕉園・3D 園區 (1).html">進入 3D 山蕉園</a>
+          <a class="button" href="about.html">前往關於本展</a>
+        </div>
       </div>
     </section>
   </main>

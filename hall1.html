@@ -33,10 +33,11 @@
       <p class="eyebrow">展廳一</p>
       <h1><span>土地的呼吸——</span><span>集集山蕉與石虎的共生</span></h1>
       <p class="lead">夜晚的淺山，香蕉葉沙沙作響。田埂邊一閃而過的身影，可能就是石虎。牠和農友共用同一片土地，也一起面對農藥、道路與棲地破碎的考驗。</p>
-      <a class="button" href="山蕉園・3D 園區 (1).html">進入 3D 山蕉園</a>
+      <a class="button" href="#scene-leopard">開始探索</a>
     </section>
 
-    <section class="film-scene film-landscape">
+    <section class="film-scene film-landscape" id="scene-leopard">
+      <p class="eyebrow">第一幕・夜行的鄰居</p>
       <h2>認識石虎</h2>
       <div class="split">
         <figure>
@@ -127,39 +128,43 @@
         </div>
         <p class="note">辨識資料參考：<a href="https://ahutw.info/facts-2.html" target="_blank" rel="noopener noreferrer">阿虎身家調查〈石虎與家貓〉</a>。辨識時可綜合觀察多項特徵，不要只憑單一花紋判斷。</p>
       </div>
+      <a class="button" href="#scene-map">下一幕：沿著淺山看見彼此</a>
     </section>
 
-    <section class="film-scene film-map-scene">
+    <section class="film-scene film-map-scene" id="scene-map">
+      <p class="eyebrow">第二幕・共享的地景</p>
       <h2>石虎與集集：示意地圖</h2>
       <p>點一下地圖上的圓點看說明。為了保護石虎與農友，<strong>這裡只標示示意位置</strong>，不標真實的出沒點與農戶住址。</p>
       <div class="map-wrap">
         <svg viewBox="0 0 600 360" role="group" aria-label="集集周邊示意地圖">
-          <rect width="600" height="360" fill="#eef4e6"/>
-          <path d="M0 300 C120 270 200 320 320 290 S520 250 600 270" fill="none" stroke="#2f7fa8" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
-          <text x="470" y="300" font-size="15" fill="#2f7fa8">濁水溪</text>
-          <ellipse cx="300" cy="80" rx="190" ry="62" fill="#cfe2c4"/>
-          <text x="232" y="48" font-size="15" fill="#2f6b3a">淺山丘陵（石虎棲地）</text>
-          <path d="M60 230 L560 215" stroke="#8a5a32" stroke-width="4" stroke-dasharray="10 6"/>
-          <text x="70" y="252" font-size="14" fill="#8a5a32">集集線鐵道（示意）</text>
+          <rect width="600" height="360" fill="var(--color-soft)"/>
+          <path d="M0 300 C120 270 200 320 320 290 S520 250 600 270" fill="none" stroke="var(--color-river)" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+          <text x="470" y="300" font-size="15" fill="var(--color-river)">濁水溪</text>
+          <ellipse cx="300" cy="80" rx="190" ry="62" fill="var(--color-main)" opacity="0.24"/>
+          <text x="232" y="48" font-size="15" fill="var(--color-main)">淺山丘陵（石虎棲地）</text>
+          <path d="M60 230 L560 215" stroke="var(--color-earth)" stroke-width="4" stroke-dasharray="10 6"/>
+          <text x="70" y="252" font-size="14" fill="var(--color-earth)">集集線鐵道（示意）</text>
           <g class="map-point" tabindex="0" role="button" aria-label="中寮鄉" data-name="中寮鄉（石虎熱區）" data-desc="南投縣石虎分布熱區之一，與集集相鄰。2019 年率先試辦石虎生態服務給付。">
-            <circle cx="320" cy="95" r="14" fill="#2f6b3a"/><text x="340" y="100" font-size="15">中寮鄉</text></g>
+            <circle cx="320" cy="95" r="14" fill="var(--color-main)"/><text x="340" y="100" font-size="15">中寮鄉</text></g>
           <g class="map-point" tabindex="0" role="button" aria-label="友善山蕉園" data-name="集集淺山友善山蕉園（示意）" data-desc="不用除草劑、老鼠藥，保留草生。2020 年集集鎮加入生態給付。">
-            <circle cx="200" cy="150" r="14" fill="#f2c230" stroke="#8a5a32" stroke-width="2"/><text x="120" y="182" font-size="15">友善山蕉園</text></g>
+            <circle cx="200" cy="150" r="14" fill="var(--color-banana)" stroke="var(--color-earth)" stroke-width="2"/><text x="120" y="182" font-size="15">友善山蕉園</text></g>
           <g class="map-point" tabindex="0" role="button" aria-label="集元果觀光工廠" data-name="集元果觀光工廠" data-desc="集集鎮富山里大坪巷1號。約 110 種香蕉品種展示、傳統假莖抽絲體驗（展廳二）。">
-            <circle cx="150" cy="215" r="12" fill="#8a5a32"/><text x="40" y="205" font-size="15">集元果</text></g>
+            <circle cx="150" cy="215" r="12" fill="var(--color-earth)"/><text x="40" y="205" font-size="15">集元果</text></g>
           <g class="map-point" tabindex="0" role="button" aria-label="蕉織環創坊" data-name="蕉織環創坊" data-desc="集集鎮民生東路70號，原集集山蕉歷史文化館。香蕉絲杯墊、蕉絲燈（展廳二）。">
-            <circle cx="420" cy="205" r="12" fill="#8a5a32"/><text x="390" y="190" font-size="15">蕉織環創坊</text></g>
+            <circle cx="420" cy="205" r="12" fill="var(--color-earth)"/><text x="390" y="190" font-size="15">蕉織環創坊</text></g>
           <g class="map-point" tabindex="0" role="button" aria-label="集集車站" data-name="集集車站" data-desc="低碳旅行的起點：搭集集線火車來看展（展廳三）。">
-            <circle cx="370" cy="222" r="12" fill="#2f7fa8"/><text x="330" y="250" font-size="15">集集車站</text></g>
+            <circle cx="370" cy="222" r="12" fill="var(--color-river)"/><text x="330" y="250" font-size="15">集集車站</text></g>
         </svg>
         <div class="map-info" id="map-info" aria-live="polite">點選地圖上的圓點，這裡會出現說明。</div>
       </div>
       <p class="note">示意圖，非實際比例。想換成真實地圖：用 Google 我的地圖建立點位後，把嵌入碼貼在這裡（座標參考素材包 map_points.csv）。</p>
+      <a class="button" href="#scene-practices">下一幕：看看農田裡的選擇</a>
     </section>
 
-    <section class="film-scene film-practices">
+    <section class="film-scene film-practices" id="scene-practices">
+      <p class="eyebrow">第三幕・田間的選擇</p>
       <h2>友善石虎農作：農友做了哪些事？</h2>
-      <p>點一下卡片，看看每個做法對生態有什麼好處。</p>
+      <p>一片田地裡的選擇，會影響石虎能否安全覓食與移動。點一下卡片，看看每個做法對生態有什麼好處。</p>
       <div class="flip-grid">
         <button class="flip flip--herbicide" type="button" aria-pressed="false">
           <span class="flip-inner">
@@ -210,9 +215,11 @@
           </span>
         </button>
       </div>
+      <a class="button" href="#scene-timeline">下一幕：把友善行動放進時間裡</a>
     </section>
 
-    <section class="film-scene film-timeline">
+    <section class="film-scene film-timeline" id="scene-timeline">
+      <p class="eyebrow">第四幕・一起走向未來</p>
       <h2>從 2014 到今天：友善農作的腳步</h2>
       <ol class="timeline">
         <li><span class="year">2014</span>林務局（今林業及自然保育署）與特有生物研究保育中心推動「友善石虎農作」標章。</li>
@@ -222,12 +229,16 @@
         <li><span class="year">2026</span>參與農戶增加到 55 戶、99.70 公頃。</li>
       </ol>
       <figure>
-        <img src="images/banana tree.jpg" alt="集集的山蕉" loading="lazy">
+        <img src="images/banana tree.jpg" alt="集集山蕉園裡的香蕉植株" loading="lazy">
         <figcaption>集集的香蕉植株（示意照片，攝於集集）。攝影：吳漾，CC BY-SA 4.0</figcaption>
       </figure>
       <div class="film-experience">
-        <h2>下一站：綠色的重生</h2>
-        <a class="button" href="hall2.html">前往展廳二</a>
+        <h2>離開這片土地之前，帶著故事繼續前行</h2>
+        <div>
+          <a class="button" href="index.html">回到首頁</a>
+          <a class="button" href="hall2.html">前往展廳二</a>
+          <a class="button" href="山蕉園・3D 園區 (1).html">進入 3D 山蕉園</a>
+        </div>
       </div>
     </section>
   </main>

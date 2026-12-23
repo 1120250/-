@@ -1054,3 +1054,192 @@ main figure img {
   aspect-ratio: 4 / 3;
   object-fit: contain;
 }
+
+/* ---------- 電影式展覽：章節揭幕與操作回饋 ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+.film-page .film-cover .film-subtitle {
+  max-width: 42rem;
+  margin: -0.3rem 0 0.4rem;
+  color: var(--color-banana);
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-shadow: 0 2px 16px color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+
+.home-page .film-cover h1 {
+  max-width: none;
+  font-size: clamp(2.4rem, 9vw, 7.2rem);
+}
+
+.film-hall .film-scene {
+  min-height: 94svh;
+}
+
+.film-hall .film-scene > .eyebrow {
+  margin: 0;
+  color: var(--color-accent);
+  letter-spacing: 0.08em;
+}
+
+.film-hall3 .film-loop-scene {
+  grid-template-rows: auto auto auto 1fr;
+}
+
+.film-hall3 .film-loop-scene > .eyebrow {
+  grid-column: 1;
+}
+
+.film-hall3 .film-loop-scene .loop {
+  grid-row: 1 / span 4;
+}
+
+.film-hall3 .film-carbon > .eyebrow {
+  grid-column: 1 / -1;
+}
+
+.film-hall3 .film-gis {
+  align-content: center;
+  background: color-mix(in srgb, var(--color-river) 14%, var(--color-bg));
+}
+
+.film-hall3 .gis-map {
+  width: min(100%, 70rem);
+  min-height: 20rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-earth) 25%, transparent);
+  border-radius: var(--radius);
+  background: var(--color-soft);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-earth) 12%, transparent);
+}
+
+.film-hall3 .gis-map iframe {
+  display: block;
+  width: 100%;
+  min-height: 20rem;
+  height: min(54svh, 36rem);
+  border: 0;
+}
+
+.film-hall3 .film-pledge .pledge-option {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-main) 18%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-soft) 56%, white);
+}
+
+.film-hall3 .film-pledge input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.45rem 0 0;
+  accent-color: var(--color-main);
+  vertical-align: middle;
+}
+
+.film-page main img[role="button"] {
+  cursor: zoom-in;
+}
+
+.film-page main img[role="button"]:focus-visible {
+  outline: 3px solid var(--color-banana);
+  outline-offset: 3px;
+}
+
+.film-page .film-reveal {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  animation: none;
+  transition: opacity 650ms var(--motion-ease), transform 650ms var(--motion-ease);
+}
+
+.film-page .film-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.film-page .film-cover .hero-image img {
+  translate: var(--film-pointer-x, 0px) calc(var(--film-pointer-y, 0px) + var(--film-parallax-y, 0px));
+  transition: translate 220ms ease-out;
+}
+
+.film-page .button,
+.film-page button {
+  transition: transform 160ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.film-page .button:active,
+.film-page button:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.image-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: min(92vw, 68rem);
+  max-width: none;
+  max-height: 90dvh;
+  padding: clamp(1rem, 3vw, 2rem);
+  transform: translate(-50%, -50%);
+  border: 1px solid color-mix(in srgb, var(--color-earth) 30%, transparent);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  background: var(--color-bg);
+  box-shadow: 0 1.5rem 5rem color-mix(in srgb, var(--color-text) 36%, transparent);
+}
+
+.image-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-text) 72%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.image-dialog h2 {
+  margin: 0 3rem 0.7rem 0;
+  font-size: 1.2rem;
+}
+
+.image-dialog img {
+  width: auto;
+  max-width: 100%;
+  max-height: 68dvh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
+.image-dialog p {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.image-dialog-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-earth) 24%, transparent);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  color: var(--color-text);
+  background: var(--color-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .film-hall .film-scene { min-height: 0; }
+  .film-hall3 .film-loop-scene { grid-template-rows: auto; }
+  .film-hall3 .film-loop-scene .loop { grid-row: auto; }
+  .film-hall3 .gis-map,
+  .film-hall3 .gis-map iframe { min-height: 18rem; }
+  .image-dialog { width: 94vw; max-height: 88dvh; }
+  .image-dialog img { max-height: 62dvh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .film-page .film-reveal { opacity: 1; transform: none; transition: none; }
+  .film-page .film-cover .hero-image img,
+  .film-page .button,
+  .film-page button { transition: none; }
+}
