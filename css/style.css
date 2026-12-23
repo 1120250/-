@@ -574,10 +574,10 @@ main figure img {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card img:not(.team-photo) {
+  .card img:not(.team-photo):not(.cat-comparison-image) {
     transition: transform 600ms var(--motion-ease);
   }
-  .card:hover img:not(.team-photo) { transform: scale(1.04); }
+  .card:hover img:not(.team-photo):not(.cat-comparison-image) { transform: scale(1.04); }
   .facts li, .stat { transition: transform 250ms var(--motion-ease), box-shadow 250ms var(--motion-ease); }
   .facts li:hover, .stat:hover {
     transform: translateY(-3px);
@@ -601,7 +601,7 @@ main figure img {
   .step-panel:not([hidden]) {
     animation: none;
   }
-  .card img:not(.team-photo),
+  .card img:not(.team-photo):not(.cat-comparison-image),
   .facts li,
   .stat { transition: none; }
 }
@@ -1045,4 +1045,12 @@ main figure img {
 
 @media (prefers-reduced-motion: reduce) {
   .film-cover .hero-image img { animation: none; }
+}
+
+.cat-comparison .card img.cat-comparison-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
