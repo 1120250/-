@@ -1051,6 +1051,6 @@ main figure img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: auto;
+  aspect-ratio: 4 / 3;
   object-fit: contain;
 }
