@@ -51,10 +51,11 @@ document.querySelectorAll('.film-hall').forEach(function (hallPage) {
       next.classList.add('is-active');
       hallIndex = index;
       next.focus({ preventScroll: true });
+      next.scrollTop = 0;
       window.setTimeout(function () {
         hallChanging = false;
       }, reducedMotion ? 0 : 520);
-      if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      if (settings.scroll !== false) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
       setHallHash(next);
     }, delay);
   }
@@ -115,7 +116,9 @@ document.querySelectorAll('.film-hall').forEach(function (hallPage) {
 
   document.addEventListener('keydown', function (event) {
     if (hallChanging) return;
-    if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+    var interactive = event.target.closest && event.target.closest('input, select, textarea, button, a, details');
+    if (interactive) return;
+    if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
       event.preventDefault();
       showHallScene(hallIndex + 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
