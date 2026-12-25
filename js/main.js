@@ -9,33 +9,34 @@ var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 var filmCover = document.querySelector('.film-cover');
 var filmScenes = document.querySelectorAll('.film-page main > section:not(.film-cover)');
 
-/* ---------- 展廳一：單幕輪播，一次只呈現一幕 ---------- */
-var hall1Page = document.querySelector('.hall1-page');
-if (hall1Page) {
-  var hall1Scenes = Array.prototype.slice.call(hall1Page.querySelectorAll('.film-scene'));
-  var hall1Index = 0;
-  var hall1Changing = false;
+/* ---------- 展廳一至三：單幕輪播與視差切換 ---------- */
+document.querySelectorAll('.film-hall').forEach(function (hallPage) {
+  var hallScenes = Array.prototype.slice.call(hallPage.querySelectorAll('.film-scene'));
+  if (!hallScenes.length) return;
 
-  function setHall1Hash(scene) {
+  var hallIndex = 0;
+  var hallChanging = false;
+
+  function setHallHash(scene) {
     if (!scene.id) return;
     history.replaceState(null, '', '#' + scene.id);
   }
 
-  function showHall1Scene(index, options) {
-    if (index < 0 || index >= hall1Scenes.length || hall1Changing) return;
+  function showHallScene(index, options) {
+    if (index < 0 || index >= hallScenes.length || hallChanging) return;
     var settings = options || {};
-    var current = hall1Scenes[hall1Index];
-    var next = hall1Scenes[index];
+    var current = hallScenes[hallIndex];
+    var next = hallScenes[index];
 
     if (current === next) {
       next.hidden = false;
       next.classList.add('is-active');
       if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      setHall1Hash(next);
+      setHallHash(next);
       return;
     }
 
-    hall1Changing = true;
+    hallChanging = true;
     current.classList.remove('is-active');
     current.classList.add('is-parallax-out');
 
@@ -45,17 +46,17 @@ if (hall1Page) {
       current.classList.remove('is-parallax-out');
       next.hidden = false;
       next.classList.add('is-active');
-      hall1Index = index;
+      hallIndex = index;
       next.focus({ preventScroll: true });
       window.setTimeout(function () {
-        hall1Changing = false;
+        hallChanging = false;
       }, reducedMotion ? 0 : 850);
       if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      setHall1Hash(next);
+      setHallHash(next);
     }, delay);
   }
 
-  hall1Scenes.forEach(function (scene, index) {
+  hallScenes.forEach(function (scene, index) {
     scene.tabIndex = -1;
 
     var nav = document.createElement('div');
@@ -66,7 +67,7 @@ if (hall1Page) {
       prev.type = 'button';
       prev.className = 'button film-scene-prev';
       prev.textContent = '上一幕';
-      prev.addEventListener('click', function () { showHall1Scene(index - 1); });
+      prev.addEventListener('click', function () { showHallScene(index - 1); });
       nav.appendChild(prev);
     } else {
       var cover = document.createElement('a');
@@ -76,62 +77,62 @@ if (hall1Page) {
       nav.appendChild(cover);
     }
 
-    if (index < hall1Scenes.length - 1) {
+    if (index < hallScenes.length - 1) {
       var next = document.createElement('button');
       next.type = 'button';
       next.className = 'button film-scene-next';
       next.textContent = '下一幕';
-      next.addEventListener('click', function () { showHall1Scene(index + 1); });
+      next.addEventListener('click', function () { showHallScene(index + 1); });
       nav.appendChild(next);
     }
 
     scene.appendChild(nav);
 
-    var oldNext = scene.querySelector('a.button[href^="#scene"]');
-    if (oldNext) oldNext.hidden = true;
-
+    Array.prototype.forEach.call(scene.querySelectorAll('a.button[href^="#"]'), function (oldNext) {
+      oldNext.hidden = true;
+    });
   });
 
-  var startButton = hall1Page.querySelector('.film-cover a[href="#scene-leopard"]');
+  var startButton = hallPage.querySelector('.film-cover a.button[href^="#"]');
   if (startButton) {
     startButton.addEventListener('click', function (event) {
       event.preventDefault();
-      showHall1Scene(0);
+      showHallScene(0);
     });
   }
 
-  var hashIndex = hall1Scenes.findIndex(function (scene) { return '#' + scene.id === location.hash; });
+  var hashIndex = hallScenes.findIndex(function (scene) { return '#' + scene.id === location.hash; });
   if (hashIndex >= 0) {
-    hall1Scenes.forEach(function (scene, index) { scene.hidden = index !== hashIndex; });
-    hall1Scenes[hashIndex].classList.add('is-active');
-    hall1Index = hashIndex;
+    hallScenes.forEach(function (scene, index) { scene.hidden = index !== hashIndex; });
+    hallScenes[hashIndex].classList.add('is-active');
+    hallIndex = hashIndex;
   } else {
-    hall1Scenes.forEach(function (scene) { scene.hidden = true; });
+    hallScenes.forEach(function (scene) { scene.hidden = true; });
   }
 
   document.addEventListener('keydown', function (event) {
-    if (hall1Changing) return;
+    if (hallChanging) return;
     if (event.key === 'ArrowRight' || event.key === 'PageDown') {
       event.preventDefault();
-      showHall1Scene(hall1Index + 1);
+      showHallScene(hallIndex + 1);
     } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
       event.preventDefault();
-      showHall1Scene(hall1Index - 1);
+      showHallScene(hallIndex - 1);
     }
   });
 
   var touchStartY = null;
-  hall1Page.addEventListener('touchstart', function (event) {
+  hallPage.addEventListener('touchstart', function (event) {
     touchStartY = event.changedTouches[0].clientY;
   }, { passive: true });
-  hall1Page.addEventListener('touchend', function (event) {
-    if (touchStartY === null || hall1Changing) return;
+  hallPage.addEventListener('touchend', function (event) {
+    if (touchStartY === null || hallChanging) return;
     var distance = touchStartY - event.changedTouches[0].clientY;
     touchStartY = null;
     if (Math.abs(distance) < 55) return;
-    showHall1Scene(hall1Index + (distance > 0 ? 1 : -1));
+    showHallScene(hallIndex + (distance > 0 ? 1 : -1));
   }, { passive: true });
-}
+});
 
 if (filmScenes.length && !reducedMotion && 'IntersectionObserver' in window) {
   var sceneObserver = new IntersectionObserver(function (entries) {
