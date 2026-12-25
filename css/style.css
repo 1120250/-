@@ -783,6 +783,33 @@ main figure img {
 .film-hall1 .film-timeline { grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.7fr); align-items: center; }
 .film-hall1 .film-timeline h2 { grid-column: 1 / -1; }
 .film-hall1 .film-timeline .timeline { margin: 0; }
+.hall1-page .film-scene[hidden] { display: none; }
+.hall1-page .film-scene.is-active {
+  animation: film-fade-up var(--motion-enter) var(--motion-ease) both;
+}
+.hall1-page .film-scene.is-closing {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.film-hall1 .film-scene-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.film-hall1 .film-scene-nav .button {
+  min-width: 7.5rem;
+  text-align: center;
+}
+.film-hall1 .film-timeline .film-scene-nav {
+  grid-column: 1 / -1;
+}
+.film-hall1 .film-scene-nav .film-scene-next:only-child,
+.film-hall1 .film-timeline .film-scene-nav {
+  margin-left: auto;
+}
 .film-experience {
   display: flex;
   align-items: center;

@@ -9,6 +9,99 @@ var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 var filmCover = document.querySelector('.film-cover');
 var filmScenes = document.querySelectorAll('.film-page main > section:not(.film-cover)');
 
+/* ---------- 展廳一：單幕輪播，一次只呈現一幕 ---------- */
+var hall1Page = document.querySelector('.hall1-page');
+if (hall1Page) {
+  var hall1Scenes = Array.prototype.slice.call(hall1Page.querySelectorAll('.film-scene'));
+  var hall1Index = 0;
+  var hall1Changing = false;
+
+  hall1Scenes.forEach(function (scene, index) {
+    scene.hidden = index !== hall1Index;
+  });
+
+  function setHall1Hash(scene) {
+    if (!scene.id) return;
+    history.replaceState(null, '', '#' + scene.id);
+  }
+
+  function showHall1Scene(index, options) {
+    if (index < 0 || index >= hall1Scenes.length || hall1Changing) return;
+    var settings = options || {};
+    var current = hall1Scenes[hall1Index];
+    var next = hall1Scenes[index];
+
+    if (current === next) {
+      next.hidden = false;
+      next.classList.add('is-active');
+      if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      setHall1Hash(next);
+      return;
+    }
+
+    hall1Changing = true;
+    current.classList.remove('is-active');
+    current.classList.add('is-closing');
+
+    var delay = reducedMotion ? 0 : 220;
+    window.setTimeout(function () {
+      current.hidden = true;
+      current.classList.remove('is-closing');
+      next.hidden = false;
+      next.classList.add('is-active');
+      hall1Index = index;
+      hall1Changing = false;
+      if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      setHall1Hash(next);
+    }, delay);
+  }
+
+  hall1Scenes.forEach(function (scene, index) {
+    var nav = document.createElement('div');
+    nav.className = 'film-scene-nav';
+
+    if (index > 0) {
+      var prev = document.createElement('button');
+      prev.type = 'button';
+      prev.className = 'button film-scene-prev';
+      prev.textContent = '上一幕';
+      prev.addEventListener('click', function () { showHall1Scene(index - 1); });
+      nav.appendChild(prev);
+    }
+
+    if (index < hall1Scenes.length - 1) {
+      var next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'button film-scene-next';
+      next.textContent = '下一幕';
+      next.addEventListener('click', function () { showHall1Scene(index + 1); });
+      nav.appendChild(next);
+    }
+
+    scene.appendChild(nav);
+
+    var oldNext = scene.querySelector('a.button[href^="#scene"]');
+    if (oldNext) oldNext.hidden = true;
+  });
+
+  var startButton = hall1Page.querySelector('.film-cover a[href="#scene-leopard"]');
+  if (startButton) {
+    startButton.addEventListener('click', function (event) {
+      event.preventDefault();
+      showHall1Scene(0);
+    });
+  }
+
+  var hashIndex = hall1Scenes.findIndex(function (scene) { return '#' + scene.id === location.hash; });
+  if (hashIndex >= 0) {
+    hall1Scenes.forEach(function (scene, index) { scene.hidden = index !== hashIndex; });
+    hall1Scenes[hashIndex].classList.add('is-active');
+    hall1Index = hashIndex;
+  } else {
+    hall1Scenes.forEach(function (scene) { scene.hidden = true; });
+  }
+}
+
 if (filmScenes.length && !reducedMotion && 'IntersectionObserver' in window) {
   var sceneObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
