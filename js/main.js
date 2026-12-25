@@ -16,30 +16,9 @@ if (hall1Page) {
   var hall1Index = 0;
   var hall1Changing = false;
 
-  var curtain = document.createElement('div');
-  curtain.className = 'film-curtain';
-  curtain.setAttribute('aria-hidden', 'true');
-  var curtainLeft = document.createElement('span');
-  var curtainRight = document.createElement('span');
-  curtain.append(curtainLeft, curtainRight);
-
-  var progress = document.createElement('nav');
-  progress.className = 'film-stage-progress';
-  progress.setAttribute('aria-label', '展廳幕次');
-  progress.hidden = true;
-
-  hall1Page.append(curtain, progress);
-
   function setHall1Hash(scene) {
     if (!scene.id) return;
     history.replaceState(null, '', '#' + scene.id);
-  }
-
-  function updateProgress() {
-    progress.querySelectorAll('button').forEach(function (button, index) {
-      if (index === hall1Index) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
-    });
   }
 
   function showHall1Scene(index, options) {
@@ -51,34 +30,26 @@ if (hall1Page) {
     if (current === next) {
       next.hidden = false;
       next.classList.add('is-active');
-      progress.hidden = false;
-      updateProgress();
       if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       setHall1Hash(next);
       return;
     }
 
     hall1Changing = true;
-    progress.hidden = false;
-    hall1Page.classList.add('is-changing');
     current.classList.remove('is-active');
-    curtain.classList.add('is-closing');
+    current.classList.add('is-parallax-out');
 
-    var delay = reducedMotion ? 0 : 720;
+    var delay = reducedMotion ? 0 : 320;
     window.setTimeout(function () {
       current.hidden = true;
+      current.classList.remove('is-parallax-out');
       next.hidden = false;
       next.classList.add('is-active');
       hall1Index = index;
-      updateProgress();
-      curtain.classList.remove('is-closing');
-      curtain.classList.add('is-opening');
       next.focus({ preventScroll: true });
       window.setTimeout(function () {
-        hall1Page.classList.remove('is-changing');
-        curtain.classList.remove('is-opening');
         hall1Changing = false;
-      }, reducedMotion ? 0 : 620);
+      }, reducedMotion ? 0 : 850);
       if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       setHall1Hash(next);
     }, delay);
@@ -119,12 +90,6 @@ if (hall1Page) {
     var oldNext = scene.querySelector('a.button[href^="#scene"]');
     if (oldNext) oldNext.hidden = true;
 
-    var progressButton = document.createElement('button');
-    progressButton.type = 'button';
-    progressButton.setAttribute('aria-label', '第 ' + (index + 1) + ' 幕');
-    progressButton.textContent = String(index + 1).padStart(2, '0');
-    progressButton.addEventListener('click', function () { showHall1Scene(index); });
-    progress.appendChild(progressButton);
   });
 
   var startButton = hall1Page.querySelector('.film-cover a[href="#scene-leopard"]');
@@ -139,15 +104,13 @@ if (hall1Page) {
   if (hashIndex >= 0) {
     hall1Scenes.forEach(function (scene, index) { scene.hidden = index !== hashIndex; });
     hall1Scenes[hashIndex].classList.add('is-active');
-    progress.hidden = false;
     hall1Index = hashIndex;
-    updateProgress();
   } else {
     hall1Scenes.forEach(function (scene) { scene.hidden = true; });
   }
 
   document.addEventListener('keydown', function (event) {
-    if (progress.hidden || hall1Changing) return;
+    if (hall1Changing) return;
     if (event.key === 'ArrowRight' || event.key === 'PageDown') {
       event.preventDefault();
       showHall1Scene(hall1Index + 1);
@@ -162,7 +125,7 @@ if (hall1Page) {
     touchStartY = event.changedTouches[0].clientY;
   }, { passive: true });
   hall1Page.addEventListener('touchend', function (event) {
-    if (touchStartY === null || progress.hidden || hall1Changing) return;
+    if (touchStartY === null || hall1Changing) return;
     var distance = touchStartY - event.changedTouches[0].clientY;
     touchStartY = null;
     if (Math.abs(distance) < 55) return;
