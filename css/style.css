@@ -1478,3 +1478,122 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
     animation: none;
   }
 }
+
+/* ---------- 展覽導覽與沉浸場景補強 ---------- */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: exhibition-leave 220ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: exhibition-enter 420ms var(--motion-ease) both;
+}
+
+@keyframes exhibition-leave {
+  to { opacity: 0; filter: blur(3px); }
+}
+
+@keyframes exhibition-enter {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+.home-page .film-cover::after {
+  z-index: 2;
+  right: auto;
+  bottom: clamp(1.5rem, 4vh, 3rem);
+  left: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--color-banana);
+  border-top: 0;
+  border-left: 0;
+  border-radius: 0;
+  background: none;
+  transform: translateX(-50%) rotate(45deg);
+  animation: film-scroll-cue 1.6s ease-in-out infinite;
+}
+
+@keyframes film-scroll-cue {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 0.45rem; }
+}
+
+.film-page.home-page .film-statement,
+.film-page.home-page .film-chapters {
+  background-image:
+    radial-gradient(ellipse at 12% 18%, color-mix(in srgb, var(--color-banana) 15%, transparent), transparent 42%),
+    linear-gradient(135deg, color-mix(in srgb, var(--color-bg) 82%, transparent), color-mix(in srgb, var(--color-soft) 78%, transparent));
+}
+
+.film-hall1 .film-scene {
+  background-image: radial-gradient(ellipse at 90% 12%, color-mix(in srgb, var(--color-main) 12%, transparent), transparent 48%);
+}
+
+.film-hall2 .film-scene {
+  background-image: radial-gradient(ellipse at 8% 88%, color-mix(in srgb, var(--color-banana) 18%, transparent), transparent 46%);
+}
+
+.film-hall3 .film-scene {
+  background-image: radial-gradient(ellipse at 92% 14%, color-mix(in srgb, var(--color-river) 16%, transparent), transparent 48%);
+}
+
+.film-page .site-header {
+  z-index: 100;
+}
+
+.film-page .film-cover,
+.film-page main > section {
+  scroll-margin-top: 6rem;
+}
+
+@supports not (height: 100svh) {
+  .film-page .film-cover,
+  .film-page.home-page main > section:not(.film-cover),
+  .film-page.film-hall main > section.film-scene {
+    min-height: 100vh;
+  }
+}
+
+.film-page .film-cover .hero-image img {
+  will-change: transform, translate;
+}
+
+.immersive-nav.is-open .immersive-nav-panel {
+  max-height: min(32rem, calc(100dvh - 6rem));
+}
+
+.immersive-nav-links a:focus-visible,
+.immersive-nav-toggle:focus-visible,
+.immersive-nav-top:focus-visible,
+.immersive-chapter-dots a:focus-visible {
+  outline: 3px solid var(--color-banana);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .film-page .film-cover h1 > span {
+    white-space: normal;
+  }
+
+  .film-page .film-cover,
+  .film-page main > section {
+    scroll-margin-top: 4.5rem;
+  }
+
+  .immersive-nav {
+    right: max(0.65rem, env(safe-area-inset-right, 0px));
+    bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .home-page .film-cover::after {
+    animation: none;
+  }
+}

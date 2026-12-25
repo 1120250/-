@@ -442,6 +442,7 @@ if (immersivePage) {
   menuToggle.className = 'immersive-nav-toggle';
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-controls', 'immersive-nav-panel');
+  menuToggle.setAttribute('aria-label', '開啟展覽導覽');
   menuToggle.textContent = '展覽導覽';
 
   var navPanel = document.createElement('div');
@@ -491,9 +492,25 @@ if (immersivePage) {
   immersiveNav.append(menuToggle, navPanel);
   document.body.appendChild(immersiveNav);
 
-  menuToggle.addEventListener('click', function () {
-    var open = immersiveNav.classList.toggle('is-open');
+  function setImmersiveNavOpen(open) {
+    immersiveNav.classList.toggle('is-open', open);
     menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuToggle.setAttribute('aria-label', open ? '關閉展覽導覽' : '開啟展覽導覽');
+  }
+
+  menuToggle.addEventListener('click', function () {
+    setImmersiveNavOpen(!immersiveNav.classList.contains('is-open'));
+  });
+  links.addEventListener('click', function () {
+    setImmersiveNavOpen(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || !immersiveNav.classList.contains('is-open')) return;
+    setImmersiveNavOpen(false);
+    menuToggle.focus();
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (!immersiveNav.contains(event.target)) setImmersiveNavOpen(false);
   });
 
   var chapters = Array.prototype.slice.call(
@@ -505,8 +522,11 @@ if (immersivePage) {
 
   chapters.forEach(function (chapter, index) {
     var dot = document.createElement('a');
+    var chapterLabel = chapter.querySelector('.eyebrow, h1, h2');
+    var label = chapterLabel ? chapterLabel.textContent.trim() : '展覽章節';
     dot.href = '#' + (chapter.id || 'immersive-chapter-' + (index + 1));
-    dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 章');
+    dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 章：' + label);
+    dot.title = label;
     dot.addEventListener('click', function (event) {
       event.preventDefault();
       chapter.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
@@ -528,6 +548,9 @@ if (immersivePage) {
     var chapterObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
+        chapters.forEach(function (chapter) {
+          if (chapter !== entry.target) chapter.classList.remove('is-chapter-active');
+        });
         var heading = entry.target.querySelector('h1, h2');
         var eyebrow = entry.target.querySelector('.eyebrow');
         currentChapter.textContent = eyebrow ? eyebrow.textContent : (heading ? heading.textContent : '展覽章節');
@@ -537,7 +560,7 @@ if (immersivePage) {
           dot.toggleAttribute('aria-current', dotIndex === index);
         });
       });
-    }, { threshold: 0.45, rootMargin: '-12% 0px -35% 0px' });
+    }, { threshold: 0.12, rootMargin: '-18% 0px -38% 0px' });
 
     chapters.forEach(function (chapter) {
       if (!chapter.id) chapter.id = 'immersive-chapter-' + (chapters.indexOf(chapter) + 1);
