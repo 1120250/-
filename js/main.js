@@ -9,7 +9,7 @@ var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 var filmCover = document.querySelector('.film-cover');
 var filmScenes = document.querySelectorAll('.film-page main > section:not(.film-cover)');
 
-/* ---------- 展廳一至三：單幕輪播與視差切換 ---------- */
+/* ---------- 展廳一至三：統一平滑橫向切幕 ---------- */
 document.querySelectorAll('.film-hall').forEach(function (hallPage) {
   var hallScenes = Array.prototype.slice.call(hallPage.querySelectorAll('.film-scene'));
   if (!hallScenes.length) return;
@@ -37,20 +37,23 @@ document.querySelectorAll('.film-hall').forEach(function (hallPage) {
     }
 
     hallChanging = true;
+    var movingForward = index > hallIndex;
     current.classList.remove('is-active');
-    current.classList.add('is-parallax-out');
+    current.classList.add(movingForward ? 'is-slide-out-left' : 'is-slide-out-right');
+    next.classList.add(movingForward ? 'is-slide-in-from-right' : 'is-slide-in-from-left');
+    next.hidden = false;
 
-    var delay = reducedMotion ? 0 : 320;
+    var delay = reducedMotion ? 0 : 520;
     window.setTimeout(function () {
       current.hidden = true;
-      current.classList.remove('is-parallax-out');
-      next.hidden = false;
+      current.classList.remove('is-slide-out-left', 'is-slide-out-right');
+      next.classList.remove('is-slide-in-from-right', 'is-slide-in-from-left');
       next.classList.add('is-active');
       hallIndex = index;
       next.focus({ preventScroll: true });
       window.setTimeout(function () {
         hallChanging = false;
-      }, reducedMotion ? 0 : 850);
+      }, reducedMotion ? 0 : 520);
       if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
       setHallHash(next);
     }, delay);
@@ -66,14 +69,14 @@ document.querySelectorAll('.film-hall').forEach(function (hallPage) {
       var prev = document.createElement('button');
       prev.type = 'button';
       prev.className = 'button film-scene-prev';
-      prev.textContent = '上一幕';
+      prev.textContent = '← 上一幕';
       prev.addEventListener('click', function () { showHallScene(index - 1); });
       nav.appendChild(prev);
     } else {
       var cover = document.createElement('a');
       cover.className = 'button film-scene-prev';
       cover.href = 'index.html';
-      cover.textContent = '回到首頁';
+      cover.textContent = '← 回到封面';
       nav.appendChild(cover);
     }
 
@@ -81,7 +84,7 @@ document.querySelectorAll('.film-hall').forEach(function (hallPage) {
       var next = document.createElement('button');
       next.type = 'button';
       next.className = 'button film-scene-next';
-      next.textContent = '下一幕';
+      next.textContent = '下一幕 →';
       next.addEventListener('click', function () { showHallScene(index + 1); });
       nav.appendChild(next);
     }
