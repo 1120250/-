@@ -785,12 +785,99 @@ main figure img {
 .film-hall1 .film-timeline .timeline { margin: 0; }
 .hall1-page .film-scene[hidden] { display: none; }
 .hall1-page .film-scene.is-active {
-  animation: film-fade-up var(--motion-enter) var(--motion-ease) both;
+  min-height: calc(100svh - 3.5rem);
+  animation: film-fade-up 760ms var(--motion-ease) both;
 }
 .hall1-page .film-scene.is-closing {
   opacity: 0;
   transform: translateY(-10px);
   transition: opacity 220ms ease, transform 220ms ease;
+}
+.hall1-page.is-changing {
+  overflow: hidden;
+}
+.hall1-page .film-curtain {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.hall1-page .film-curtain span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-text) 88%, transparent), var(--color-earth)),
+    var(--color-earth);
+  box-shadow: 0 0 3rem color-mix(in srgb, var(--color-text) 55%, transparent);
+  transition: transform 720ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+.hall1-page .film-curtain span:first-child {
+  left: 0;
+  transform: translateX(-101%);
+}
+.hall1-page .film-curtain span:last-child {
+  right: 0;
+  transform: translateX(101%);
+}
+.hall1-page .film-curtain.is-closing,
+.hall1-page .film-curtain.is-opening {
+  visibility: visible;
+}
+.hall1-page .film-curtain.is-closing span,
+.hall1-page .film-curtain.is-opening span {
+  transform: translateX(0);
+}
+.hall1-page .film-curtain.is-opening span:first-child,
+.hall1-page .film-curtain.is-opening span:last-child {
+  transition-delay: 80ms;
+  transform: translateX(-101%);
+}
+.hall1-page .film-curtain.is-opening span:last-child {
+  transform: translateX(101%);
+}
+.hall1-page .film-stage-progress {
+  position: fixed;
+  z-index: 80;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transform: translateY(-50%);
+  padding: 0.5rem 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--color-bg) 42%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text) 58%, transparent);
+  backdrop-filter: blur(10px);
+}
+.hall1-page .film-stage-progress[hidden] {
+  display: none;
+}
+.hall1-page .film-stage-progress button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-bg);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: background 220ms ease, color 220ms ease, transform 220ms ease;
+}
+.hall1-page .film-stage-progress button[aria-current="step"] {
+  background: var(--color-banana);
+  color: var(--color-text);
+  transform: scale(1.08);
+}
+.hall1-page .film-scene:focus {
+  outline: none;
+}
+.hall1-page .film-scene-nav .button {
+  box-shadow: 0 0.6rem 1.8rem color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 .film-hall1 .film-scene-nav {
   display: flex;
@@ -1255,6 +1342,20 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 
 @media (max-width: 760px) {
   .film-hall .film-scene { min-height: 0; }
+  .hall1-page .film-stage-progress {
+    top: auto;
+    right: 50%;
+    bottom: 0.6rem;
+    flex-direction: row;
+    transform: translateX(50%);
+  }
+  .hall1-page .film-stage-progress button {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+  .hall1-page .film-scene-nav {
+    padding-bottom: 3.5rem;
+  }
   .film-hall3 .film-loop-scene { grid-template-rows: auto; }
   .film-hall3 .film-loop-scene .loop { grid-row: auto; }
   .film-hall3 .gis-map,
@@ -1266,6 +1367,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .film-page .film-reveal { opacity: 1; transform: none; transition: none; }
+  .hall1-page .film-curtain span,
+  .hall1-page .film-scene.is-active,
   .film-page .film-cover .hero-image img,
   .film-page .button,
   .film-page button { transition: none; }
