@@ -9,137 +9,6 @@ var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 var filmCover = document.querySelector('.film-cover');
 var filmScenes = document.querySelectorAll('.film-page main > section:not(.film-cover)');
 
-/* ---------- 展廳一至三：統一平滑橫向切幕 ---------- */
-document.querySelectorAll('.film-hall').forEach(function (hallPage) {
-  var hallScenes = Array.prototype.slice.call(hallPage.querySelectorAll('.film-scene'));
-  if (!hallScenes.length) return;
-
-  var hallIndex = 0;
-  var hallChanging = false;
-
-  function setHallHash(scene) {
-    if (!scene.id) return;
-    history.replaceState(null, '', '#' + scene.id);
-  }
-
-  function showHallScene(index, options) {
-    if (index < 0 || index >= hallScenes.length || hallChanging) return;
-    var settings = options || {};
-    var current = hallScenes[hallIndex];
-    var next = hallScenes[index];
-
-    if (current === next) {
-      next.hidden = false;
-      next.classList.add('is-active');
-      if (settings.scroll !== false) next.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      setHallHash(next);
-      return;
-    }
-
-    hallChanging = true;
-    var movingForward = index > hallIndex;
-    current.classList.remove('is-active');
-    current.classList.add(movingForward ? 'is-slide-out-left' : 'is-slide-out-right');
-    next.classList.add(movingForward ? 'is-slide-in-from-right' : 'is-slide-in-from-left');
-    next.hidden = false;
-
-    var delay = reducedMotion ? 0 : 520;
-    window.setTimeout(function () {
-      current.hidden = true;
-      current.classList.remove('is-slide-out-left', 'is-slide-out-right');
-      next.classList.remove('is-slide-in-from-right', 'is-slide-in-from-left');
-      next.classList.add('is-active');
-      hallIndex = index;
-      next.focus({ preventScroll: true });
-      next.scrollTop = 0;
-      window.setTimeout(function () {
-        hallChanging = false;
-      }, reducedMotion ? 0 : 520);
-      if (settings.scroll !== false) window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-      setHallHash(next);
-    }, delay);
-  }
-
-  hallScenes.forEach(function (scene, index) {
-    scene.tabIndex = -1;
-
-    var nav = document.createElement('div');
-    nav.className = 'film-scene-nav';
-
-    if (index > 0) {
-      var prev = document.createElement('button');
-      prev.type = 'button';
-      prev.className = 'button film-scene-prev';
-      prev.textContent = '← 上一幕';
-      prev.addEventListener('click', function () { showHallScene(index - 1); });
-      nav.appendChild(prev);
-    } else {
-      var cover = document.createElement('a');
-      cover.className = 'button film-scene-prev';
-      cover.href = 'index.html';
-      cover.textContent = '← 回到封面';
-      nav.appendChild(cover);
-    }
-
-    if (index < hallScenes.length - 1) {
-      var next = document.createElement('button');
-      next.type = 'button';
-      next.className = 'button film-scene-next';
-      next.textContent = '下一幕 →';
-      next.addEventListener('click', function () { showHallScene(index + 1); });
-      nav.appendChild(next);
-    }
-
-    scene.appendChild(nav);
-
-    Array.prototype.forEach.call(scene.querySelectorAll('a.button[href^="#"]'), function (oldNext) {
-      oldNext.hidden = true;
-    });
-  });
-
-  var startButton = hallPage.querySelector('.film-cover a.button[href^="#"]');
-  if (startButton) {
-    startButton.addEventListener('click', function (event) {
-      event.preventDefault();
-      showHallScene(0);
-    });
-  }
-
-  var hashIndex = hallScenes.findIndex(function (scene) { return '#' + scene.id === location.hash; });
-  if (hashIndex >= 0) {
-    hallScenes.forEach(function (scene, index) { scene.hidden = index !== hashIndex; });
-    hallScenes[hashIndex].classList.add('is-active');
-    hallIndex = hashIndex;
-  } else {
-    hallScenes.forEach(function (scene) { scene.hidden = true; });
-  }
-
-  document.addEventListener('keydown', function (event) {
-    if (hallChanging) return;
-    var interactive = event.target.closest && event.target.closest('input, select, textarea, button, a, details');
-    if (interactive) return;
-    if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') {
-      event.preventDefault();
-      showHallScene(hallIndex + 1);
-    } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
-      event.preventDefault();
-      showHallScene(hallIndex - 1);
-    }
-  });
-
-  var touchStartY = null;
-  hallPage.addEventListener('touchstart', function (event) {
-    touchStartY = event.changedTouches[0].clientY;
-  }, { passive: true });
-  hallPage.addEventListener('touchend', function (event) {
-    if (touchStartY === null || hallChanging) return;
-    var distance = touchStartY - event.changedTouches[0].clientY;
-    touchStartY = null;
-    if (Math.abs(distance) < 55) return;
-    showHallScene(hallIndex + (distance > 0 ? 1 : -1));
-  }, { passive: true });
-});
-
 if (filmScenes.length && !reducedMotion && 'IntersectionObserver' in window) {
   var sceneObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
@@ -552,5 +421,127 @@ if (matchingGame) {
     });
 
     matchingReset.addEventListener('click', resetMatchingGame);
+  }
+}
+
+/* ---------- 沉浸式展覽導覽與觀展進度 ---------- */
+var immersivePage = document.querySelector('.film-page');
+if (immersivePage) {
+  var progressBar = document.createElement('div');
+  progressBar.className = 'immersive-progress';
+  progressBar.setAttribute('aria-hidden', 'true');
+  progressBar.innerHTML = '<span></span>';
+  document.body.appendChild(progressBar);
+
+  var immersiveNav = document.createElement('aside');
+  immersiveNav.className = 'immersive-nav';
+  immersiveNav.setAttribute('aria-label', '沉浸式展覽導覽');
+
+  var menuToggle = document.createElement('button');
+  menuToggle.type = 'button';
+  menuToggle.className = 'immersive-nav-toggle';
+  menuToggle.setAttribute('aria-expanded', 'false');
+  menuToggle.setAttribute('aria-controls', 'immersive-nav-panel');
+  menuToggle.textContent = '展覽導覽';
+
+  var navPanel = document.createElement('div');
+  navPanel.id = 'immersive-nav-panel';
+  navPanel.className = 'immersive-nav-panel';
+
+  var navTitle = document.createElement('p');
+  navTitle.className = 'immersive-nav-title';
+  navTitle.textContent = '現在位置';
+
+  var currentChapter = document.createElement('strong');
+  currentChapter.className = 'immersive-current';
+  currentChapter.textContent = '展覽封面';
+
+  var links = document.createElement('nav');
+  links.className = 'immersive-nav-links';
+  links.setAttribute('aria-label', '展覽頁面');
+  var currentNavLink = immersivePage.querySelector('.nav a[aria-current="page"]');
+  var currentHref = currentNavLink ? currentNavLink.getAttribute('href') : '';
+  [
+    ['首頁', 'index.html'],
+    ['展廳一', 'hall1.html'],
+    ['展廳二', 'hall2.html'],
+    ['展廳三', 'hall3.html'],
+    ['3D 山蕉園', '山蕉園・3D 園區 (1).html'],
+    ['關於本展', 'about.html'],
+    ['參考資料與授權', 'sources.html']
+  ].forEach(function (item) {
+    var link = document.createElement('a');
+    link.href = item[1];
+    link.textContent = item[0];
+    if (item[1] === currentHref) {
+      link.setAttribute('aria-current', 'page');
+    }
+    links.appendChild(link);
+  });
+
+  var topButton = document.createElement('button');
+  topButton.type = 'button';
+  topButton.className = 'immersive-nav-top';
+  topButton.textContent = '返回頂部';
+  topButton.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+
+  navPanel.append(navTitle, currentChapter, links, topButton);
+  immersiveNav.append(menuToggle, navPanel);
+  document.body.appendChild(immersiveNav);
+
+  menuToggle.addEventListener('click', function () {
+    var open = immersiveNav.classList.toggle('is-open');
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  var chapters = Array.prototype.slice.call(
+    immersivePage.querySelectorAll('main > section')
+  );
+  var chapterDots = document.createElement('nav');
+  chapterDots.className = 'immersive-chapter-dots';
+  chapterDots.setAttribute('aria-label', '展覽章節');
+
+  chapters.forEach(function (chapter, index) {
+    var dot = document.createElement('a');
+    dot.href = '#' + (chapter.id || 'immersive-chapter-' + (index + 1));
+    dot.setAttribute('aria-label', '第 ' + (index + 1) + ' 章');
+    dot.addEventListener('click', function (event) {
+      event.preventDefault();
+      chapter.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+    chapterDots.appendChild(dot);
+  });
+  document.body.appendChild(chapterDots);
+
+  function updateScrollProgress() {
+    var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+    document.documentElement.style.setProperty('--immersive-scroll', Math.max(0, Math.min(1, ratio)).toFixed(4));
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  if ('IntersectionObserver' in window) {
+    var chapterObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var heading = entry.target.querySelector('h1, h2');
+        var eyebrow = entry.target.querySelector('.eyebrow');
+        currentChapter.textContent = eyebrow ? eyebrow.textContent : (heading ? heading.textContent : '展覽章節');
+        entry.target.classList.add('is-chapter-active');
+        var index = chapters.indexOf(entry.target);
+        Array.prototype.forEach.call(chapterDots.children, function (dot, dotIndex) {
+          dot.toggleAttribute('aria-current', dotIndex === index);
+        });
+      });
+    }, { threshold: 0.45, rootMargin: '-12% 0px -35% 0px' });
+
+    chapters.forEach(function (chapter) {
+      if (!chapter.id) chapter.id = 'immersive-chapter-' + (chapters.indexOf(chapter) + 1);
+      chapterObserver.observe(chapter);
+    });
   }
 }
