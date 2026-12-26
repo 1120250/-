@@ -134,9 +134,9 @@ if (stepper) {
   var next = stepper.querySelector('[data-step="next"]');
   var current = 0;
   var firstRow = document.createElement('div');
+  var secondRow = document.createElement('div');
   firstRow.className = 'stepper-dots-row';
-  var secondRow = panels.length > 13 ? document.createElement('div') : null;
-  if (secondRow) secondRow.className = 'stepper-dots-row';
+  secondRow.className = 'stepper-dots-row';
   panels.forEach(function (panel, i) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -146,7 +146,7 @@ if (stepper) {
     (i < 13 ? firstRow : secondRow).appendChild(b);
   });
   dotsBox.appendChild(firstRow);
-  if (secondRow) dotsBox.appendChild(secondRow);
+  dotsBox.appendChild(secondRow);
   function go(i) {
     current = i;
     panels.forEach(function (p, j) { p.hidden = j !== i; });

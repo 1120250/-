@@ -1564,20 +1564,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   padding-bottom: 0.35rem;
 }
 
-.film-hall1 .ecology-cards {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  margin-block: 1rem;
-}
-
-.film-hall1 .ecology-cards .card {
-  padding: 0.8rem;
-}
-
-.film-hall1 .ecology-cards .card h3 {
-  margin-top: 0;
-}
-
 .circular-reality .cards,
 .tsdgs-scene .cards {
   align-items: stretch;
@@ -1586,12 +1572,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 .circular-reality .card h3,
 .tsdgs-scene .card h3 {
   color: var(--color-main);
-}
-
-.film-hall2 .film-process .stepper-dots-row {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  max-width: 28rem;
-  margin-inline: auto;
 }
 
 .material-ratio {
@@ -1625,16 +1605,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 .film-sources-main .sources-text td { overflow-wrap: anywhere; }
 .film-sources-main .sources-images { overflow-x: auto; }
 .film-sources-main .sources-images table { min-width: 48rem; }
-
-@media (max-width: 700px) {
-  .film-hall1 .ecology-cards {
-    grid-template-columns: 1fr;
-  }
-
-  .film-hall2 .film-process .stepper-dots-row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
 
 @supports not (height: 100svh) {
   .film-page .film-cover,
