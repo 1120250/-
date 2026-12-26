@@ -1550,6 +1550,92 @@ html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   scroll-margin-top: 6rem;
 }
 
+.film-page.home-page .home-history {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--color-soft) 82%, transparent), color-mix(in srgb, var(--color-bg) 90%, transparent));
+}
+
+.home-history .timeline {
+  max-width: 52rem;
+  margin: 1.25rem 0;
+}
+
+.home-history .timeline li {
+  padding-bottom: 0.35rem;
+}
+
+.film-hall1 .ecology-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-block: 1rem;
+}
+
+.film-hall1 .ecology-cards .card {
+  padding: 0.8rem;
+}
+
+.film-hall1 .ecology-cards .card h3 {
+  margin-top: 0;
+}
+
+.circular-reality .cards,
+.tsdgs-scene .cards {
+  align-items: stretch;
+}
+
+.circular-reality .card h3,
+.tsdgs-scene .card h3 {
+  color: var(--color-main);
+}
+
+.film-hall2 .film-process .stepper-dots-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.material-ratio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 99fr;
+  min-height: 1.25rem;
+  margin: 1.25rem 0 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-soft);
+}
+
+.material-ratio-fiber { background: var(--color-main); }
+.material-ratio-rest { background: var(--color-banana); }
+
+.culture-comparisons {
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+  margin-block: 0.75rem;
+}
+
+.culture-comparisons .card { padding: 0.75rem; }
+.culture-comparisons .card h4 { margin: 0 0 0.25rem; }
+
+.film-sources-main .sources-text table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.film-sources-main .sources-text th:first-child { width: 38%; }
+.film-sources-main .sources-text td { overflow-wrap: anywhere; }
+.film-sources-main .sources-images { overflow-x: auto; }
+.film-sources-main .sources-images table { min-width: 48rem; }
+
+@media (max-width: 700px) {
+  .film-hall1 .ecology-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .film-hall2 .film-process .stepper-dots-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 @supports not (height: 100svh) {
   .film-page .film-cover,
   .film-page.home-page main > section:not(.film-cover),
