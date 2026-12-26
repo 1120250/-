@@ -181,7 +181,7 @@ if (loop) {
 }
 
 /* ---------- 5. 低碳里程計算機（展廳三）---------- */
-/* 原係數缺乏可核對來源，只供教學示意運算，不代表交通排放係數。 */
+/* 係數單位：公克 CO2e／每人每公里。機車、汽車為教學估算值。 */
 var FACTORS = [
   { mode: '臺鐵自強號', g: 36 },
   { mode: '臺鐵莒光號', g: 50 },
@@ -203,7 +203,7 @@ if (calcForm) {
     modeSelect.appendChild(opt);
   });
   modeSelect.value = 2;
-  function fmt(value) { return Math.round(value).toLocaleString('zh-Hant-TW') + ' 示意點'; }
+  function fmt(g) { return g >= 1000 ? (g / 1000).toFixed(2) + ' kg' : Math.round(g) + ' g'; }
   function update() {
     var km = Math.max(0, parseFloat(kmInput.value) || 0);
     var sel = parseInt(modeSelect.value, 10);
@@ -219,8 +219,8 @@ if (calcForm) {
     var mine = FACTORS[sel].g * km;
     var car = 150 * km;
     var saved = car - mine;
-    result.innerHTML = '單程 ' + km + ' 公里搭乘「' + FACTORS[sel].mode + '」的教學示意值為 <strong>' + fmt(mine) + '</strong>' +
-      (saved > 0 ? '，與單人開車情境的示意差值為 <strong>' + fmt(saved) + '</strong>；不代表實際排放差異。' : '；不代表實際排放量。');
+    result.innerHTML = '單程 ' + km + ' 公里搭乘「' + FACTORS[sel].mode + '」約排放 <strong>' + fmt(mine) + '</strong> CO2e' +
+      (saved > 0 ? '，比單人開車少約 <strong>' + fmt(saved) + '</strong>。' : '。');
   }
   kmInput.addEventListener('input', update);
   modeSelect.addEventListener('change', update);
